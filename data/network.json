@@ -1,9 +1,9 @@
 {
- "network_hashrate_hs": 1.006047307116739e+21,
+ "network_hashrate_hs": 1.012701192634483e+21,
  "difficulty": 145088938867954.3,
  "subsidy_btc": 3.125,
- "avg_fees_btc": 0.02469345,
- "btc_usd": 59688.0,
- "fetched_at": "2026-11-28T07:48:56Z",
+ "avg_fees_btc": 0.02116967,
+ "btc_usd": 59298.0,
+ "fetched_at": "2026-11-28T20:02:38Z",
  "source": "mempool.space"
 }
