@@ -1,12 +1,12 @@
 {
- "date": "2026-11-28",
- "data_checked_at": "2026-11-28T07:48:34Z",
- "written_at": "2026-11-28T07:48:56Z",
+ "date": "2026-11-29",
+ "data_checked_at": "2026-11-29T07:27:29Z",
+ "written_at": "2026-11-29T07:27:53Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
- "headline": "Canaan Avalon Nano 3S down 7% from its typical price",
- "summary": "The Canaan Avalon Nano 3S is $271.66 at Power Mining, about 7.3% below its typical $293. It was cheaper at $189 on 2026-11-27, so today's price is not a low.",
+ "headline": "Canaan Avalon Nano 3S down 7% from typical at Power Mining",
+ "summary": "The Canaan Avalon Nano 3S is $271.66 at Power Mining, versus a typical $293. It was cheaper at $189 on 2026-11-27, so prices have been volatile.",
  "miner_id": "avalon-nano-3s",
  "miner_name": "Canaan Avalon Nano 3S",
  "offer_id": "powermining:avalon-nano-3s",
@@ -34,8 +34,8 @@
    "compare_to_average",
    "get_price_history"
   ],
-  "input_tokens": 10310,
-  "output_tokens": 635,
-  "cost_usd": 0.00135
+  "input_tokens": 10309,
+  "output_tokens": 605,
+  "cost_usd": 0.00133
  }
 }
