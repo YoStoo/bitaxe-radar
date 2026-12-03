@@ -1,5 +1,42 @@
 [
  {
+  "date": "2026-12-03",
+  "data_checked_at": "2026-12-03T07:20:23Z",
+  "written_at": "2026-12-03T07:22:04Z",
+  "source": "template",
+  "model": null,
+  "no_standout": false,
+  "headline": "20.8% off its typical price at Solo Satoshi",
+  "summary": "$215.00 at Solo Satoshi, 20.8% under its typical $271.38.",
+  "miner_id": "avalon-nano-3s",
+  "miner_name": "Canaan Avalon Nano 3S",
+  "offer_id": "solosatoshi:avalon-nano-3s",
+  "retailer_id": "solosatoshi",
+  "retailer_name": "Solo Satoshi",
+  "price_usd": 215.0,
+  "price": 215.0,
+  "currency": "USD",
+  "typical_usd": 271.38,
+  "drop_usd": 56.38,
+  "drop_pct": 20.8,
+  "lowest_ever": false,
+  "new_low": false,
+  "history_days": 14,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 0,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 1,
+   "tools": [],
+   "input_tokens": 2354,
+   "output_tokens": 0,
+   "cost_usd": 0.00024
+  }
+ },
+ {
   "date": "2026-12-01",
   "data_checked_at": "2026-12-02T02:29:30Z",
   "written_at": "2026-12-02T02:31:06Z",
