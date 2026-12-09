@@ -1,12 +1,12 @@
 {
- "date": "2026-12-08",
- "data_checked_at": "2026-12-08T18:26:11Z",
- "written_at": "2026-12-08T18:27:48Z",
- "source": "template",
- "model": null,
+ "date": "2026-12-09",
+ "data_checked_at": "2026-12-09T10:38:59Z",
+ "written_at": "2026-12-09T10:40:37Z",
+ "source": "ai",
+ "model": "claude-haiku-5-5",
  "no_standout": false,
- "headline": "10% off its typical price at Altair Technology",
- "summary": "$215.00 at Altair Technology, 10% under its typical $239.00. The lowest we've logged.",
+ "headline": "Hammer Miner BC04 at $215, 10% below typical",
+ "summary": "Hammer Miner BC04 is $215 at Altair Technology today, versus a typical $239 over the past 14 days. This ties the lowest price we've logged, first seen 2026-10-21. Prices can change quickly.",
  "miner_id": "hammer-bc04",
  "miner_name": "Hammer Miner BC04",
  "offer_id": "altair:hammer-bc04",
@@ -24,14 +24,18 @@
  "window_days": 14,
  "check": {
   "passed": true,
-  "attempts": 0,
+  "attempts": 1,
   "first_try_problems": []
  },
  "run": {
-  "calls": 1,
-  "tools": [],
-  "input_tokens": 2354,
-  "output_tokens": 0,
-  "cost_usd": 0.00024
+  "calls": 3,
+  "tools": [
+   "rank_price_drops",
+   "compare_to_average",
+   "get_price_history"
+  ],
+  "input_tokens": 10099,
+  "output_tokens": 503,
+  "cost_usd": 0.00126
  }
 }
