@@ -55,7 +55,8 @@ HISTORY = {
 DEAL_SCHEMA = {
     "type": "object",
     "properties": {
-        "working": {"type": "string", "description": "Brief private notes: which candidates you compared and why. Not shown."},
+        # No "working"/scratch field: Haiku 5.5 can refuse the whole turn (stop_reason "refusal", 0 output tokens)
+        # if the schema asks it to write hidden reasoning. Same fix as the Ask chat (commit 31d20c9).
         "no_standout": {"type": "boolean", "description": "true if NO miner is a real deal today (no in-stock drop of 3%+). Then leave miner_id empty."},
         "miner_id": {"type": "string", "description": "The picked miner's id, e.g. bitaxe-gamma. Empty string if no_standout."},
         "retailer_name": {"type": "string", "description": "The shop with today's cheapest in-stock price for it, exactly as the tools wrote it. Empty if no_standout."},
@@ -66,7 +67,7 @@ DEAL_SCHEMA = {
         "headline": {"type": "string", "description": "Max 70 characters. Plain words."},
         "summary": {"type": "string", "description": "2-3 short sentences, max 60 words. Only numbers that appear in your tool results."},
     },
-    "required": ["working", "no_standout", "miner_id", "retailer_name", "price_usd", "typical_usd", "drop_pct", "lowest_ever", "headline", "summary"],
+    "required": ["no_standout", "miner_id", "retailer_name", "price_usd", "typical_usd", "drop_pct", "lowest_ever", "headline", "summary"],
     "additionalProperties": False,
 }
 SUBMIT = {

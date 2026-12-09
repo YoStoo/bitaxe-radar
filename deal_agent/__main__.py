@@ -95,7 +95,8 @@ def finish(pd, res, today, data_dir, dry_run):
     rec = make_record(pd, res)
     pick = "no standout deal" if rec["no_standout"] else f"{rec['miner_name']} {rec['drop_pct']}% below typical at {rec['retailer_name']}"
     print(f"deal agent: {today}: {pick} (source {rec['source']}, {rec['run']['calls']} calls, tools {rec['run']['tools']}, "
-          f"${rec['run']['cost_usd']:.4f})")
+          f"${rec['run']['cost_usd']:.4f}" + (f", stop: {res['stop']}" if res.get("stop") and rec["source"] != "ai" else "")
+          + (f", first reply had no tool call: {res['follow_up']}" if res.get("follow_up") else "") + ")")
     if dry_run:
         print(json.dumps(rec, indent=1, ensure_ascii=False))
         return 0

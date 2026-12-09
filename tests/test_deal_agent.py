@@ -294,9 +294,62 @@ class Loop(unittest.TestCase):
         self.assertEqual(r["source"], "template")
         self.assertLess(r["cost_usd"], agent.MAX_COST_USD + 0.01)
 
-    def test_text_instead_of_a_tool_call_falls_back(self):
-        c = FakeClaude([{"stop_reason": "end_turn", "usage": {}, "content": [{"type": "text", "text": "The deal is $1!"}]}])
-        self.assertEqual(agent.run_agent(self.pd, c)["source"], "template")
+    def test_text_twice_instead_of_a_tool_call_falls_back(self):
+        text = {"stop_reason": "end_turn", "usage": {}, "content": [{"type": "text", "text": "The deal is $1!"}]}
+        c = FakeClaude([text, text])
+        r = agent.run_agent(self.pd, c)
+        self.assertEqual((r["source"], r["calls"]), ("template", 2))      # one follow-up, then the template
+        self.assertIn("no tool call twice", r["stop"])
+
+    # ---- Haiku 5.5 refusal fix, ported from the Ask chat (57dd399, 31d20c9) ----
+    REFUSAL = {"stop_reason": "refusal", "stop_details": {"category": "reasoning_extraction"},
+               "usage": {"input_tokens": 2354, "output_tokens": 0}, "content": []}
+
+    def test_submit_schema_has_no_hidden_working_field(self):
+        self.assertNotIn("working", tools.DEAL_SCHEMA["properties"])
+        self.assertNotIn("working", tools.DEAL_SCHEMA["required"])
+
+    def test_output_cap_is_4096(self):
+        c = FakeClaude([tool_use(("rank_price_drops", {})), tool_use(("submit_deal", good_deal(self.pd)))])
+        agent.run_agent(self.pd, c)
+        self.assertTrue(all(r["max_tokens"] == 4096 for r in c.requests))
+
+    def test_empty_refusal_gets_one_follow_up_then_ai_deal(self):
+        c = FakeClaude([self.REFUSAL, tool_use(("rank_price_drops", {})), tool_use(("submit_deal", good_deal(self.pd)))])
+        r = agent.run_agent(self.pd, c)
+        self.assertEqual((r["source"], r["calls"]), ("ai", 3))
+        self.assertIn("stop_reason refusal", r["follow_up"])
+        self.assertIn("category reasoning_extraction", r["follow_up"])
+        # nothing from the empty refusal is replayed, and the follow-up may call any tool (no data read yet)
+        self.assertEqual(len(c.requests[1]["messages"]), 1)
+        self.assertEqual(c.requests[1]["tool_choice"], {"type": "any"})
+
+    def test_empty_refusal_twice_falls_back_to_template(self):
+        c = FakeClaude([self.REFUSAL, self.REFUSAL])
+        r = agent.run_agent(self.pd, c)
+        self.assertEqual((r["source"], r["calls"]), ("template", 2))
+        self.assertIn("no tool call twice (stop_reason refusal", r["stop"])
+
+    def test_refusal_after_data_tools_forces_submit_on_follow_up(self):
+        c = FakeClaude([tool_use(("rank_price_drops", {})), self.REFUSAL, tool_use(("submit_deal", good_deal(self.pd)))])
+        r = agent.run_agent(self.pd, c)
+        self.assertEqual((r["source"], r["calls"]), ("ai", 3))
+        self.assertEqual(c.requests[2]["tool_choice"], {"type": "tool", "name": "submit_deal"})
+
+    def test_complete_submit_is_kept_on_refusal_or_max_tokens(self):
+        for stop in ("refusal", "max_tokens"):
+            sub = tool_use(("submit_deal", good_deal(self.pd)))
+            sub["stop_reason"] = stop
+            r = agent.run_agent(self.pd, FakeClaude([tool_use(("rank_price_drops", {})), sub]))
+            self.assertEqual((r["source"], r["stop"]), ("ai", "submitted"), stop)
+
+    def test_cut_off_tool_call_is_not_replayed(self):
+        cut = {"stop_reason": "max_tokens", "usage": {},
+               "content": [{"type": "tool_use", "id": "x", "name": "submit_deal", "input": '{"miner_id": "bit'}]}
+        c = FakeClaude([cut, tool_use(("rank_price_drops", {})), tool_use(("submit_deal", good_deal(self.pd)))])
+        r = agent.run_agent(self.pd, c)
+        self.assertEqual(r["source"], "ai")
+        self.assertEqual(len(c.requests[1]["messages"]), 1)
 
     def test_api_errors_propagate(self):
         class Down:
