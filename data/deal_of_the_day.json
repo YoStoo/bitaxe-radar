@@ -1,23 +1,23 @@
 {
- "date": "2026-12-09",
- "data_checked_at": "2026-12-09T10:38:59Z",
- "written_at": "2026-12-09T10:40:37Z",
+ "date": "2026-12-10",
+ "data_checked_at": "2026-12-10T22:44:53Z",
+ "written_at": "2026-12-10T22:46:29Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
- "headline": "Hammer Miner BC04 at $215, 10% below typical",
- "summary": "Hammer Miner BC04 is $215 at Altair Technology today, versus a typical $239 over the past 14 days. This ties the lowest price we've logged, first seen 2026-10-21. Prices can change quickly.",
- "miner_id": "hammer-bc04",
- "miner_name": "Hammer Miner BC04",
- "offer_id": "altair:hammer-bc04",
+ "headline": "Hammer Miner Thor X1 down 14% at Altair Technology",
+ "summary": "The Hammer Miner Thor X1 is $189 at Altair Technology today, against a typical $219. This ties the lowest price we've logged, first seen on 2026-11-27, and it is not a new low.",
+ "miner_id": "hammer-thor-x1",
+ "miner_name": "Hammer Miner Thor X1",
+ "offer_id": "altair:hammer-thor-x1",
  "retailer_id": "altair",
  "retailer_name": "Altair Technology",
- "price_usd": 215.0,
- "price": 215.0,
+ "price_usd": 189.0,
+ "price": 189.0,
  "currency": "USD",
- "typical_usd": 239.0,
- "drop_usd": 24.0,
- "drop_pct": 10.0,
+ "typical_usd": 219.0,
+ "drop_usd": 30.0,
+ "drop_pct": 13.7,
  "lowest_ever": true,
  "new_low": false,
  "history_days": 14,
@@ -28,14 +28,14 @@
   "first_try_problems": []
  },
  "run": {
-  "calls": 3,
+  "calls": 4,
   "tools": [
    "rank_price_drops",
    "compare_to_average",
    "get_price_history"
   ],
-  "input_tokens": 10099,
-  "output_tokens": 503,
-  "cost_usd": 0.00126
+  "input_tokens": 13818,
+  "output_tokens": 499,
+  "cost_usd": 0.00163
  }
 }
