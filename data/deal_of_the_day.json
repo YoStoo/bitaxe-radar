@@ -1,12 +1,12 @@
 {
- "date": "2026-12-11",
- "data_checked_at": "2026-12-11T15:06:19Z",
- "written_at": "2026-12-11T15:08:02Z",
+ "date": "2026-12-12",
+ "data_checked_at": "2026-12-12T09:34:49Z",
+ "written_at": "2026-12-12T09:36:20Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
- "headline": "Hammer Thor X1 down 13.7% at Altair Technology",
- "summary": "Hammer Miner Thor X1 is $189 at Altair Technology today, against a typical $219. This ties the lowest price we've logged, last seen on 2026-11-27.",
+ "headline": "Hammer Thor X1 down 14% to $189 at Altair Technology",
+ "summary": "Hammer Miner Thor X1 is $189 at Altair Technology today, against a typical $219 over the past 14 days. This ties the lowest price we've logged; it was also $189 on 2026-11-27. Prices change fast.",
  "miner_id": "hammer-thor-x1",
  "miner_name": "Hammer Miner Thor X1",
  "offer_id": "altair:hammer-thor-x1",
@@ -31,10 +31,11 @@
   "calls": 3,
   "tools": [
    "rank_price_drops",
-   "compare_to_average"
+   "compare_to_average",
+   "get_price_history"
   ],
-  "input_tokens": 9516,
-  "output_tokens": 420,
-  "cost_usd": 0.00116
+  "input_tokens": 10179,
+  "output_tokens": 516,
+  "cost_usd": 0.00128
  }
 }
