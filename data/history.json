@@ -3536,6 +3536,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
+   "price": 67.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "solosatoshi:bitaxe-gamma-duo": [
@@ -4721,6 +4728,13 @@
   },
   {
    "t": "2026-12-12T09:34:49Z",
+   "price": 210.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
    "price": 210.99,
    "currency": "USD",
    "in_stock": true,
@@ -7089,6 +7103,13 @@
    "currency": "EUR",
    "in_stock": false,
    "status": "preorder"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
+   "price": 90.08,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "preorder"
   }
  ],
  "powermining:nerdaxe-gamma": [
@@ -9068,6 +9089,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
+   "price": 209.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:avalon-mini-3": [
@@ -9789,6 +9817,13 @@
   },
   {
    "t": "2026-12-12T09:34:49Z",
+   "price": 1299.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
    "price": 1299.0,
    "currency": "USD",
    "in_stock": true,
@@ -16248,6 +16283,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
+   "price": 359.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:hammer-bc08": [
@@ -16603,6 +16645,13 @@
   },
   {
    "t": "2026-12-12T09:34:49Z",
+   "price": 519.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
    "price": 519.0,
    "currency": "USD",
    "in_stock": false,
@@ -18757,6 +18806,13 @@
   },
   {
    "t": "2026-12-12T09:34:49Z",
+   "price": 899.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
    "price": 899.99,
    "currency": "USD",
    "in_stock": true,
@@ -21148,6 +21204,13 @@
    "currency": "EUR",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
+   "price": 249.0,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitaxede:nerdaxe-gaia-copper-pro": [
@@ -22477,6 +22540,13 @@
   },
   {
    "t": "2026-12-12T09:34:49Z",
+   "price": 189.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-13T21:36:02Z",
    "price": 189.0,
    "currency": "USD",
    "in_stock": true,
