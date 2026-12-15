@@ -128,7 +128,7 @@ SELLERS = {
     "powermining":  {"name": "Power Mining", "url": "https://powermining.io", "currency": "EUR", "method": "Shopify products.json (US storefront via localization cookie: ex-VAT prices)",
                      "affiliate": "Affiliate account active; links use ?ref=bitaxeradar (up to 10% via GoAffPro)"},
     "altair":       {"name": "Altair Technology", "url": "https://altairtech.io", "currency": "USD", "method": "Product page (WooCommerce variation data / JSON-LD)",
-                     "affiliate": "Program exists; not yet approved - plain links only"},
+                     "affiliate": "Affiliate program approved; links use /aff/226/"},
     "heatbit":      {"name": "Heatbit", "url": "https://heatbit.com", "currency": "USD", "method": "Shopify products.json + product page pre-order check",
                      "affiliate": "5% via GoAffPro; not yet approved - plain links only"},
     "braiins":      {"name": "Braiins Forge", "url": "https://braiinsforge.com", "currency": "USD", "method": "Product-page schema.org JSON-LD",

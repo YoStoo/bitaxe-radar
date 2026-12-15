@@ -25,6 +25,13 @@ class WithAff(unittest.TestCase):
         ("https://powermining.shop/products/a", "ref=bitaxeradar", "https://powermining.shop/products/a?ref=bitaxeradar"),
         ("https://powermining.shop/products/a?v=1", "ref=bitaxeradar", "https://powermining.shop/products/a?v=1&ref=bitaxeradar"),
         ("https://x.com/p", None, "https://x.com/p"),
+        ("https://altairtech.io/product/avalon-q/", "aff/226/", "https://altairtech.io/product/avalon-q/aff/226/"),
+        ("https://altairtech.io/product/avalon-q", "aff/226/", "https://altairtech.io/product/avalon-q/aff/226/"),
+        ("https://altairtech.io/product/avalon-q/?attribute_pa_color=black", "aff/226/",
+         "https://altairtech.io/product/avalon-q/aff/226/?attribute_pa_color=black"),
+        ("https://altairtech.io", "aff/226/", "https://altairtech.io/aff/226/"),
+        ("https://altairtech.io/", "aff/226/", "https://altairtech.io/aff/226/"),
+        ("https://altairtech.io/product/x/aff/226/", "aff/226/", "https://altairtech.io/product/x/aff/226/"),
     ]
 
     def test_all_copies(self):

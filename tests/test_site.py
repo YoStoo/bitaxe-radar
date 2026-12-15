@@ -204,6 +204,21 @@ class SiteTests(unittest.TestCase):
                     self.assertIn("nofollow", rel, path)
         self.assertGreater(seen, 0)
 
+    def test_altair_affiliate_links(self):
+        """Altair Technology affiliate 226 (approved Dec 15, 2026): product links use the path style .../aff/226/ (same as
+        Solo Satoshi), exactly one slash, with rel sponsored and the 'affiliate link' label."""
+        seen = 0
+        for path, p in self.pages.items():
+            for href, rel in p.hrefs_rel:
+                if href.startswith("https://altairtech.io/product/") or href.rstrip("/") == "https://altairtech.io":
+                    seen += 1
+                    url = href.split("?")[0].split("#")[0]
+                    self.assertTrue(url.endswith("/aff/226/"), f"{path}: {href}")
+                    self.assertEqual(url.count("/aff/226/"), 1, f"{path}: {href}")
+                    self.assertIn("sponsored", rel, path)
+                    self.assertIn("nofollow", rel, path)
+        self.assertGreater(seen, 0)
+
     def test_model_pages_have_signup_and_prerendered_prices(self):
         for mid in ["bitaxe-gamma", "nerdqaxe-pp", "bitaxe-gt-801"]:
             p = self.pages[f"/models/{mid}/"]
@@ -322,10 +337,10 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn(bad, txt, g)
 
     def test_unapproved_sellers_plain_links(self):
-        """Only Power Mining carries an affiliate param; links to shops we are not approved with stay plain."""
+        """Links to shops we are not approved with (Heatbit, D-Central, Braiins, Bitcoin Merch) stay plain. Altair was approved Dec 15, 2026: see test_altair_affiliate_links."""
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
-                if any(d in href for d in ("altairtech.io", "heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com")):
+                if any(d in href for d in ("heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com")):
                     self.assertNotRegex(href, r"[?&](ref|aff|affiliate|sca_ref|wpam_id)=", f"{path}: {href}")
                     self.assertNotIn("sponsored", rel, f"{path}: {href}")
 
