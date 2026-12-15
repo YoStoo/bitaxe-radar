@@ -41,7 +41,7 @@ class ReviewFixes(unittest.TestCase):
         self.assertNotIn('data-w="1500', t)                      # heater-mode draw never feeds the math
         self.assertIn('data-w="400.0"', t)
         rate = float(re.search(r"Break-even power price: <b>about \$([\d.]+)/kWh", t).group(1))
-        self.assertGreater(rate, 0.02)                            # was a nonsensical $0.008 when 1,500 W was used
+        self.assertGreater(rate, 0.01)                            # market-driven (BTC price/difficulty); was a nonsensical $0.008 when 1,500 W was used
         self.assertIn("so the pool estimate is your net", t)
         self.assertIn("isn't counted here", t)
         self.assertIn("(up to 5,118 with heater on)", read("/heater-miners/"))
