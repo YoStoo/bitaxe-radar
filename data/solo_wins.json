@@ -1,11 +1,22 @@
 {
- "fetched_at": "2026-12-15T16:19:31Z",
- "checked_at": "2026-12-15T16:19:31Z",
+ "fetched_at": "2026-12-16T08:34:05Z",
+ "checked_at": "2026-12-16T08:34:05Z",
  "status": {
   "mempool.space": "ok",
   "sololuck.io": "failed: URLError"
  },
  "wins": [
+  {
+   "height": 980373,
+   "hash": "00000000000000000001ce08f8705e2b3317365177b1c618a822074d98675fb1",
+   "time": "2026-12-16T05:56:09Z",
+   "pool": "Public Pool",
+   "reward_btc": 3.13790601,
+   "source": "mempool.space",
+   "hashrate_hs": null,
+   "hardware": null,
+   "rented": false
+  },
   {
    "height": 977712,
    "hash": "00000000000000000001696bff1f7a11d67029639242789656144a2847746354",
