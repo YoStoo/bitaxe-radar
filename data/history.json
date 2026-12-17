@@ -15955,6 +15955,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-17T05:52:22Z",
+   "price": 350.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "solosatoshi:heatbit-bitair": [
@@ -17408,6 +17415,13 @@
   },
   {
    "t": "2026-12-16T08:33:51Z",
+   "price": 519.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-17T05:52:22Z",
    "price": 519.0,
    "currency": "USD",
    "in_stock": true,

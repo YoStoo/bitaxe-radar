@@ -1,5 +1,46 @@
 [
  {
+  "date": "2026-12-17",
+  "data_checked_at": "2026-12-17T05:52:22Z",
+  "written_at": "2026-12-17T05:53:52Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Bitaxe Naja Duo down 9% at Solo Satoshi",
+  "summary": "The Bitaxe Naja Duo is $350 at Solo Satoshi today, against a typical price of $385. It was cheaper at $349.12 on 2026-11-26, so today is not the lowest we've logged.",
+  "miner_id": "bitaxe-naja-duo",
+  "miner_name": "Bitaxe Naja Duo (1201)",
+  "offer_id": "solosatoshi:bitaxe-naja-duo",
+  "retailer_id": "solosatoshi",
+  "retailer_name": "Solo Satoshi",
+  "price_usd": 350.0,
+  "price": 350.0,
+  "currency": "USD",
+  "typical_usd": 385.0,
+  "drop_usd": 35.0,
+  "drop_pct": 9.1,
+  "lowest_ever": false,
+  "new_low": false,
+  "history_days": 13,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10254,
+   "output_tokens": 519,
+   "cost_usd": 0.00128
+  }
+ },
+ {
   "date": "2026-12-16",
   "data_checked_at": "2026-12-16T08:33:51Z",
   "written_at": "2026-12-16T08:34:34Z",
