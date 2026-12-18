@@ -15,8 +15,10 @@
 //   GET|POST /unsubscribe?t= unsubscribes (POST = RFC 8058 one-click)
 //   GET  /health
 //   POST /ask                {"question": "..."} -> Claude answer from live site data (see src/ask.js)
+//   POST /mcp                Model Context Protocol, read-only tools (see src/mcp.js and docs/MCP.md)
 
 import { handleAsk } from "./ask.js";
+import { handleMcp } from "./mcp.js";
 // SQLite (sql.js) for the get_price_history tool. Loaded lazily: it imports a .wasm file, which only the
 // Worker bundler understands. A static import would break the Node unit tests that import this file.
 // Bug 3: this line once read `async (bytes) => ...openDb(bytes)` and silently dropped the 2nd argument (the SQL
@@ -290,6 +292,9 @@ export default {
     POSTAL = (env.POSTAL_ADDRESS || "").trim() || "Bitaxe Radar";
     const url = new URL(request.url);
     try {
+      // MCP has its own CORS (any MCP client, not only the website) and its own method rules.
+      // Handle it before the signup preflight, which only allows the site's origins.
+      if (url.pathname === "/mcp") return await handleMcp(request, env, { openDb });
       if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request) });
       if (url.pathname === "/health") return new Response("ok");
       if (url.pathname === "/subscribe" && request.method === "POST") {

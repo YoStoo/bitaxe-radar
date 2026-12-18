@@ -16,6 +16,7 @@ The site checks shops every 6 hours and publishes a static site. A Cloudflare Wo
 - **Ask Bitaxe Radar.** A Claude chat on every page that searches, looks up, or compares miners from the live table. Answers stay short. Off-topic questions are refused.
 - **SQL price history.** A SQLite database (miners, retailers, offers, daily price snapshots) updated every collector run, idempotently. The chat's `get_price_history` tool queries it. See [SQL, explained simply](docs/SQL.md).
 - **RAG over the guides.** 114 guide passages, hybrid search (Workers AI embeddings + BM25, merged with reciprocal rank fusion), top 3 passages to Claude, citations checked in code. See [RAG, explained simply](docs/RAG.md).
+- **MCP server.** The same read-only miner, price-history, and guide tools, as a Model Context Protocol endpoint (`POST /mcp`) so Cursor, Claude Desktop, or another agent can call them directly. No writes, and no Claude API call on that path. See [MCP, explained simply](docs/MCP.md).
 - **Deal of the Day agent.** Once a day, after prices are collected, Claude runs a tool loop over today's prices and the SQL history, picks the in-stock miner furthest below its 14-day typical price, and writes a short summary. Code checks every price, % and shop before it's published, with one retry, then a template fallback. See [Deal agent, explained simply](docs/DEAL_AGENT.md). It only appears on days with a real deal (3%+ under typical); on other days the site shows nothing.
 - **Evals.** 48 code-graded cases that check rankings, follow-ups, refusals, prompt injection, price history, and RAG retrieval, citations, grounding and "I don't know". See the scores below. A public dashboard (branch `feature/eval-dashboard`, not live yet) charts those scores over time and lists which questions failed: [Eval dashboard, explained simply](docs/EVAL_DASHBOARD.md).
 
@@ -101,6 +102,7 @@ flowchart TD
   rag --> claude
   claude -->|respond| worker
   worker --> chat[Answer on the site]
+  mcpClient[MCP client] -->|POST /mcp read-only tools| worker
 
   pricedb --> deal[Deal of the Day agent: Claude + tools, daily]
   data --> deal
@@ -109,14 +111,14 @@ flowchart TD
   dealjson --> build
 ```
 
-`ASK_TOOLS=off` switches the Worker back to the older "paste the whole table into the prompt" path.
+`POST /mcp` runs those same miner, SQL, and guide tools and does not call Claude. `ASK_TOOLS=off` switches the Ask chat back to the older "paste the whole table into the prompt" path.
 
 ## Tech stack
 
 - **Python 3** for the collector, the site builder, the eval runner and grader, and 235 unit tests
 - **JavaScript** for the static site (no frontend framework) and the Cloudflare Worker
 - **Claude Haiku** (`claude-haiku-5-5`) through the Messages API, with tool calling
-- **Cloudflare Workers** and KV for `/ask`, alert signups, the daily question counter, and cached embeddings
+- **Cloudflare Workers** and KV for `/ask`, `/mcp` (Model Context Protocol), alert signups, the daily question counter, and cached embeddings
 - **SQLite** (Python `sqlite3` in the collector, sql.js WebAssembly in the Worker) for price history
 - **Workers AI** (`bge-small-en-v1.5`) for RAG embeddings
 - **GitHub Actions** to collect prices and deploy [GitHub Pages](https://bitaxeradar.com) every 6 hours, and to run the unit tests on every push and pull request
@@ -151,6 +153,16 @@ python3 evals/run_evals.py --regrade evals/results/<run>.json
 
 A local Worker: put `ANTHROPIC_API_KEY` in `worker/.dev.vars` (git-ignored), then `cd worker && npx wrangler dev --var ASK_DAILY_LIMIT:1000`. To try one live question without the eval runner: `ANTHROPIC_API_KEY=... node worker/scripts/try_ask.mjs "your question"`.
 
+### MCP (other AI clients)
+
+The Worker also speaks the Model Context Protocol at `POST /mcp`. Those calls are read-only and do not use the Claude API. Locally:
+
+```bash
+cd worker && node scripts/mcp_stdio.mjs --http 8787
+```
+
+Point a client at `http://127.0.0.1:8787/mcp`. Walkthrough: [MCP, explained simply](docs/MCP.md).
+
 ## What I learned
 
 These are the ones I would talk through in an interview. The full list is in the [Ask build log](docs/BUILD_LOG_ASK.md).
@@ -172,6 +184,7 @@ These are the ones I would talk through in an interview. The full list is in the
 - [Eval dashboard, explained simply](docs/EVAL_DASHBOARD.md)
 - [SQL price history, explained simply](docs/SQL.md)
 - [RAG, explained simply](docs/RAG.md)
+- [MCP, explained simply](docs/MCP.md)
 - [Deal of the Day agent, explained simply](docs/DEAL_AGENT.md)
 - [Ask build log](docs/BUILD_LOG_ASK.md)
 - [How we verify prices](docs/DATA_VERIFICATION.md)

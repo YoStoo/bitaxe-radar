@@ -24,6 +24,15 @@ namespace_id = "1001"
   limit = 5
   period = 60
 
+# Read-only MCP (POST /mcp). Higher than the signup limiter: one client sends several small
+# tool calls, and none of them call the paid Claude API. The code skips this when the binding is absent.
+[[ratelimits]]
+name = "MCP_RATE_LIMITER"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 # "Ask Bitaxe Radar" (POST /ask). Daily question cap; storage for the counter is the KV namespace below.
 # Create it once with `npx wrangler kv namespace create ASK_KV`, paste the id it prints, then uncomment.
 # Without it the Worker still runs, but the cap is only per Worker copy (weaker).
