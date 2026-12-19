@@ -1,12 +1,12 @@
 {
- "date": "2026-12-18",
- "data_checked_at": "2026-12-18T05:23:13Z",
- "written_at": "2026-12-18T05:24:56Z",
+ "date": "2026-12-19",
+ "data_checked_at": "2026-12-19T05:12:28Z",
+ "written_at": "2026-12-19T05:14:19Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
  "headline": "NerdQaxe++ (4.8 TH/s) at $184 from Solo Satoshi, 12.6% under typical",
- "summary": "NerdQaxe++ (4.8 TH/s) is $184.42 at Solo Satoshi today, against a typical price of $210.99 over the last 14 days. This ties the lowest price we've logged, first seen on 2026-11-26.",
+ "summary": "NerdQaxe++ (4.8 TH/s) is $184.42 at Solo Satoshi today, against a typical price of $210.99. This ties the lowest price we've logged, first seen on 2026-11-26. Prices change fast, so check the shop before buying.",
  "miner_id": "nerdqaxe-pp",
  "miner_name": "NerdQaxe++ (4.8 TH/s)",
  "offer_id": "solosatoshi:nerdqaxe-pp",
@@ -34,8 +34,8 @@
    "compare_to_average",
    "get_price_history"
   ],
-  "input_tokens": 10280,
-  "output_tokens": 545,
+  "input_tokens": 10188,
+  "output_tokens": 553,
   "cost_usd": 0.0013
  }
 }
