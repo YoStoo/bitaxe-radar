@@ -1,9 +1,9 @@
 {
- "fetched_at": "2026-12-19T17:05:33Z",
- "checked_at": "2026-12-19T17:05:33Z",
+ "fetched_at": "2026-12-19T21:19:50Z",
+ "checked_at": "2026-12-19T21:19:50Z",
  "status": {
   "mempool.space": "ok",
-  "sololuck.io": "failed: URLError"
+  "sololuck.io": "ok"
  },
  "wins": [
   {
