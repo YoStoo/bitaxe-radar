@@ -1,5 +1,46 @@
 [
  {
+  "date": "2026-12-20",
+  "data_checked_at": "2026-12-20T05:00:02Z",
+  "written_at": "2026-12-20T05:01:58Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Canaan Avalon Q (90 TH/s) down 15.5% at Altair Technology",
+  "summary": "The Canaan Avalon Q (90 TH/s) is $1159 at Altair Technology today, against a typical price of $1372. That is a 15.5% drop, and it matches the lowest price we have logged, first seen on 2026-12-19.",
+  "miner_id": "avalon-q",
+  "miner_name": "Canaan Avalon Q (90 TH/s)",
+  "offer_id": "altair:avalon-q",
+  "retailer_id": "altair",
+  "retailer_name": "Altair Technology",
+  "price_usd": 1159.0,
+  "price": 1159.0,
+  "currency": "USD",
+  "typical_usd": 1372.0,
+  "drop_usd": 213.0,
+  "drop_pct": 15.5,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 13,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10124,
+   "output_tokens": 516,
+   "cost_usd": 0.00127
+  }
+ },
+ {
   "date": "2026-12-19",
   "data_checked_at": "2026-12-19T05:12:28Z",
   "written_at": "2026-12-19T05:14:19Z",
