@@ -9703,6 +9703,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-21T05:40:27Z",
+   "price": 1499.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:avalon-nano-3s": [
@@ -17075,6 +17082,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-21T05:40:27Z",
+   "price": 350.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "solosatoshi:heatbit-bitair": [
@@ -17409,6 +17423,13 @@
   },
   {
    "t": "2026-12-20T05:00:02Z",
+   "price": 150.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-21T05:40:27Z",
    "price": 150.0,
    "currency": "USD",
    "in_stock": true,
@@ -17824,6 +17845,13 @@
   },
   {
    "t": "2026-12-20T05:00:02Z",
+   "price": 145.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-21T05:40:27Z",
    "price": 145.0,
    "currency": "USD",
    "in_stock": true,
@@ -19048,6 +19076,13 @@
   },
   {
    "t": "2026-12-20T05:00:02Z",
+   "price": 999.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-21T05:40:27Z",
    "price": 999.0,
    "currency": "USD",
    "in_stock": true,
