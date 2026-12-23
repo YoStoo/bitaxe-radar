@@ -415,7 +415,7 @@
 
   // Never sit on top of a primary button. The Ask button (and its chip) steps aside (fades out, not clickable) while
   // any button on the page is under it, and comes back once you scroll past.
-  var PRIMARY = "main a.btn, main button.btn, main .cta a, .dotd a.btn";
+  var PRIMARY = "main a.btn, main button.btn, main .cta a, .dotd a.btn, #signup input, #signup select, #signup button";
   var dodgeQueued = false;
   function overlaps(a, b) {
     return a.left < b.right + 6 && a.right > b.left - 6 && a.top < b.bottom + 6 && a.bottom > b.top - 6;

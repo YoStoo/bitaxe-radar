@@ -172,6 +172,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .signup .hint{margin-bottom:0}
 .signup .nl-row{grid-template-columns:minmax(0,420px)}
 @media (max-width:700px){.signup{padding:16px}.signup .row{grid-template-columns:1fr}.signup-actions button{width:100%}}
+#alerts.signup-top{margin:18px 0 8px}
+#alerts.signup-top h2{font-size:clamp(18px,3vw,22px);margin-bottom:6px}
+#alerts.signup-top .lede{font-size:15px;margin-bottom:10px}
+#alerts.signup-top .signup{padding:16px}
+.signup-prompt{position:fixed;left:18px;bottom:18px;z-index:55;width:min(360px,calc(100vw - 36px));background:radial-gradient(120% 140% at 100% 0%,rgba(247,147,26,.16),transparent 55%),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.signup-prompt[hidden]{display:none}
+.signup-prompt-kicker{margin:0 0 4px;color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.signup-prompt h2{font-size:18px;margin:0 28px 6px 0}
+.signup-prompt p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.signup-prompt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.signup-prompt-x{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1}
+.signup-prompt-x:hover{background:var(--panel2);color:var(--text)}
+@media (max-width:700px){
+  #alerts.signup-top{margin:12px 0 4px}
+  #alerts.signup-top .signup{padding:14px}
+  .signup-prompt{left:12px;right:12px;bottom:78px;width:auto}
+}
 
 /* ---- calculator ---- */
 .calc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}

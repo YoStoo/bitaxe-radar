@@ -242,7 +242,8 @@ def preorder_cta(st):
 
 
 SPONSOR_SLOT = ('<aside class="sponsor" aria-label="Sponsor spot"><small>Sponsor</small> '
-                '<span>Sell miners or accessories? <a href="/advertise/">Your shop could be featured here</a>.</span></aside>')
+                '<span>Sell miners or accessories? Featured shop spots from $49/month. '
+                '<a href="/advertise/">Your shop could be featured here</a>.</span></aside>')
 
 
 def badge(status):
@@ -987,7 +988,7 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
 </head>
 <body{body_attrs}>
 {chrome}
-{ask_widget_scripts()}{scripts}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
+{ask_widget_scripts()}{scripts}{SIGNUP_PROMPT_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
 </body>
 </html>
 """
@@ -1242,6 +1243,7 @@ def signup_html(default_model="any"):
 
 SIGNUP_SCRIPTS = (f'<script>window.RADAR_SIGNUP={json.dumps({"workerUrl": WORKER_URL, "sitekey": TURNSTILE_SITEKEY})};</script>\n<script src="/signup.js" defer></script>'
                   if SIGNUP_ENABLED else "")
+SIGNUP_PROMPT_SCRIPT = '<script src="/signup-prompt.js" defer></script>\n' if SIGNUP_ENABLED else ""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -3849,20 +3851,22 @@ def build_advertise():
     n_models = N_MODELS
     mail = f"mailto:{CONTACT}?subject=" + "Sponsor%20spot%20on%20Bitaxe%20Radar"
     title = "Advertise on Bitaxe Radar: sponsor spots for Bitaxe sellers | Bitaxe Radar"
-    desc = "Sponsor spots on Bitaxe Radar, the price and stock tracker for Bitaxe and NerdQaxe miners. For sellers, builders and accessory makers. Always labelled."
+    desc = "Sponsor spots on Bitaxe Radar from $49/month. Featured shop placement on miner pages, always labelled, never affecting rankings."
     body = f"""<article>
 <header class="hero"><h1>Advertise on Bitaxe Radar</h1>
 <p class="lede">People come to Bitaxe Radar when they're deciding where to buy a miner. That's the moment you want your shop in front of them.</p>
 <p><a class="btn" href="{esc(mail)}">Email {CONTACT}</a></p></header>
 <section><h2>What is available</h2><ul>
-<li><strong>Featured shop spot</strong> on our {n_models} miner pages, right under the price table, labelled "Sponsor".</li>
+<li><strong>Featured shop spot</strong> on our {n_models} miner pages, right under the price table, labelled "Sponsor". Introductory launch price: <strong>$49/month</strong>.</li>
 <li><strong>Accessory spot</strong> for stands, cases, heatsinks, fans and power supplies.</li>
 <li><strong>Get listed in the tracker</strong>: if you sell Bitaxe-class miners and we don't track you yet, write to us. Being listed in the price table is free and never paid for.</li></ul></section>
 <section><h2>The rules</h2><ul>
-<li>Every sponsored placement is clearly labelled and uses rel="sponsored" links.</li>
+<li>Every sponsored placement is clearly labelled "Sponsor" and uses rel="sponsored" links.</li>
 <li>Sponsors never change price rankings, sort order or stock data. The cheapest in-stock listing is always shown first.</li>
 <li>We only take sponsors we would be comfortable sending readers to (real stock, consistent prices, normal payment methods).</li></ul></section>
-<section><h2>Stats and pricing</h2><p>Contact us for current stats and rates. Early sponsors get introductory pricing.</p>
+<section><h2>Stats and pricing</h2>
+<p>Introductory launch price: <strong>$49/month</strong> for a featured shop sponsor spot across the miner pages. The placement is clearly labelled "Sponsor", uses <code>rel="sponsored"</code> links, and never affects price rankings, sort order or stock data.</p>
+<p>Write to us for current traffic stats. Early sponsors lock in this launch rate.</p>
 <p><a class="btn" href="{esc(mail)}">Email {CONTACT}</a></p></section>
 </article>"""
     layout(path, title, desc, body, crumbs=trail, lastmod=METHODOLOGY_UPDATED)
@@ -4019,9 +4023,9 @@ def build_home():
     sellers_line = ('<p>Shops we check: ' + " · ".join(seller_a(sid) for sid in SELLERS if sid in BUILT_SELLERS) + "</p>\n  ")
     out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html()).replace("<!--RADAR-BG-->", RADAR_BG)
            .replace("<!--HERO-CHIPS-->", hero_pick() + "\n    " + chips).replace("<!--BROWSE-->", browse_tiles().replace('class="browse-tiles"', 'class="browse-tiles" data-reveal', 1) + "\n" + best_pills())
-           .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" data-reveal', 1))
+           .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
            .replace("<!--FOOTER-->", footer_html())
-           .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n<script src="/motion.js" defer></script>')
+           .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
            .replace("</body>", ask_widget_scripts() + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
