@@ -23,6 +23,7 @@ class AskButton(unittest.TestCase):
     def test_ask_steps_aside_for_buttons_and_pages_have_room_at_the_bottom(self):
         js, css = (SITE / "chat-widget.js").read_text(), (SITE / "style.css").read_text()
         self.assertIn('classList.toggle("ra-dodge"', js)
+        self.assertIn("#signup select", js)
         self.assertIn("#radar-ask-root.ra-dodge{opacity:0", css)
         self.assertIn("body:not(.ask-app){padding-bottom:76px}", css)
 
