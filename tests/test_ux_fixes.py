@@ -88,7 +88,7 @@ class BuyButtons(unittest.TestCase):
     def test_quiz_and_best_cards_go_straight_to_the_cheapest_shop(self):
         for path in ("/find-my-miner/", "/best/beginners/", "/"):
             h = read(path)
-            buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)">View at ([^<]+), \$[\d,.]+ ↗</a>', h)
+            buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)">View at ([^<]+), \$[\d,.]+ ↗(?: <span class="aff"[^>]*>.*?</span></span>)?</a>', h)
             self.assertTrue(buys, path)
             for href, rel, shop in buys:
                 self.assertIn("nofollow", rel)

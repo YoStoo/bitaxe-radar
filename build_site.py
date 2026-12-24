@@ -184,22 +184,39 @@ def offer_href(o):
     return with_aff(o["url"], aff_param(o["seller"]))
 
 
+# Visible * on affiliate shop links, with a screen-reader name. Contrast is set in CSS:
+# orange on dark/ghost buttons and text links, dark navy on the orange primary .btn.
+AFF_MARK = ('<span class="aff" title="Affiliate link">'
+            '<span aria-hidden="true">*</span><span class="sr">Affiliate link</span></span>')
+AFF_NOTE = ('<p class="aff-note"><span class="aff" aria-hidden="true">*</span> '
+            "Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings.</p>")
+
+
+def aff_mark(aff):
+    return f" {AFF_MARK}" if aff else ""
+
+
+def aff_note_for(offers):
+    """One quiet disclosure line, only when this list actually has an affiliate shop link."""
+    rows = offers if isinstance(offers, (list, tuple)) else [offers]
+    return AFF_NOTE if any(o and aff_param(o["seller"] if isinstance(o, dict) else o) for o in rows) else ""
+
+
 def store_link(sid):
     """Link to a shop's home page, with its affiliate code when it has one (same logic as product links)."""
     s = SELLERS[sid]
     aff = aff_param(sid)
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     href = offer_href(dict(seller=sid, url=s["url"]))
-    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank">{esc(s["url"].replace("https://", "").rstrip("/"))}</a>'
-            + (' <span class="ph">affiliate link</span>' if aff else ""))
+    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank">{esc(s["url"].replace("https://", "").rstrip("/"))}'
+            f'{aff_mark(aff)}</a>')
 
 
 def offer_link(o, text=None, cls="btn"):
     aff = aff_param(o["seller"])
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     t = text or f"View at {sname(o['seller'])} ↗"
-    a = f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(t)}</a>'
-    return a + ('<div class="ph">affiliate link</div>' if aff else "")
+    return f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(t)}{aff_mark(aff)}</a>'
 
 
 def buy_row(mid, o):
@@ -209,8 +226,8 @@ def buy_row(mid, o):
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     price = ("≈" if o["currency"] != "USD" else "") + chart_money(usd(o))
     label = f"View at {sname(o['seller'])}, {price} ↗"
-    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(label)}</a>'
-            f'<div class="sub"><a href="/models/{mid}/">See all prices</a>' + (' · <span class="ph">affiliate link</span>' if aff else "") + "</div></div>")
+    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(label)}{aff_mark(aff)}</a>'
+            f'<div class="sub"><a href="/models/{mid}/">See all prices</a></div></div>')
 
 
 def best_cta(st):
@@ -896,8 +913,9 @@ def crumbs_html(trail):
     return '<nav class="crumbs" aria-label="Breadcrumb">' + " › ".join(parts) + "</nav>"
 
 
-FOOT_DISCLOSURE = ('<strong>Affiliate disclosure:</strong> some shop links are affiliate links (labelled "affiliate link"). '
-                   "If you buy through one we may earn a commission at no extra cost to you. It never changes how prices are ranked.")
+FOOT_DISCLOSURE = ('<strong>Affiliate disclosure:</strong> Links marked with * are affiliate links. '
+                   "If you buy after clicking one, we may earn a small commission at no extra cost to you. "
+                   "It never changes prices or rankings.")
 
 
 def header_html(path=""):
@@ -1381,6 +1399,7 @@ def build_model_page(mid):
 <header class="hero"><h1>{esc(short)}</h1>
 <p class="lede">{head}</p>
 <p class="meta">≈{m['hashrate_ths']:g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])} · checked {tag_time(st['checked'])}</p>{cat_tags(mid)}</header>
+{aff_note_for(st["offers"])}
 <div class="model-top"><figure class="model-photo{"" if mid in MODEL_IMG else " placeholder"}">{model_img(mid, lazy=False)}</figure>
 <div class="model-deal">{best_cta(st) or preorder_cta(st) or '<div class="cta"><div><small>Sold out right now</small><p class="hint">Set a price alert below and we\'ll email you when it\'s back.</p></div></div>'}
 {avail_note}</div></div>
@@ -1494,7 +1513,7 @@ def build_compare_page(a, b):
 <p><strong>Pick the {esc(sa)} if</strong> {esc(cc['a_for'])}</p>
 <p><strong>Pick the {esc(sb)} if</strong> {esc(cc['b_for'])}</p>
 <p class="hint">Neither is an income source: solo mining is a lottery.</p></section>
-<section aria-labelledby="h-a"><h2 id="h-a">Where to buy the {esc(sa)}</h2>{best_block(a, ta)}</section>
+<section aria-labelledby="h-a"><h2 id="h-a">Where to buy the {esc(sa)}</h2>{aff_note_for(ta["offers"] + tb["offers"])}{best_block(a, ta)}</section>
 <section aria-labelledby="h-b"><h2 id="h-b">Where to buy the {esc(sb)}</h2>{best_block(b, tb)}</section>
 <section aria-labelledby="h-al"><h2 id="h-al">Price alerts</h2><p>Want a nudge when one of them drops? Use the form on the <a href="/models/{a}/#alerts">{esc(sa)} page</a> or the <a href="/models/{b}/#alerts">{esc(sb)} page</a>.</p></section>
 <section><h2>More comparisons</h2><ul class="links">{olinks}</ul></section>
@@ -1550,7 +1569,7 @@ def build_seller_page(sid):
     body = f"""<article>
 <header class="hero"><h1>{esc(s['name'])}: prices and stock</h1><p class="lede">{esc(cp['about'])}</p>
 <p class="meta">{summary}</p></header>
-<section aria-labelledby="h-p"><h2 id="h-p">What {esc(s['name'])} has right now</h2>{tbl}
+<section aria-labelledby="h-p"><h2 id="h-p">What {esc(s['name'])} has right now</h2>{aff_note_for(offs)}{tbl}
 <p class="hint">Store: {store_link(sid)}. Prices are before shipping and tax.</p></section>
 <section aria-labelledby="h-f"><h2 id="h-f">Shop facts</h2>{facts_table([sid])}{src_txt}{FACTS_NOTE}</section>
 <section aria-labelledby="h-n"><h2 id="h-n">Good to know</h2><ul>{notes}</ul>{unverified}{aff_txt}</section>
@@ -1679,7 +1698,7 @@ def build_where_to_buy():
 <li><strong>Total cost.</strong> Add shipping, sales tax or import duty, and the electricity to run it.</li>
 <li><strong>Payment safety.</strong> Be wary of a price far below every other shop, or a shop that only takes wire or crypto.</li>
 <li><strong>Look-alikes.</strong> Prefer sellers that name the exact board and revision in the title.</li></ul></section>
-{unknown_shop_box()}
+{AFF_NOTE if any(aff_param(sid) for sid in TRUSTED_AFF_SELLERS if sid in SELLERS) else ""}{unknown_shop_box()}
 <section><h2>Browse by miner</h2><ul>{"".join(f'<li><a href="/models/{m}/">{esc(SHORT[m])}</a></li>' for m in CURRENT_MODELS)}</ul>
 <p><a href="/in-stock/">Everything in stock now</a> · <a href="/deals/">Best deals</a> · <a href="/how-we-track/">How we track</a></p></section>
 </article>"""
@@ -1721,7 +1740,7 @@ def build_in_stock():
 <p class="lede">{len(ins)} of {len(COUNTED_OFFERS)} tracked listings are in stock at the last check, cheapest first. Another {len(pre)} are pre-order or backorder (not in stock yet) and {len(oos)} are sold out.</p>
 <p class="meta">Checked {tag_time(latest['generated_at'])} · updated every 6 hours</p></header>
 <section aria-labelledby="h-n"><h2 id="h-n">What the stock picture means today</h2><ul>{"".join(f"<li>{x}</li>" for x in notes) or "<li>Nothing unusual at the last check.</li>"}</ul></section>
-<section aria-labelledby="h-i"><h2 id="h-i">In stock ({len(ins)}), cheapest first</h2>{offers_table(ins, show_model=True) if ins else "<p>Nothing is in stock at the tracked sellers at the last check.</p>"}{older_html}</section>
+<section aria-labelledby="h-i"><h2 id="h-i">In stock ({len(ins)}), cheapest first</h2>{aff_note_for(ins or pre or oos)}{offers_table(ins, show_model=True) if ins else "<p>Nothing is in stock at the tracked sellers at the last check.</p>"}{older_html}</section>
 <section aria-labelledby="h-p"><h2 id="h-p">Pre-order and backorder ({len(pre)})</h2><p class="hint">Not in stock. Read the seller's shipping note before ordering.</p>{offers_table(pre, show_model=True) if pre else "<p>None right now.</p>"}</section>
 <section aria-labelledby="h-o"><h2 id="h-o">Sold out ({len(oos)})</h2>{offers_table(oos, show_model=True) if oos else "<p>None right now.</p>"}</section>
 <section><h2>Related</h2><p><a href="/miners/">All miners</a> · <a href="/deals/">Best deals</a> · <a href="/where-to-buy-bitaxe/">Where to buy a Bitaxe</a> · <a href="/how-we-track/">How we track</a></p></section>
@@ -1756,6 +1775,7 @@ def build_deal_archive():
 <header class="hero"><h1>Deal of the day</h1>
 {deal_pills(path)}
 <p class="lede">Once a day, an AI agent reads our price history and picks the in-stock miner that's furthest below its usual price. Our code checks every number before it goes up.</p></header>
+{aff_note_for([next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)])}
 {deal_of_the_day_html(DEAL) if DOTD.is_fresh(DEAL, today_et().isoformat()) else ""}
 <section aria-labelledby="h-past"><h2 id="h-past">Past picks</h2>{table}
 <p class="hint">Prices are the ones at the time of each pick, not today's. <a href="/deals/">Today's best prices →</a></p></section>
@@ -1812,6 +1832,7 @@ def build_deals():
 {deal_pills("/deals/")}
 <p class="lede">The cheapest in-stock price for each miner, ranked by how much hashrate you get per dollar.</p>
 <p class="meta">Data collected {tag_time(latest['generated_at'])}</p></header>
+{aff_note_for([STATS[m]["best"] for m in ranked] + ([next((o for o in OFFERS if o["id"] == DEAL.get("offer_id")), None)] if DEAL else []))}
 {deal_of_the_day_html(DEAL) if DOTD.is_fresh(DEAL, today_et().isoformat()) else ""}
 <section aria-labelledby="h-r"><h2 id="h-r">Cheapest in stock, ranked by price per TH/s</h2>{rank_tbl}
 <p class="hint">Uses seller-stated hashrate and ignores power cost, shipping and bundle differences.</p></section>
@@ -2307,6 +2328,7 @@ def build_best(slug):
 {best_pills(slug)}
 {rate_box()}</header>
 {top}
+{aff_note_for([STATS[m]["best"] for m, _ in (sum((xs for _, _, xs in b["groups"]), []) if b.get("groups") else b["picks"])] + [STATS[m]["best"] for m in (b.get("more") or [])])}
 <section aria-label="Ranked picks">{cards}{hint}</section>
 {more_html}
 {safe}
@@ -2471,10 +2493,22 @@ def buy_box(picks, title="Best price today", note=""):
     rows = rows[:3]   # three fit side by side on desktop
     if not rows:
         return ""
+    picked = []
+    for mid, _why in picks:
+        if mid not in TRACKED:
+            continue
+        st = STATS[mid]
+        o = st["best"]
+        if not o:
+            pre = [x for x in st["offers"] if x["stock_status"] in ("preorder", "backorder") and usd(x) is not None]
+            o = min(pre, key=usd) if pre else None
+        if o:
+            picked.append(o)
     return (f'<section class="g-buy" aria-labelledby="h-buy" data-reveal><div class="g-buy-h"><h2 id="h-buy">{title}</h2>'
             f'<p class="hint">checked {tag_time(latest["generated_at"])}</p></div>'
+            f'{aff_note_for(picked)}'
             f'<div class="g-buy-rows">{"".join(rows)}</div>'
-            f'<p class="hint">{note}Prices before shipping and tax. Some links are affiliate links; they never change rankings.</p></section>')
+            f'<p class="hint">{note}Prices before shipping and tax.</p></section>')
 
 
 def hero_img(mid):
@@ -3188,7 +3222,7 @@ def build_guide_psu():
          "Size it above the draw: a Gamma (≈20 W) needs about 4 A, so a 6 A supply is plenty."])}
 {G.section("h-1", "Know your plug", G.fig(G.plugs_svg(), "Round barrel = 5V. Yellow XT30 = 12V. (Gamma Hex: 6-pin. Avalon Nano 3S: USB-C.)"))}
 {G.section("h-2", "Which supply each miner needs", spec_tbl + '<p class="hint">From Solo Satoshi\'s product pages, checked Nov 1, 2026.</p>')}
-{G.section("h-3", "Cheapest with the power supply in the box", buy_tbl + f'<p class="hint">In-stock listings that say the supply is included, checked {fmt_time(latest["generated_at"])}.</p>')}
+{G.section("h-3", "Cheapest with the power supply in the box", aff_note_for([psu_best(m) for m in psu_models()]) + buy_tbl + f'<p class="hint">In-stock listings that say the supply is included, checked {fmt_time(latest["generated_at"])}.</p>')}
 {multi}
 {G.faq(faq, esc)}
 {G.more([("/guides/bitaxe-setup/", "First-hour setup checklist"), ("/guides/is-my-bitaxe-normal/", "Is my Bitaxe normal?"), ("/guides/bitaxe-chips/", "Bitaxe chips compared"), ("/best/gifts/", "Bitcoin miner gift ideas")],
@@ -3331,7 +3365,7 @@ def build_guide_noise():
         ("🗣️", "~50 dB", "Normal talking. Living room or garage.", "orange"),
         ("🍽️", "~60 dB", "A dishwasher. Utility room, or a door between you.", "red")])
         + "<p>Distance, a door and a low mode all help.</p>")}
-{G.section("h-4", "Full table with buy links", tbl + '<p class="hint">Before shipping and tax. Miners without a published figure aren\'t listed.</p>')}
+{G.section("h-4", "Full table with buy links", aff_note_for([STATS[m]["best"] for m in noise_models()]) + tbl + '<p class="hint">Before shipping and tax. Miners without a published figure aren\'t listed.</p>')}
 {buy_box([(m, f"Quiet pick · {NOISE[m][1]}") for m in quiet], "Quietest in stock today")}
 {G.faq(faq, esc)}
 {G.more([("/best/quiet/", "Quietest Bitcoin miners"), ("/compare/avalon-nano-3s-vs-hammer-bc04/", "Avalon Nano 3S vs Hammer BC04"), ("/guides/bitaxe-power-supply/", "Which power supply?"), ("/guides/bitcoin-mining-heat-your-home/", "Mining to heat your home"), ("/find-my-miner/", "Find my miner quiz")])}
@@ -3798,6 +3832,7 @@ def build_price_per_th():
 <p class="lede">Which miners give you the most hashrate per dollar today, and whether today's price is a good one.</p>
 <p>{lead}</p>
 <p class="meta">Checked {tag_time(latest['generated_at'])} · updated every 6 hours · hashrate is the maker's stated figure</p></header>
+{aff_note_for([STATS[m]["best"] for m in LIVE_TRACKED if STATS[m]["best"]])}
 {new_lows_box()}
 {"".join(sections)}
 {pre_html}
@@ -3835,7 +3870,7 @@ def build_method():
 <section><h2>Price history</h2><p>We log a point whenever a price or stock status changes, and about once a day otherwise. Charts start when we started tracking; nothing is filled in after the fact.</p></section>
 <section><h2>Which shops we list</h2><p>Shops with real stock, consistent prices and normal payment methods. We leave out shops we can't vet, like ones with prices far below everyone else or wire/crypto-only payment.</p></section>
 <section><h2>How Bitaxe Radar earns money</h2>
-<p>Some shop links are affiliate links: if you buy through one, we may earn a commission at no extra cost to you. They're labelled "affiliate link" and never change prices, rankings or sort order. Any sponsored placement is clearly labelled (see <a href="/advertise/">advertise</a>).</p>
+<p>Some shop links are affiliate links: if you buy through one, we may earn a commission at no extra cost to you. They're marked with * and never change prices, rankings or sort order. Any sponsored placement is clearly labelled (see <a href="/advertise/">advertise</a>).</p>
 <p>We don't publish ratings or reviews, because we haven't tested the hardware, and nothing here is financial advice. Solo mining with a small miner is a lottery: once you count electricity, you should expect to lose money.</p></section>
 <section><h2>How we check the AI chat</h2>
 <p>Ask Bitaxe Radar is tested with automatic quizzes. Code grades every answer against today's prices and the price-history database. <a href="/evals/">See the scores over time, and which questions failed</a>.</p></section>
@@ -3984,8 +4019,8 @@ def hero_pick():
     return (f'<div class="hero-pick"><a class="hp-img" href="/models/{mid}/" tabindex="-1" aria-hidden="true">{model_img(mid, lazy=False)}</a>'
             f'<div class="hp-txt"><small>Cheapest in stock today</small><a class="hp-name" href="/models/{mid}/">{esc(SHORT[mid])}</a>'
             f'<span class="hp-price"><b>{price}</b> at {esc(sname(o["seller"]))}</span></div>'
-            f'<div class="hp-buy"><a class="btn sm" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">View ↗</a>'
-            + ('<span class="ph">affiliate link</span>' if aff else "") + '</div></div>')
+            f'<div class="hp-buy"><a class="btn sm" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">View ↗{aff_mark(aff)}</a>'
+            '</div></div>')
 
 
 def build_home():
@@ -4013,7 +4048,10 @@ def build_home():
     older_html = ('<p class="older">Older models: ' + " · ".join(
         f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
     dotd = deal_of_the_day_html(DEAL, compact=True) if DOTD.is_fresh(DEAL, today_et().isoformat()) else ""
-    cards = dotd + f"""<section id="miners" aria-labelledby="h-miners" data-reveal>
+    hero_offer = next((STATS[m]["best_usd"] or STATS[m]["best"] for m in LIVE_TRACKED if STATS[m]["best"]), None)
+    deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
+    home_aff = aff_note_for([pick_price(m) for m in picks] + [hero_offer, deal_offer])
+    cards = home_aff + dotd + f"""<section id="miners" aria-labelledby="h-miners" data-reveal>
     <div class="sec-head"><h2 id="h-miners">Today's best prices</h2><a href="/in-stock/">Everything in stock →</a></div>
     <p class="hint">The {plural(len(picks), "miner")} with the most hashrate per dollar right now, one per size. In stock, US shops first.</p>
     <div class="cards cards-top">{"".join(home_card(m, best_value) for m in picks)}</div>
@@ -4223,6 +4261,7 @@ def build_quiz():
 <p class="lede">Three quick questions. We show up to 3 best matches from today's prices.</p></header>
 <form id="quiz" class="quiz" hidden>{qs}<button type="submit" class="btn">Show my top 3</button></form>
 <noscript><p>The quiz needs JavaScript. Try <a href="/miners/">All miners</a> or the <a href="/best/">best-for lists</a> instead.</p></noscript>
+{aff_note_for([STATS[m]["best"] for m in miners_sorted() if STATS[m]["best"]])}
 <section id="qres" aria-live="polite"></section>
 <div id="qpool" hidden>{cards}</div>
 <section class="guides-line"><p>Or browse: <a href="/best/beginners/">Best for beginners</a> · <a href="/best/quiet/">Quietest</a> · <a href="/heater-miners/">Heater miners</a></p>
@@ -4362,6 +4401,7 @@ def build_newsletter():
 <p class="lede">{esc(i["intro"])}</p>
 <p class="meta">Issue #{i["num"]} · <time datetime="{i["date"]}">{NL.pretty_date(i["date"])}</time> · 2-minute read</p></header>
 <section aria-labelledby="h-p"><h2 id="h-p">This week's best prices</h2>
+{aff_note_for([dict(seller=p["seller"]) for p in i["prices"]])}
 <div class="tablewrap"><table><thead><tr><th>Miner</th><th class="num">Price</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="hint">Cheapest in-stock listing we found, checked {esc(NL.et_time(i["snapshot_at"]))}. These were the prices when the issue went out; they change fast. <a href="/deals/">See today's live prices</a>.</p></section>
 {feature}
@@ -4427,7 +4467,9 @@ def compare_picker():
     ids = list(data)
     opts = "".join(f'<option value="{m}">{esc(data[m]["n"])}</option>' for m in ids)
     payload = json.dumps({"m": data, "pages": pages}, separators=(",", ":")).replace("</", "<\\/")
+    note = AFF_NOTE if any(d.get("aff") for d in data.values()) else ""
     return f"""<section id="pick" class="pick" aria-labelledby="h-pick"><h2 id="h-pick">Pick two miners</h2>
+{note}
 <form class="pick-form" id="pickf" hidden><label><span>Miner 1</span><select name="a">{opts}</select></label>
 <span class="pick-vs" aria-hidden="true">vs</span><label><span>Miner 2</span><select name="b">{opts}</select></label>
 <button type="button" class="btn ghost sm" id="pickswap" aria-label="Swap the two miners">⇄ Swap</button></form>
@@ -4449,7 +4491,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function usd(x){return '$'+(Math.abs(x-Math.round(x))<0.005?Math.round(x).toLocaleString('en-US'):x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));}
 function price(d){if(d.p==null)return 'Sold out';return (d.eu?'≈ ':'')+usd(d.p)+(d.stock==='pre'?' <small>pre-order</small>':'');}
 function buy(d){if(d.p==null||d.stock!=='in')return '<a href="/models/'+d.id+'/">See all prices</a>';
- return '<a class="btn sm" href="'+esc(d.href)+'" target="_blank" rel="'+d.rel+'">View at '+esc(d.shop)+' ↗</a>'+(d.aff?'<div class="ph">affiliate link</div>':'')+'<div><a href="/models/'+d.id+'/">See all prices</a></div>';}
+ return '<a class="btn sm" href="'+esc(d.href)+'" target="_blank" rel="'+d.rel+'">View at '+esc(d.shop)+' ↗'+(d.aff?' <span class="aff" title="Affiliate link"><span aria-hidden="true">*</span><span class="sr">Affiliate link</span></span>':'')+'</a><div><a href="/models/'+d.id+'/">See all prices</a></div>';}
 // row: label, value(d), number for "better" (or null), lower is better?
 var ROWS=[['Price today',price,function(d){return d.p;},true],
  ['Hashrate',function(d){return '≈'+d.th+' TH/s';},function(d){return d.th;},false],
