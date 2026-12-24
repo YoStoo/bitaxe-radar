@@ -558,10 +558,11 @@ class SitePages(unittest.TestCase):
             self.assertNotIn(render.esc(rec["headline"]), h)
             return
         self.assertIn(render.esc(rec["headline"]), h)
-        # Footer disclosure always mentions "affiliate link"; the shop button only
-        # gets the label and rel when that shop actually has an affiliate program.
-        if 'class="ph">affiliate link<' in h:
+        # Footer disclosure always mentions affiliate links; the shop button only
+        # gets the * mark and rel when that shop actually has an affiliate program.
+        if 'class="aff"' in h and "Affiliate link" in h:
             self.assertIn('rel="sponsored nofollow noopener"', h)
+        self.assertNotIn('class="ph">affiliate link<', h)
 
 
 if __name__ == "__main__":

@@ -142,7 +142,7 @@ template passes the check on every eval case. The site labels each deal:
 - "Written by a fixed template straight from our price data".
 
 All AI text is HTML-escaped on the page. The shop button uses the site's normal `offer_link()`, so affiliate
-links and the "affiliate link" label work like everywhere else.
+links and the * affiliate mark work like everywhere else.
 
 ---
 

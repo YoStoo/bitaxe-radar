@@ -88,4 +88,4 @@ before anything is published. If a number doesn't match, the AI gets one chance 
 template version instead. So the page never shows a made-up number.</li>
 </ol>
 <p class="hint">Prices change fast. The price shown is the one at our check; the shop's page has the current price.
-Shop links may be affiliate links, labelled "affiliate link".</p></section>"""
+Shop links marked with * may be affiliate links.</p></section>"""

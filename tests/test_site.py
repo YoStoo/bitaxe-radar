@@ -191,7 +191,7 @@ class SiteTests(unittest.TestCase):
 
     def test_solosatoshi_affiliate_links(self):
         """Solo Satoshi approved us Oct 26, 2026 (affiliate 8840): product links use their path style .../aff/8840/ (from their
-        dashboard's link generator), exactly one slash, with rel sponsored and the 'affiliate link' label."""
+        dashboard's link generator), exactly one slash, with rel sponsored and the affiliate * mark."""
         seen = 0
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
@@ -206,7 +206,7 @@ class SiteTests(unittest.TestCase):
 
     def test_altair_affiliate_links(self):
         """Altair Technology affiliate 226 (approved Dec 15, 2026): product links use the path style .../aff/226/ (same as
-        Solo Satoshi), exactly one slash, with rel sponsored and the 'affiliate link' label."""
+        Solo Satoshi), exactly one slash, with rel sponsored and the affiliate * mark."""
         seen = 0
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
