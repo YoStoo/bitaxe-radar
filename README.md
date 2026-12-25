@@ -16,7 +16,7 @@ The site checks shops every 6 hours and publishes a static site. A Cloudflare Wo
 - **Shop click counts.** Each shop button pings the same Worker (`POST /click`) with the shop, miner, page, and affiliate flag. Daily totals only; no cookies, IPs, or personal data. The owner reads them with `scripts/clicks.py`. See [Shop click counts](docs/CLICKS.md). Merging to `main` does not deploy the Worker.
 - **Ask Bitaxe Radar.** A Claude chat on every page that searches, looks up, or compares miners from the live table. Answers stay short. Off-topic questions are refused.
 - **SQL price history.** A SQLite database (miners, retailers, offers, daily price snapshots) updated every collector run, idempotently. The chat's `get_price_history` tool queries it. See [SQL, explained simply](docs/SQL.md).
-- **RAG over the guides.** 114 guide passages, hybrid search (Workers AI embeddings + BM25, merged with reciprocal rank fusion), top 3 passages to Claude, citations checked in code. See [RAG, explained simply](docs/RAG.md).
+- **RAG over the guides.** 113 guide passages, hybrid search (Workers AI embeddings + BM25, merged with reciprocal rank fusion), top 3 passages to Claude, citations checked in code. See [RAG, explained simply](docs/RAG.md).
 - **MCP server.** The same read-only miner, price-history, and guide tools, as a Model Context Protocol endpoint (`POST /mcp`) so Cursor, Claude Desktop, or another agent can call them directly. No writes, and no Claude API call on that path. See [MCP, explained simply](docs/MCP.md).
 - **Deal of the Day agent.** Once a day, after prices are collected, Claude runs a tool loop over today's prices and the SQL history, picks the in-stock miner furthest below its 14-day typical price, and writes a short summary. Code checks every price, % and shop before it's published, with one retry, then a template fallback. See [Deal agent, explained simply](docs/DEAL_AGENT.md). It only appears on days with a real deal (3%+ under typical); on other days the site shows nothing.
 - **Evals.** 48 code-graded cases that check rankings, follow-ups, refusals, prompt injection, price history, and RAG retrieval, citations, grounding and "I don't know". See the scores below. A public dashboard (branch `feature/eval-dashboard`, not live yet) charts those scores over time and lists which questions failed: [Eval dashboard, explained simply](docs/EVAL_DASHBOARD.md).
@@ -99,7 +99,7 @@ flowchart TD
   tools --> claude
   claude -->|get_price_history| sql["SQL on prices.db (sql.js)"]
   sql --> claude
-  claude -->|search_guides| rag[Workers AI embeddings + BM25 over 114 guide chunks]
+  claude -->|search_guides| rag[Workers AI embeddings + BM25 over 113 guide chunks]
   rag --> claude
   claude -->|respond| worker
   worker --> chat[Answer on the site]

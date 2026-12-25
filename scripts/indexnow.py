@@ -4,8 +4,8 @@
   python3 scripts/indexnow.py diff OLD.xml NEW.xml     # print new / content-changed URLs, space-separated
   python3 scripts/indexnow.py submit URL [URL ...]     # submit these URLs
 
-"Changed" means a new URL, or a page whose lastmod is a plain date (hand-written content) that moved.
-Pages stamped with the 6-hourly data timestamp are skipped by diff, so routine price runs don't re-ping everything.
+"Changed" means a new URL, or a page whose lastmod date moved. lastmod is the day that page's content
+fingerprint last changed, not the 6-hourly price-refresh timestamp, so an unchanged page is not re-pinged.
 The key file is site/<key>.txt (public by design, it proves we own the host).
 """
 import json
@@ -30,7 +30,7 @@ def entries(xml_text):
 
 
 def diff(old, new):
-    return [u for u, lm in new.items() if u not in old or ("T" not in lm and old[u] != lm)]
+    return [u for u, lm in new.items() if u not in old or old[u] != lm]
 
 
 def submit(urls):

@@ -1051,6 +1051,9 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .g-tldr ul{margin:0;padding-left:20px}
 .g-tldr li{margin:5px 0;font-size:16.5px;line-height:1.45}
 .g-tldr li::marker{color:var(--accent)}
+.g-prose{margin:28px 0 8px}
+.g-prose p,.g-prose li{max-width:68ch}
+.g-prose h3{font-size:1.05rem;margin:18px 0 8px}
 .g-sec{margin:44px 0}
 .g-kicker{margin:0 0 4px;color:var(--accent-2);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .g-sec>p{max-width:68ch}

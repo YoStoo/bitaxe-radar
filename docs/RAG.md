@@ -66,12 +66,12 @@ scripts/build_rag_index.py                          Claude picks the search_guid
         |                                        v                          v
         v                                  MEANING search             KEYWORD search
 worker/src/rag_chunks.json                 embed the question         BM25 score for
-  114 chunks, each with guide id,          (Workers AI), cosine       every chunk
-  title, section, text                     vs all 114 chunks
+  113 chunks, each with guide id,          (Workers AI), cosine       every chunk
+  title, section, text                     vs all 113 chunks
         |                                        |                          |
         v   (first use, then cached)             +------------+-------------+
 Workers AI embeds every chunk                                 v
-  -> 114 x 384 numbers                              RRF merges the two rankings
+  -> 113 x 384 numbers                              RRF merges the two rankings
   -> saved in KV (key = index version)              drop chunks with cosine < 0.6
                                                     keep top 3
                                                               |
@@ -95,7 +95,7 @@ flowchart LR
   C -->|how-to / why| S[search_guides]
   S --> E[Embed question<br/>Workers AI]
   S --> K[BM25 keywords]
-  E --> M[Cosine vs 114 chunks]
+  E --> M[Cosine vs 113 chunks]
   M --> R[RRF merge + relevance gate<br/>top 3]
   K --> R
   R --> P[Passages + guide ids]
@@ -111,22 +111,22 @@ flowchart LR
 - **Drops live numbers.** Tables lose columns like "Today's price" or "Net /mo". Those change every few hours, and prices must come from the price tools, never from a guide.
 - Cuts at each section heading. Long sections are cut on sentence boundaries into ~900-character pieces, with a one-sentence overlap. Tiny sections are glued to the next one.
 - Each chunk keeps its guide id, title, section and URL, which is what makes citations possible.
-- Result: **114 chunks from 14 pages.** The file also has a `version` (a fingerprint of all chunk text).
+- Result: **113 chunks from 14 pages.** The file also has a `version` (a fingerprint of all chunk text).
 
 ### 2. Embeddings (`worker/src/rag.js`)
 
-- Model: `@cf/baai/bge-small-en-v1.5` on Workers AI. 384 numbers per text. Free daily allowance; one full re-embed of 114 chunks is a tiny fraction of it.
+- Model: `@cf/baai/bge-small-en-v1.5` on Workers AI. 384 numbers per text. Free daily allowance; one full re-embed of 113 chunks is a tiny fraction of it.
 - We embed `title + section + text`, so a chunk "knows" which guide it's from.
 - Questions get the prefix bge models expect ("Represent this sentence for searching relevant passages: "). The model was trained that way to match short questions to longer passages.
 - **Cached:** in memory, and in KV under `rag:emb:<model>:<version>`. Edit a guide, and the version changes, so it re-embeds once by itself.
 
 ### 3. Retrieval
 
-- **Meaning:** cosine similarity between the question and all 114 chunks. "Too loud for my bedroom" finds the noise guide without the word "noise".
+- **Meaning:** cosine similarity between the question and all 113 chunks. "Too loud for my bedroom" finds the noise guide without the word "noise".
 - **Keywords:** BM25. Good at exact terms like `BM1370`, `AxeOS`, `XT30` that embeddings can blur.
 - **Merge:** RRF, which uses ranks, not raw scores, so we never compare a cosine (0 to 1) with a BM25 score (0 to 20+).
 - **Relevance gate:** a chunk must have cosine ≥ 0.6, or it's dropped. If nothing passes, the tool tells Claude "No guide covers this."
-- **Why no vector database?** 114 × 384 numbers is tiny. Comparing against all of them takes well under a millisecond. Vectorize makes sense at millions of chunks.
+- **Why no vector database?** 113 × 384 numbers is tiny. Comparing against all of them takes well under a millisecond. Vectorize makes sense at millions of chunks.
 - If Workers AI is down, search falls back to keyword-only, so the chat never breaks.
 
 ### 4. Generation and citations
@@ -226,4 +226,4 @@ Cost: about $0.001 per question on Claude, and Workers AI is inside the free all
 
 ## 30-second interview pitch
 
-> "I added RAG to my site's Claude chat. An offline script chunks 14 guide pages into 114 passages of about 200 tokens, by heading with a one-sentence overlap, and strips live prices so the index never goes stale. At run time, a search_guides tool does hybrid retrieval: Workers AI bge-small embeddings with cosine similarity, plus BM25 keywords, merged with reciprocal rank fusion, then a relevance cutoff I tuned from measured scores, top 3. Claude answers from those passages and cites guide ids, and my code drops any citation that wasn't actually retrieved. I built 11 code-graded evals for retrieval, citation, grounding and 'I don't know'. It went from 0 of 11 to passing, and the evals caught a keyword false-positive that made me gate relevance on meaning only."
+> "I added RAG to my site's Claude chat. An offline script chunks 14 guide pages into 113 passages of about 200 tokens, by heading with a one-sentence overlap, and strips live prices so the index never goes stale. At run time, a search_guides tool does hybrid retrieval: Workers AI bge-small embeddings with cosine similarity, plus BM25 keywords, merged with reciprocal rank fusion, then a relevance cutoff I tuned from measured scores, top 3. Claude answers from those passages and cites guide ids, and my code drops any citation that wasn't actually retrieved. I built 11 code-graded evals for retrieval, citation, grounding and 'I don't know'. It went from 0 of 11 to passing, and the evals caught a keyword false-positive that made me gate relevance on meaning only."
