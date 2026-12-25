@@ -15,15 +15,8 @@ const SHOP_SET = new Set(KNOWN_SHOPS);
 const MODEL_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const PAGE_RE = /^\/[A-Za-z0-9._~\/-]{0,180}$/;
 const MAX_BODY = 500;
-const SCHEMA = `CREATE TABLE IF NOT EXISTS clicks (
-  day TEXT NOT NULL,
-  shop TEXT NOT NULL,
-  model TEXT NOT NULL,
-  page TEXT NOT NULL,
-  affiliate INTEGER NOT NULL,
-  n INTEGER NOT NULL,
-  PRIMARY KEY (day, shop, model, page, affiliate)
-)`;
+// One line on purpose: D1's exec() splits input on newlines, so a multi-line statement fails.
+const SCHEMA = "CREATE TABLE IF NOT EXISTS clicks (day TEXT NOT NULL, shop TEXT NOT NULL, model TEXT NOT NULL, page TEXT NOT NULL, affiliate INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, shop, model, page, affiliate))";
 
 let schemaReady = false;
 
