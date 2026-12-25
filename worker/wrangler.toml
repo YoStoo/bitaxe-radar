@@ -46,7 +46,7 @@ id = "90bdf0c8c48e428e91eb26516536a002"
 [[d1_databases]]
 binding = "CLICKS_DB"
 database_name = "bitaxe-radar-clicks"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d56af737-13eb-4cc0-9097-d9f5db55b305"
 
 # Secrets (NOT in this file) -- set with `wrangler secret put <NAME>`:
 #   RESEND_API_KEY, SIGNING_SECRET, TURNSTILE_SECRET, ANTHROPIC_API_KEY (for /ask)
