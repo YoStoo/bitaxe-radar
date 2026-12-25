@@ -1,5 +1,5 @@
 {
- "version": "65b76fbe062b50d5",
+ "version": "19cb291b3e14cf3d",
  "guides": {
   "bitaxe-chips": {
    "title": "BM1366, BM1368, BM1370, BM1373: which chip is in your miner?",
@@ -46,7 +46,7 @@
    "url": "/guides/is-my-bitaxe-normal/"
   },
   "solar-bitcoin-mining": {
-   "title": "Solar Bitcoin mining: how many panels does a miner need?",
+   "title": "Can solar power a Bitcoin miner?",
    "url": "/guides/solar-bitcoin-mining/"
   },
   "solo-vs-pool-mining": {
@@ -63,46 +63,52 @@
    "id": "bitaxe-chips#0",
    "guide": "bitaxe-chips",
    "section": "Intro",
-   "text": "The chip decides how much power a miner needs for each unit of work. Newer number, less power. ⏱ 1-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. Each newer chip uses less electricity per TH/s in our data. More chips = more hashrate, not better efficiency. Most boards on sale use the BM1370. The BM1373 is the newest we see in shops. A Bitaxe Naja Duo (BM1373) uses about 36% less power than a Bitaxe Gamma (BM1370) for the same hashrate."
+   "text": "The chip decides how much power a miner needs for each unit of work. Newer number, less power. ⏱ 1-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. Each newer chip uses less electricity per TH/s in our data. More chips = more hashrate, not better efficiency. Most boards on sale use the BM1370. The BM1373 is the newest we see in shops. A Bitaxe Naja Duo (BM1373) uses about 36% less power than a Bitaxe Gamma (BM1370) for the same hashrate."
   },
   {
    "id": "bitaxe-chips#1",
    "guide": "bitaxe-chips",
    "section": "Power per TH/s, chip by chip",
-   "text": "BM1366 1 miner we track 24 J/TH. BM1368 1 miner we track 23 J/TH. BM1370 10 miners we track 15 J/TH. BM1373 4 miners we track 10 J/TH. Best efficiency per chip in our data: stated watts ÷ stated TH/s. Shorter bar = less electricity for the same work."
+   "text": "BM1366 1 miner we track 24 J/TH. BM1368 2 miners we track 21 J/TH. BM1370 11 miners we track 15 J/TH. BM1373 5 miners we track 10 J/TH. Best efficiency per chip in our data: stated watts ÷ stated TH/s. Shorter bar = less electricity for the same work."
   },
   {
    "id": "bitaxe-chips#2",
    "guide": "bitaxe-chips",
    "section": "Every miner, by chip",
-   "text": "BM1366 miners (1). Miner: Bitaxe Ultra; Chips: 1; Hashrate: 0.5 TH/s; Power: 12 W; Efficiency: 24 J/TH; Power a year: $16; Per TH/s: $240. BM1368 miners (1). Miner: Bitaxe Supra; Chips: 1; Hashrate: 0.65 TH/s; Power: 15 W; Efficiency: 23 J/TH; Power a year: $20; Per TH/s: $185. BM1370 miners (10). Miner: Bitaxe Gamma; Chips: 1; Hashrate: 1.2 TH/s; Power: 18 W; Efficiency: 15 J/TH; Power a year: $24; Per TH/s: $56. Miner: BitForge Nano; Chips: 2; Hashrate: 2.6 TH/s; Power: 40 W; Efficiency: 15 J/TH; Power a year: $53; Per TH/s: $65. Miner: Bitaxe Gamma Duo; Chips: 2; Hashrate: 1.63 TH/s; Power: 26 W; Efficiency: 16 J/TH; Power a year: $34; Per TH/s: $147. Miner: Bitaxe Gamma Hex; Chips: 6; Hashrate: 8.4 TH/s; Power: 140 W; Efficiency: 17 J/TH; Power a year: $184; Per TH/s: –."
+   "text": "BM1366 miners (1). Miner: Bitaxe Ultra; Chips: 1; Hashrate: 0.5 TH/s; Power: 12 W; Efficiency: 24 J/TH; Power a year: $16; Per TH/s: $240. BM1368 miners (2). Miner: Bitaxe 702; Chips: 6; Hashrate: 4.2 TH/s; Power: 90 W; Efficiency: 21 J/TH; Power a year: $118; Per TH/s: $63. Miner: Bitaxe Supra; Chips: 1; Hashrate: 0.65 TH/s; Power: 15 W; Efficiency: 23 J/TH; Power a year: $20; Per TH/s: $123. BM1370 miners (11). Miner: Bitaxe Gamma; Chips: 1; Hashrate: 1.2 TH/s; Power: 18 W; Efficiency: 15 J/TH; Power a year: $24; Per TH/s: $56. Miner: Nerdaxe Gamma; Chips: 1; Hashrate: 1.2 TH/s; Power: 18 W; Efficiency: 15 J/TH; Power a year: $24; Per TH/s: –. Miner: BitForge Nano; Chips: 2; Hashrate: 2.6 TH/s; Power: 40 W; Efficiency: 15 J/TH; Power a year: $53; Per TH/s: $65. Miner: Bitaxe Gamma Duo; Chips: 2; Hashrate: 1.63 TH/s; Power: 26 W; Efficiency: 16 J/TH; Power a year: $34; Per TH/s: $147."
   },
   {
    "id": "bitaxe-chips#3",
    "guide": "bitaxe-chips",
    "section": "Every miner, by chip",
-   "text": "Miner: Bitaxe Gamma Hex; Chips: 6; Hashrate: 8.4 TH/s; Power: 140 W; Efficiency: 17 J/TH; Power a year: $184; Per TH/s: –. Miner: NerdQaxe++; Chips: 4; Hashrate: 4.8 TH/s; Power: 80 W; Efficiency: 17 J/TH; Power a year: $105; Per TH/s: $38. Miner: NerdOCTaxe Gamma; Chips: 8; Hashrate: 9.6 TH/s; Power: 160 W; Efficiency: 17 J/TH; Power a year: $210; Per TH/s: $44. Miner: Bitaxe Touch; Chips: 1; Hashrate: 1 TH/s; Power: 17 W; Efficiency: 17 J/TH; Power a year: $22; Per TH/s: $500. Miner: NerdQX; Chips: 4; Hashrate: 8.1 TH/s; Power: 138 W; Efficiency: 17 J/TH; Power a year: $181; Per TH/s: –. Miner: Heatbit Bitwater; Chips: 20; Hashrate: 34 TH/s; Power: 600 W; Efficiency: 18 J/TH; Power a year: $788; Per TH/s: –. Miner: Bitaxe GT 801; Chips: 2; Hashrate: 2.15 TH/s; Power: 43 W; Efficiency: 20 J/TH; Power a year: $57; Per TH/s: $78. BM1373 miners (4)."
+   "text": "Miner: Bitaxe Gamma Duo; Chips: 2; Hashrate: 1.63 TH/s; Power: 26 W; Efficiency: 16 J/TH; Power a year: $34; Per TH/s: $147. Miner: Bitaxe Gamma Hex; Chips: 6; Hashrate: 8.4 TH/s; Power: 140 W; Efficiency: 17 J/TH; Power a year: $184; Per TH/s: –. Miner: NerdQaxe++; Chips: 4; Hashrate: 4.8 TH/s; Power: 80 W; Efficiency: 17 J/TH; Power a year: $105; Per TH/s: $43. Miner: NerdOCTaxe Gamma; Chips: 8; Hashrate: 9.6 TH/s; Power: 160 W; Efficiency: 17 J/TH; Power a year: $210; Per TH/s: $44. Miner: Bitaxe Touch; Chips: 1; Hashrate: 1 TH/s; Power: 17 W; Efficiency: 17 J/TH; Power a year: $22; Per TH/s: –. Miner: NerdQX; Chips: 4; Hashrate: 8.1 TH/s; Power: 138 W; Efficiency: 17 J/TH; Power a year: $181; Per TH/s: –. Miner: Heatbit Bitwater; Chips: 20; Hashrate: 34 TH/s; Power: 600 W; Efficiency: 18 J/TH; Power a year: $788; Per TH/s: –."
   },
   {
    "id": "bitaxe-chips#4",
    "guide": "bitaxe-chips",
    "section": "Every miner, by chip",
-   "text": "BM1373 miners (4). Miner: Bitaxe Naja Duo; Chips: 2; Hashrate: 4.4 TH/s; Power: 42 W; Efficiency: 10 J/TH; Power a year: $55; Per TH/s: $79. Miner: Nerdaxe Gaia; Chips: 1; Hashrate: 2.6 TH/s; Power: 25 W; Efficiency: 10 J/TH; Power a year: $33; Per TH/s: $154. Miner: Hammer Thor X1; Chips: 1; Hashrate: 3.2 TH/s; Power: 35 W; Efficiency: 11 J/TH; Power a year: $46; Per TH/s: $68. Miner: NMQAxe++ Nexus; Chips: 2; Hashrate: 8.5 TH/s; Power: 110 W; Efficiency: 13 J/TH; Power a year: $145; Per TH/s: $42. Sellers' stated hashrate and power. Power a year at $0.15/kWh, 24/7. Prices: cheapest in-stock offer at Nov 27, 2026 6:37 AM ET."
+   "text": "Miner: Heatbit Bitwater; Chips: 20; Hashrate: 34 TH/s; Power: 600 W; Efficiency: 18 J/TH; Power a year: $788; Per TH/s: –. Miner: Bitaxe GT 801; Chips: 2; Hashrate: 2.15 TH/s; Power: 43 W; Efficiency: 20 J/TH; Power a year: $57; Per TH/s: $69. BM1373 miners (5). Miner: Bitaxe Naja Duo; Chips: 2; Hashrate: 4.4 TH/s; Power: 42 W; Efficiency: 10 J/TH; Power a year: $55; Per TH/s: –. Miner: Nerdaxe Gaia; Chips: 1; Hashrate: 2.6 TH/s; Power: 25 W; Efficiency: 10 J/TH; Power a year: $33; Per TH/s: $87. Miner: Hammer Thor X1; Chips: 1; Hashrate: 3.2 TH/s; Power: 35 W; Efficiency: 11 J/TH; Power a year: $46; Per TH/s: $56. Miner: Gaia Copper Pro; Chips: 1; Hashrate: 3 TH/s; Power: 33 W; Efficiency: 11 J/TH; Power a year: $43; Per TH/s: –. Miner: NMQAxe++ Nexus; Chips: 2; Hashrate: 8.5 TH/s; Power: 110 W; Efficiency: 13 J/TH; Power a year: $145; Per TH/s: $42. Sellers' stated hashrate and power."
   },
   {
    "id": "bitaxe-chips#5",
+   "guide": "bitaxe-chips",
+   "section": "Every miner, by chip",
+   "text": "Sellers' stated hashrate and power. Power a year at $0.15/kWh, 24/7. Prices: cheapest in-stock offer at Dec 24, 2026 8:17 PM ET."
+  },
+  {
+   "id": "bitaxe-chips#6",
    "guide": "bitaxe-chips",
    "section": "How to pick",
    "text": "💲 Cheap electricity Under about $0.10/kWh: lowest price per TH/s wins. Leaderboard. ⚡ Expensive electricity A lower J/TH saves money every month. Check the power column. 🎟 Just a lottery ticket Any single-chip board works. Best under $100."
   },
   {
-   "id": "bitaxe-chips#6",
+   "id": "bitaxe-chips#7",
    "guide": "bitaxe-chips",
    "section": "Cheapest board per chip today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Hammer Thor X1 Cheapest BM1373 board · 11 J/TH. $219.00. at Altair Technology In stock. Buy at Altair Technology ↗. Bitaxe Gamma Cheapest BM1370 board · 15 J/TH. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe Supra Cheapest BM1368 board · 23 J/TH. $119.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Hammer Thor X1 Cheapest BM1373 board · 11 J/TH. $179.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Bitaxe Gamma Cheapest BM1370 board · 15 J/TH. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe Supra Cheapest BM1368 board · 23 J/TH. $79.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Prices before shipping and tax."
   },
   {
-   "id": "bitaxe-chips#7",
+   "id": "bitaxe-chips#8",
    "guide": "bitaxe-chips",
    "section": "Quick questions",
    "text": "Which chip does the Bitaxe Gamma use? One BM1370, like most current Bitaxe and NerdQaxe boards. What does J/TH mean? Joules per terahash: electricity per unit of work. Lower is better. Should I wait for a newer chip? Newer chips use less power, but don't always cost less per TH/s. Cheap power: buy on price per TH/s. Expensive power: buy on J/TH. Is a BM1366 Bitaxe Ultra still worth buying? Only if it's cheap. It uses noticeably more power per TH/s than a BM1370 board. Why are these numbers different from my miner's dashboard? They're sellers' stated figures. Real numbers depend on frequency, voltage, cooling and power supply."
@@ -111,13 +117,13 @@
    "id": "bitaxe-firmware#0",
    "guide": "bitaxe-firmware",
    "section": "Intro",
-   "text": "Firmware is the software inside your miner: it runs the chip, the fan and the dashboard. Here's which one to run. ⏱ 1-min read. Updated Nov 27, 2026. Releases checked Oct 28, 2026. ⚡ Short answer. Bitaxe: run the official AxeOS. NerdAxe, NerdQaxe, NerdOCTAXE, NerdQX: run the official NerdQAxe firmware. Custom builds like AxeForge? Open source only, downloaded from the project's own GitHub."
+   "text": "Firmware is the software inside your miner: it runs the chip, the fan and the dashboard. Here's which one to run. ⏱ 1-min read. Updated Dec 25, 2026. Releases checked Oct 28, 2026. ⚡ Short answer. Bitaxe: run the official AxeOS. NerdAxe, NerdQaxe, NerdOCTAXE, NerdQX: run the official NerdQAxe firmware. Custom builds like AxeForge? Open source only, downloaded from the project's own GitHub."
   },
   {
    "id": "bitaxe-firmware#1",
    "guide": "bitaxe-firmware",
    "section": "The four options",
-   "text": "🟧 AxeOS (ESP-Miner) The official firmware every Bitaxe ships with. Start here. Runs on: Bitaxe boards 102 to 801, plus 1201 (Naja Duo) and 1300 (Gamma Hex). Open source (GPL-3.0). Latest v2.15.4 (Oct 21, 2026). Install with the web flasher (Chrome or Edge, USB). Miners we track: Bitaxe Gamma, Bitaxe GT 801, Bitaxe Naja Duo, Bitaxe Gamma Hex. 🟦 NerdQAxe firmware The official firmware for the Nerd*axe family. Runs on: NerdAxe, NerdAxe Gamma, NerdQAxe+, NerdQAxe++, NerdOCTAXE, NerdQX, NerdEKO, NerdHaxe Gamma. Open source (GPL-3.0). Latest v1.1.0.1 (Sep 24, 2026). Install with the web flasher (Chrome or Edge, USB). Miners we track: NerdQaxe++, NerdOCTaxe Gamma, NerdQX. 🧪 AxeForge A new custom firmware with its own screen layouts. Small and young project, so expect changes. Runs on: NerdQaxe++ only. Open source (GPL-3.0). Latest v1.4.2 (Oct 28, 2026)."
+   "text": "🟧 AxeOS (ESP-Miner) The official firmware every Bitaxe ships with. Start here. Runs on: Bitaxe boards 102 to 801, plus 1201 (Naja Duo) and 1300 (Gamma Hex). Open source (GPL-3.0). Latest v2.15.4 (Oct 21, 2026). Install with the web flasher (Chrome or Edge, USB). Miners we track: Bitaxe Gamma, Bitaxe GT 801, Bitaxe Naja Duo, Bitaxe Gamma Hex. 🟦 NerdQAxe firmware The official firmware for the Nerd*axe family. Runs on: NerdAxe, NerdAxe Gamma, NerdQAxe+, NerdQAxe++, NerdOCTAXE, NerdQX, NerdEKO, NerdHaxe Gamma. Open source (GPL-3.0). Latest v1.1.0.1 (Sep 24, 2026). Install with the web flasher (Chrome or Edge, USB). Miners we track: Nerdaxe Gamma, NerdQaxe++, NerdOCTaxe Gamma, NerdQX. 🧪 AxeForge A new custom firmware with its own screen layouts. Small and young project, so expect changes. Runs on: NerdQaxe++ only. Open source (GPL-3.0). Latest v1.4.2 (Oct 28, 2026)."
   },
   {
    "id": "bitaxe-firmware#2",
@@ -128,17 +134,23 @@
   {
    "id": "bitaxe-firmware#3",
    "guide": "bitaxe-firmware",
-   "section": "Update safely in 5 steps",
-   "text": "1 🔢 Find your board number On the board or the System page (like 602 or 801). 2 ⬇️ Official download only The project's GitHub releases page or its web flasher. 3 📝 Write down your settings Wi-Fi, pool and Bitcoin address, in case a full flash resets them. 4 ⬆️ Update from the dashboard Upload the firmware file, then the web file if there is one. 5 ✅ Check it after Pool settings and hashrate. See Is my Bitaxe normal?."
+   "section": "Why the firmware choice matters",
+   "text": "Firmware decides which board you can run, how you update, and whether the code is open for anyone to inspect. Official AxeOS is the Bitaxe project's firmware. NerdQaxe-family boards use the NerdQAxe firmware, not AxeOS. AxeForge is a community option for the NerdQaxe++ only. NerdMiner v2 is a toy miner on a plain ESP32, with no ASIC, so its hashrate is tiny. Install from the project's own GitHub releases or its web flasher. A dashboard update usually keeps Wi-Fi and pool settings; a full USB flash can reset them, so write the pool and your Bitcoin address down first. After any update, check that the miner is hashing and that the user field is still your address. Board-by-board stock numbers are on Is my Bitaxe normal?."
   },
   {
    "id": "bitaxe-firmware#4",
    "guide": "bitaxe-firmware",
-   "section": "Best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma Runs AxeOS. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. NerdQaxe++ Runs NerdQAxe firmware (or AxeForge). $184.42. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe GT 801 Runs AxeOS. $167.95. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "section": "Update safely in 5 steps",
+   "text": "1 🔢 Find your board number On the board or the System page (like 602 or 801). 2 ⬇️ Official download only The project's GitHub releases page or its web flasher. 3 📝 Write down your settings Wi-Fi, pool and Bitcoin address, in case a full flash resets them. 4 ⬆️ Update from the dashboard Upload the firmware file, then the web file if there is one. 5 ✅ Check it after Pool settings and hashrate. See Is my Bitaxe normal?."
   },
   {
    "id": "bitaxe-firmware#5",
+   "guide": "bitaxe-firmware",
+   "section": "Best price today",
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma Runs AxeOS. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. NerdQaxe++ Runs NerdQAxe firmware (or AxeForge). $207.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Bitaxe GT 801 Runs AxeOS. $148.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Prices before shipping and tax."
+  },
+  {
+   "id": "bitaxe-firmware#6",
    "guide": "bitaxe-firmware",
    "section": "Quick questions",
    "text": "Which firmware should I run on my Bitaxe? Official AxeOS. Pick the file matching your board number (601 or 602 for a Gamma). Which firmware runs on a NerdQaxe++? The official NerdQAxe firmware from shufps. AxeForge is a newer community option. Can I put AxeOS on a NerdQaxe? No. Use the firmware made for your board. How do I know my firmware has no hidden fee? Install it yourself from the project's GitHub releases page and set your own pool and address. Will updating erase my settings? A dashboard update keeps them. A full USB flash can reset them, so write them down."
@@ -147,7 +159,7 @@
    "id": "bitaxe-monitoring-apps#0",
    "guide": "bitaxe-monitoring-apps",
    "section": "Intro",
-   "text": "Your miner's dashboard only works on home Wi-Fi and never warns you. These apps add alerts and a phone view. ⏱ 2-min read. Updated Nov 27, 2026. Apps checked Nov 1, 2026. ⚡ Short answer. One miner: the free dashboard plus your pool's stats page is enough. iPhone + alerts: AxeSentry ($0.99). Free desktop: Bitaxe Baller. Mixed fleet, Android or Avalon: HashWatcher."
+   "text": "Your miner's dashboard only works on home Wi-Fi and never warns you. These apps add alerts and a phone view. ⏱ 2-min read. Updated Dec 25, 2026. Apps checked Nov 1, 2026. ⚡ Short answer. One miner: the free dashboard plus your pool's stats page is enough. iPhone + alerts: AxeSentry ($0.99). Free desktop: Bitaxe Baller. Mixed fleet, Android or Avalon: HashWatcher."
   },
   {
    "id": "bitaxe-monitoring-apps#1",
@@ -183,7 +195,7 @@
    "id": "bitaxe-noise#0",
    "guide": "bitaxe-noise",
    "section": "Intro",
-   "text": "Every miner we track that publishes a noise figure, quietest first, with today's price. ⏱ 1-min read. Updated Nov 27, 2026. Live prices. Noise checked Nov 3, 2026. ⚡ Short answer. Silent: fanless heaters like the Heatbit Canvas (maker-stated: no fans). Quiet desk miner: look for about 30–40 dB stated. Room heaters: often 45–60 dB at full power. Look for a night mode."
+   "text": "Every miner we track that publishes a noise figure, quietest first, with today's price. ⏱ 1-min read. Updated Dec 25, 2026. Live prices. Noise checked Nov 3, 2026. ⚡ Short answer. Silent: fanless heaters like the Heatbit Canvas (maker-stated: no fans). Quiet desk miner: look for about 30–40 dB stated. Room heaters: often 45–60 dB at full power. Look for a night mode."
   },
   {
    "id": "bitaxe-noise#1",
@@ -200,29 +212,35 @@
   {
    "id": "bitaxe-noise#3",
    "guide": "bitaxe-noise",
-   "section": "Full table with buy links",
-   "text": "Miner: Heatbit Canvas; Stated noise · source: silent (no fans) heatbit.com Canvas FAQ. Miner: Heatbit Bitwater; Stated noise · source: silent (no fans) heatbit.com Bitwater page. Miner: BitForge Nano; Stated noise · source: About 29 dB stated Bitcoin Merch listing. Miner: Bitaxe Gamma Hex; Stated noise · source: About 30 dB stated (liquid-cooled) Solo Satoshi listing. Miner: Hammer BC04; Stated noise · source: 32–36 dB stated Altair Technology Hammer series guide. Miner: Hammer BC08; Stated noise · source: About 38 dB stated Altair Technology listing. Miner: Braiins Mini Miner; Stated noise · source: About 40 dB stated Braiins Forge product page. Miner: Avalon Nano 3S; Stated noise · source: 33–40 dB stated Canaan shop listing. Miner: Hammer Thor P2; Stated noise · source: About 38–40 dB stated Altair / Bitcoin Merch listings."
+   "section": "How to read a noise figure",
+   "text": "The numbers in the table are the makers' or sellers' stated figures, with the source named. They are not our lab measurements, and they are usually the top of a range or a full-power mode. Distance, a closed door, and a lower power mode all change what you hear. A fanless heater can be silent and still need space-heater clearance. If you need a bedroom machine, start with the quietest stated figures and read quietest Bitcoin miners. If you need room heat, noise and watts rise together; see safe heater miners for a bedroom."
   },
   {
    "id": "bitaxe-noise#4",
    "guide": "bitaxe-noise",
    "section": "Full table with buy links",
-   "text": "Miner: Hammer Thor P2; Stated noise · source: About 38–40 dB stated Altair / Bitcoin Merch listings. Miner: Heatbit Bitair; Stated noise · source: 25–44 dB stated Heatbit / Altair listings. Miner: Heatbit Trio; Stated noise · source: Up to about 45 dB stated heatbit.com Trio FAQ. Miner: GekkoScience KBox 22; Stated noise · source: About 38–47 dB stated, by mode Altair Technology listing. Miner: Hammer BC01; Stated noise · source: About 46–49 dB stated, by mode Altair / Bitcoin Merch listings. Miner: Hammer Thor X1; Stated noise · source: About 34–51 dB stated, by mode Altair Technology listing. Miner: Avalon Mini 3; Stated noise · source: About 33–55 dB stated, by mode seller listings. Miner: Heatbit Maxi; Stated noise · source: About 45–55 dB stated, by mode heatbit.com Maxi FAQ. Miner: D-Central StealthMiner; Stated noise · source: Under 60 dB stated D-Central listing."
+   "text": "* Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Miner: Heatbit Canvas; Stated noise · source: silent (no fans) heatbit.com Canvas FAQ. Miner: Heatbit Bitwater; Stated noise · source: silent (no fans) heatbit.com Bitwater page. Miner: BitForge Nano; Stated noise · source: About 29 dB stated Bitcoin Merch listing. Miner: Bitaxe Gamma Hex; Stated noise · source: About 30 dB stated (liquid-cooled) Solo Satoshi listing. Miner: Hammer BC04; Stated noise · source: 32–36 dB stated Altair Technology Hammer series guide. Miner: Hammer BC08; Stated noise · source: About 38 dB stated Altair Technology listing. Miner: Braiins Mini Miner; Stated noise · source: About 40 dB stated Braiins Forge product page. Miner: Avalon Nano 3S; Stated noise · source: 33–40 dB stated Canaan shop listing."
   },
   {
    "id": "bitaxe-noise#5",
    "guide": "bitaxe-noise",
    "section": "Full table with buy links",
-   "text": "Miner: D-Central StealthMiner; Stated noise · source: Under 60 dB stated D-Central listing. Before shipping and tax. Miners without a published figure aren't listed."
+   "text": "Miner: Avalon Nano 3S; Stated noise · source: 33–40 dB stated Canaan shop listing. Miner: Hammer Thor P2; Stated noise · source: About 38–40 dB stated Altair / Bitcoin Merch listings. Miner: Heatbit Bitair; Stated noise · source: 25–44 dB stated Heatbit / Altair listings. Miner: Heatbit Trio; Stated noise · source: Up to about 45 dB stated heatbit.com Trio FAQ. Miner: GekkoScience KBox 22; Stated noise · source: About 38–47 dB stated, by mode Altair Technology listing. Miner: Hammer BC01; Stated noise · source: About 46–49 dB stated, by mode Altair / Bitcoin Merch listings. Miner: Hammer Thor X1; Stated noise · source: About 34–51 dB stated, by mode Altair Technology listing. Miner: Avalon Mini 3; Stated noise · source: About 33–55 dB stated, by mode seller listings. Miner: Heatbit Maxi; Stated noise · source: About 45–55 dB stated, by mode heatbit.com Maxi FAQ."
   },
   {
    "id": "bitaxe-noise#6",
    "guide": "bitaxe-noise",
-   "section": "Quietest in stock today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. BitForge Nano Quiet pick · About 29 dB stated. $169.99. at DTV Electronics In stock. Buy at DTV Electronics ↗. Hammer BC04 Quiet pick · 32–36 dB stated. $239.00. at Altair Technology In stock. Buy at Altair Technology ↗. Hammer BC08 Quiet pick · About 38 dB stated. $519.00. at Altair Technology In stock. Buy at Altair Technology ↗. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "section": "Full table with buy links",
+   "text": "Miner: Heatbit Maxi; Stated noise · source: About 45–55 dB stated, by mode heatbit.com Maxi FAQ. Miner: D-Central StealthMiner; Stated noise · source: Under 60 dB stated D-Central listing. Before shipping and tax. Miners without a published figure aren't listed."
   },
   {
    "id": "bitaxe-noise#7",
+   "guide": "bitaxe-noise",
+   "section": "Quietest in stock today",
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. BitForge Nano Quiet pick · About 29 dB stated. $169.99. at DTV Electronics In stock. Buy at DTV Electronics ↗. Hammer BC04 Quiet pick · 32–36 dB stated. $189.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Hammer BC08 Quiet pick · About 38 dB stated. $479.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
+  },
+  {
+   "id": "bitaxe-noise#8",
    "guide": "bitaxe-noise",
    "section": "Quick questions",
    "text": "Are these our measurements? No. They're the maker's or a shop's stated figures, with the source labeled. How loud is 40 dB? A quiet library. Under about 35 dB suits a bedroom; over 50 dB is garage territory. Are Bitaxe Gamma boards quiet? Most owners find them fairly quiet, but no shop publishes a dB figure, so we don't list it. Does a lower power mode make a miner quieter? Usually yes. Cooler chips mean slower fans. What if I need a silent room? Pick a fanless design (Heatbit Canvas or Bitwater) or put the miner in another room."
@@ -231,34 +249,40 @@
    "id": "bitaxe-power-supply#0",
    "guide": "bitaxe-power-supply",
    "section": "Intro",
-   "text": "Small Bitaxe boards run on 5 volts. Bigger ones run on 12 volts with a different plug. The wrong one can damage the board. ⏱ 2-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. 5V: Bitaxe Gamma, Gamma Duo, Nerdaxe Gamma (round barrel plug). 12V: Bitaxe GT 801, Naja Duo, NerdQaxe++ (yellow XT30 plug). Never swap them. Size it above the draw: a Gamma (≈20 W) needs about 4 A, so a 6 A supply is plenty."
+   "text": "Small Bitaxe boards run on 5 volts. Bigger ones run on 12 volts with a different plug. The wrong one can damage the board. ⏱ 2-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. 5V: Bitaxe Gamma, Gamma Duo, Nerdaxe Gamma (round barrel plug). 12V: Bitaxe GT 801, Naja Duo, NerdQaxe++ (yellow XT30 plug). Never swap them. Size it above the draw: a Gamma (≈20 W) needs about 4 A, so a 6 A supply is plenty."
   },
   {
    "id": "bitaxe-power-supply#1",
    "guide": "bitaxe-power-supply",
    "section": "Know your plug",
-   "text": "Round barrel = 5V. Yellow XT30 = 12V. (Gamma Hex: 6-pin. Avalon Nano 3S: USB-C.). Miner: Bitaxe Supra; Input: 5V DC; Plug: Barrel jack; Stated power: 15 W; Supply the seller offers: 5V 6A (30 W) adapter. Miner: Bitaxe Gamma; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 18 W; Supply the seller offers: Optional 5V supply Draws about 18 to 20 W, so about 4 A at 5V. A 5V 6A (30 W) supply leaves room to spare. Miner: Bitaxe Gamma Duo; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 26 W; Supply the seller offers: Optional 5V 8A (40 W) supply Seller states at least 6 A for stock settings. Miner: Bitaxe GT 801; Input: 12V DC; Plug: XT30; Stated power: 43 W; Supply the seller offers: Optional 12.4V 10A (124 W) supply Don't plug in a 5V Bitaxe Gamma supply."
+   "text": "Round barrel = 5V. Yellow XT30 = 12V. (Gamma Hex: 6-pin. Avalon Nano 3S: USB-C.). Miner: Bitaxe Supra; Input: 5V DC; Plug: Barrel jack; Stated power: 15 W; Supply the seller offers: 5V 6A (30 W) adapter. Miner: Bitaxe Gamma; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 18 W; Supply the seller offers: Optional 5V supply Draws about 18 to 20 W, so about 4 A at 5V. A 5V 6A (30 W) supply leaves room to spare. Miner: Nerdaxe Gamma; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 18 W; Supply the seller offers: Optional 5V supply Seller states 5 A minimum and more than 25 W. Miner: Bitaxe Gamma Duo; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 26 W; Supply the seller offers: Optional 5V 8A (40 W) supply Seller states at least 6 A for stock settings."
   },
   {
    "id": "bitaxe-power-supply#2",
    "guide": "bitaxe-power-supply",
    "section": "Know your plug",
-   "text": "Miner: Bitaxe GT 801; Input: 12V DC; Plug: XT30; Stated power: 43 W; Supply the seller offers: Optional 12.4V 10A (124 W) supply Don't plug in a 5V Bitaxe Gamma supply. Miner: Bitaxe Naja Duo; Input: 12V DC; Plug: XT30; Stated power: 42 W; Supply the seller offers: Optional 12.4V 10A (124 W) supply. Miner: NerdQaxe++; Input: 12V DC; Plug: XT30 (rated to 15 A); Stated power: 80 W; Supply the seller offers: Optional 124 W supply Seller rates the 124 W supply for about 99 W continuous, fine at stock (about 70 W) but not for heavy overclocking. Miner: Bitaxe Gamma Hex; Input: 12V DC; Plug: 6-pin (Molex 39-01-2060); Stated power: 140 W; Supply the seller offers: Optional Mean Well 12V 21A (252 W) supply. Miner: Avalon Nano 3S; Input: USB-C PD (28V); Plug: USB-C; Stated power: 140 W; Supply the seller offers: 28V 5A (140 W) adapter in the box."
+   "text": "Miner: Bitaxe Gamma Duo; Input: 5V DC; Plug: 5.5 × 2.1 mm barrel, center-positive; Stated power: 26 W; Supply the seller offers: Optional 5V 8A (40 W) supply Seller states at least 6 A for stock settings. Miner: Bitaxe GT 801; Input: 12V DC; Plug: XT30; Stated power: 43 W; Supply the seller offers: Optional 12.4V 10A (124 W) supply Don't plug in a 5V Bitaxe Gamma supply. Miner: Bitaxe Naja Duo; Input: 12V DC; Plug: XT30; Stated power: 42 W; Supply the seller offers: Optional 12.4V 10A (124 W) supply. Miner: NerdQaxe++; Input: 12V DC; Plug: XT30 (rated to 15 A); Stated power: 80 W; Supply the seller offers: Optional 124 W supply Seller rates the 124 W supply for about 99 W continuous, fine at stock (about 70 W) but not for heavy overclocking."
   },
   {
    "id": "bitaxe-power-supply#3",
    "guide": "bitaxe-power-supply",
    "section": "Know your plug",
-   "text": "Miner: Avalon Nano 3S; Input: USB-C PD (28V); Plug: USB-C; Stated power: 140 W; Supply the seller offers: 28V 5A (140 W) adapter in the box. From Solo Satoshi's product pages, checked Nov 1, 2026."
+   "text": "Miner: NerdQaxe++; Input: 12V DC; Plug: XT30 (rated to 15 A); Stated power: 80 W; Supply the seller offers: Optional 124 W supply Seller rates the 124 W supply for about 99 W continuous, fine at stock (about 70 W) but not for heavy overclocking. Miner: Bitaxe Gamma Hex; Input: 12V DC; Plug: 6-pin (Molex 39-01-2060); Stated power: 140 W; Supply the seller offers: Optional Mean Well 12V 21A (252 W) supply. Miner: Avalon Nano 3S; Input: USB-C PD (28V); Plug: USB-C; Stated power: 140 W; Supply the seller offers: 28V 5A (140 W) adapter in the box. From Solo Satoshi's product pages, checked Nov 1, 2026."
   },
   {
    "id": "bitaxe-power-supply#4",
    "guide": "bitaxe-power-supply",
    "section": "Cheapest with the power supply in the box",
-   "text": "In-stock listings that say the supply is included, checked Nov 27, 2026 6:37 AM ET. 80% of a 350 W supply = 280 W. NerdOCTaxe Gamma + NerdQaxe++ 240 W. + a Bitaxe Gamma Hex 380 W. Stated: NerdOCTaxe Gamma ≈160 W, NerdQaxe++ ≈80 W, Bitaxe Gamma Hex ≈140 W. Two fit; a third goes over. 🔁 Same voltage only 12V boards only on a 12V brick. Never feed a 5V board like the Bitaxe Gamma from a 12V rail. 📊 Stay under 80% Of the continuous rating, 24/7. ≈240 W of boards wants 300 W or more. 🔌 Wall watts vs dashboard watts A wall meter often reads 15–20% higher. Size from the higher number. 🧯 Mind the power strip Check its continuous rating, not just the surge number. General guidance (Nov 3, 2026). Overclocking draws more."
+   "text": "* Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. In-stock listings that say the supply is included, checked Dec 24, 2026 8:17 PM ET."
   },
   {
    "id": "bitaxe-power-supply#5",
+   "guide": "bitaxe-power-supply",
+   "section": "Several miners on one power supply",
+   "text": "80% of a 350 W supply = 280 W. NerdOCTaxe Gamma + NerdQaxe++ 240 W. + a Bitaxe Gamma Hex 380 W. Stated: NerdOCTaxe Gamma ≈160 W, NerdQaxe++ ≈80 W, Bitaxe Gamma Hex ≈140 W. Two fit; a third goes over. 🔁 Same voltage only 12V boards only on a 12V brick. Never feed a 5V board like the Bitaxe Gamma from a 12V rail. 📊 Stay under 80% Of the continuous rating, 24/7. ≈240 W of boards wants 300 W or more. 🔌 Wall watts vs dashboard watts A wall meter often reads 15–20% higher. Size from the higher number. 🧯 Mind the power strip Check its continuous rating, not just the surge number. General guidance (Nov 3, 2026). Overclocking draws more."
+  },
+  {
+   "id": "bitaxe-power-supply#6",
    "guide": "bitaxe-power-supply",
    "section": "Quick questions",
    "text": "Can I use a phone charger for my Bitaxe Gamma? No. It needs a steady 5V supply with a 5.5 × 2.1 mm barrel plug and about 4 A or more. Can I plug a 12V supply into a 5V Bitaxe? No. 12V can damage 5V boards, and a 5V supply won't run 12V (XT30) boards. Can several miners share one power supply? Yes, if they share a voltage and stay under about 80% of the continuous rating. A NerdOCTaxe plus a NerdQaxe++ (≈240 W) wants about 300 W or more. How big a power supply should I get? At least a quarter more than the stated watts, more if you overclock. Do all shops include the power supply? No. The table above only counts listings that say it's in the box."
@@ -267,7 +291,7 @@
    "id": "bitaxe-setup#0",
    "guide": "bitaxe-setup",
    "section": "Intro",
-   "text": "Get it on Wi-Fi, point it at a pool that pays your Bitcoin address, and check it's running right. ⏱ 2-min read. Updated Nov 27, 2026. AxeOS checked Oct 29, 2026. ⚡ Short answer. Join the miner's own setup Wi-Fi, then give it your home Wi-Fi (2.4 GHz only). In Pool settings, replace the User field with your own Bitcoin address. Do the backup pool too. After 10 minutes, check shares are going up and the hashrate looks normal."
+   "text": "Get it on Wi-Fi, point it at a pool that pays your Bitcoin address, and check it's running right. ⏱ 2-min read. Updated Dec 25, 2026. AxeOS checked Oct 29, 2026. ⚡ Short answer. Join the miner's own setup Wi-Fi, then give it your home Wi-Fi (2.4 GHz only). In Pool settings, replace the User field with your own Bitcoin address. Do the backup pool too. After 10 minutes, check shares are going up and the hashrate looks normal."
   },
   {
    "id": "bitaxe-setup#1",
@@ -290,11 +314,17 @@
   {
    "id": "bitaxe-setup#4",
    "guide": "bitaxe-setup",
+   "section": "What the first hour is actually doing",
+   "text": "A new Bitaxe makes its own setup Wi-Fi, named like Bitaxe_XXXX. You join that network, give the miner your home Wi-Fi password, and then open its dashboard in a browser. The ESP32 in a Bitaxe only joins 2.4 GHz Wi-Fi. If the miner cannot see your network, the usual fix is a separate 2.4 GHz name on the router. The pool user field must be a Bitcoin address you control. The factory default address is not yours. Set the backup pool too. After about 10 minutes, shares should be climbing and the 10-minute hashrate should sit near the stock figure for your board. If hashrate stays at zero, check Wi-Fi, the pool host and port, and the address for typos."
+  },
+  {
+   "id": "bitaxe-setup#5",
+   "guide": "bitaxe-setup",
    "section": "Nice to do in week one",
    "text": "💾 Latest firmware Update safely. 💸 Power cost What it costs at your price. 🎟 Your odds Solo odds calculator. 📱 Alerts Monitoring apps."
   },
   {
-   "id": "bitaxe-setup#5",
+   "id": "bitaxe-setup#6",
    "guide": "bitaxe-setup",
    "section": "Quick questions",
    "text": "Why can't my Bitaxe find my Wi-Fi? It only works with 2.4 GHz Wi-Fi. If it can't see your network, turn on a separate 2.4 GHz network in your router. What do I put in the User field? Your own Bitcoin address, optionally plus a miner name (youraddress.bitaxe1). Password: usually x. Do I need an account with the pool? Not for Public Pool or Solo CKPool: your address is your login. Braiins asks you to sign up. How do I find my Bitaxe's dashboard later? Type the IP address from its screen into a browser on the same Wi-Fi. My Bitaxe is on, but the hashrate is 0. What's wrong? Usually a typo in the pool address or port, or it's not on Wi-Fi yet. Check Pool settings and save."
@@ -303,19 +333,19 @@
    "id": "bitcoin-mining-heat-your-home#0",
    "guide": "bitcoin-mining-heat-your-home",
    "section": "Intro",
-   "text": "A miner heats like an electric space heater and pays a little back. It beats a space heater, but usually not a heat pump. ⏱ 2-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. The heat isn't wasted: use one power bill twice, for warmth and for mining. Example: an Avalon Mini 3's heat costs about $61/mo instead of $88 for a space heater. A heat pump is usually still cheaper heat."
+   "text": "A miner heats like an electric space heater and pays a little back. It beats a space heater, but usually not a heat pump. ⏱ 2-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. The heat isn't wasted: use one power bill twice, for warmth and for mining. Example: an Avalon Mini 3's heat costs about $62/mo instead of $88 for a space heater. A heat pump is usually still cheaper heat."
   },
   {
    "id": "bitcoin-mining-heat-your-home#1",
    "guide": "bitcoin-mining-heat-your-home",
    "section": "Same heat, three ways to pay",
-   "text": "🔌 Electric space heater $88/mo. ⛏️ Avalon Mini 3 $61/mo. ♨️ Heat pump $44/mo. Heat from 800 W all month at $0.15/kWh. Miner = power minus pool estimate. Heat pump ≈ half the power ( US Dept. of Energy )."
+   "text": "🔌 Electric space heater $88/mo. ⛏️ Avalon Mini 3 $62/mo. ♨️ Heat pump $44/mo. Heat from 800 W all month at $0.15/kWh. Miner = power minus pool estimate. Heat pump ≈ half the power ( US Dept. of Energy )."
   },
   {
    "id": "bitcoin-mining-heat-your-home#2",
    "guide": "bitcoin-mining-heat-your-home",
    "section": "Heater miners side by side",
-   "text": "Type your power price above and the power column updates. Miner: Avalon Nano 3S; Heat (BTU/h): ≈478; Beats a heat pump below: $0.084. Miner: Heatbit Canvas; Heat (BTU/h): ≈1,024; Beats a heat pump below: $0.066. Miner: GekkoScience KBox 22; Heat (BTU/h): ≈1,126; Beats a heat pump below: $0.132. Miner: Heatbit Trio; Heat (BTU/h): ≈1,365; Beats a heat pump below: $0.048. Miner: Avalon Mini 3; Heat (BTU/h): ≈2,730; Beats a heat pump below: $0.092. Miner: GekkoScience KBeast 50; Heat (BTU/h): ≈2,730; Beats a heat pump below: $0.122. Miner: D-Central StealthMiner; Heat (BTU/h): ≈2,934; Beats a heat pump below: $0.058. Miner: Heatbit Maxi; Heat (BTU/h): ≈5,118; Beats a heat pump below: $0.05. Miner: Avalon Q; Heat (BTU/h): ≈5,712; Beats a heat pump below: $0.106. 24/7 at stated watts. \"Pays back\" is the pool estimate."
+   "text": "Type your power price above and the power column updates. Miner: Avalon Nano 3S; Heat (BTU/h): ≈478; Beats a heat pump below: $0.082. Miner: Heatbit Canvas; Heat (BTU/h): ≈1,024; Beats a heat pump below: $0.064. Miner: GekkoScience KBox 22; Heat (BTU/h): ≈1,126; Beats a heat pump below: $0.13. Miner: Heatbit Trio; Heat (BTU/h): ≈1,365; Beats a heat pump below: $0.048. Miner: Avalon Mini 3; Heat (BTU/h): ≈2,730; Beats a heat pump below: $0.09. Miner: GekkoScience KBeast 50; Heat (BTU/h): ≈2,730; Beats a heat pump below: $0.122. Miner: D-Central StealthMiner; Heat (BTU/h): ≈2,934; Beats a heat pump below: $0.058. Miner: Heatbit Maxi; Heat (BTU/h): ≈5,118; Beats a heat pump below: $0.05. Miner: Avalon Q; Heat (BTU/h): ≈5,712; Beats a heat pump below: $0.104. 24/7 at stated watts. \"Pays back\" is the pool estimate."
   },
   {
    "id": "bitcoin-mining-heat-your-home#3",
@@ -339,7 +369,7 @@
    "id": "bitcoin-mining-heat-your-home#6",
    "guide": "bitcoin-mining-heat-your-home",
    "section": "Heater miners, best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Avalon Mini 3 Medium room, about 800 W. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗. Heatbit Maxi Bigger room, up to 1,500 W. $1,249.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Avalon Nano 3S Desk-size warmth. $215.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Avalon Mini 3 Medium room, about 800 W. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Heatbit Maxi Bigger room, up to 1,500 W. $1,249.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Avalon Nano 3S Desk-size warmth. $205.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
   },
   {
    "id": "bitcoin-mining-heat-your-home#7",
@@ -351,7 +381,7 @@
    "id": "bitcoin-mining-pools#0",
    "guide": "bitcoin-mining-pools",
    "section": "Intro",
-   "text": "Tiny miners usually go solo, heater miners join a shared pool, and hybrid pools sit in between. ⏱ 2-min read. Updated Nov 27, 2026. Pools checked Oct 26, 2026. ⚡ Short answer. Bitaxe: solo on Public Pool (no fee) or Solo CKPool (2% of a block you find). Heater miner: a shared pool like Braiins (daily payouts) or OCEAN. The pool never changes your odds. It only decides who gets paid what."
+   "text": "Tiny miners usually go solo, heater miners join a shared pool, and hybrid pools sit in between. ⏱ 2-min read. Updated Dec 25, 2026. Pools checked Oct 26, 2026. ⚡ Short answer. Bitaxe: solo on Public Pool (no fee) or Solo CKPool (2% of a block you find). Heater miner: a shared pool like Braiins (daily payouts) or OCEAN. The pool never changes your odds. It only decides who gets paid what."
   },
   {
    "id": "bitcoin-mining-pools#1",
@@ -375,34 +405,40 @@
    "id": "bitcoin-mining-pools#4",
    "guide": "bitcoin-mining-pools",
    "section": "What each choice pays your miner",
-   "text": "Miner: Bitaxe Gamma; Stated hashrate: ≈1.2 TH/s; Shared pool, per day: ≈46 sats; To reach OCEAN's payout: about 62 years; Avg. wait for a solo block: about 16,000 years. Miner: NerdQaxe++; Stated hashrate: ≈4.8 TH/s; Shared pool, per day: ≈184 sats; To reach OCEAN's payout: about 16 years; Avg. wait for a solo block: about 4,100 years. Miner: Avalon Nano 3S; Stated hashrate: ≈6 TH/s; Shared pool, per day: ≈230 sats; To reach OCEAN's payout: about 12 years; Avg. wait for a solo block: about 3,300 years. Miner: Avalon Mini 3; Stated hashrate: ≈37.5 TH/s; Shared pool, per day: ≈1,440 sats; To reach OCEAN's payout: about 24 months; Avg. wait for a solo block: about 530 years. Miner: Avalon Q; Stated hashrate: ≈90 TH/s; Shared pool, per day: ≈3,456 sats; To reach OCEAN's payout: about 10 months; Avg. wait for a solo block: about 220 years."
+   "text": "Miner: Bitaxe Gamma; Stated hashrate: ≈1.2 TH/s; Shared pool, per day: ≈57 sats; To reach OCEAN's payout: about 50 years; Avg. wait for a solo block: about 13,000 years. Miner: NerdQaxe++; Stated hashrate: ≈4.8 TH/s; Shared pool, per day: ≈228 sats; To reach OCEAN's payout: about 13 years; Avg. wait for a solo block: about 3,300 years. Miner: Avalon Nano 3S; Stated hashrate: ≈6 TH/s; Shared pool, per day: ≈284 sats; To reach OCEAN's payout: about 10 years; Avg. wait for a solo block: about 2,700 years. Miner: Avalon Mini 3; Stated hashrate: ≈37.5 TH/s; Shared pool, per day: ≈1,777 sats; To reach OCEAN's payout: about 19 months; Avg. wait for a solo block: about 430 years. Miner: Avalon Q; Stated hashrate: ≈90 TH/s; Shared pool, per day: ≈4,266 sats; To reach OCEAN's payout: about 8 months; Avg. wait for a solo block: about 180 years."
   },
   {
    "id": "bitcoin-mining-pools#5",
    "guide": "bitcoin-mining-pools",
    "section": "What each choice pays your miner",
-   "text": "Miner: Avalon Q; Stated hashrate: ≈90 TH/s; Shared pool, per day: ≈3,456 sats; To reach OCEAN's payout: about 10 months; Avg. wait for a solo block: about 220 years. Live estimate (BTC ≈ $61,575, network ≈ 1,037 EH/s, mempool.space). Braiins' 2.5% fee, OCEAN's 2%, 10% safety margin. Payouts vary daily. A Bitaxe Gamma: about 1 in 16,000 a year. Solo, a win pays the whole block (about $190,000); on Parasite, 1 BTC. Same odds, different prize."
+   "text": "Miner: Avalon Q; Stated hashrate: ≈90 TH/s; Shared pool, per day: ≈4,266 sats; To reach OCEAN's payout: about 8 months; Avg. wait for a solo block: about 180 years. Live estimate (BTC ≈ $49,340, network ≈ 840 EH/s, mempool.space). Braiins' 2.5% fee, OCEAN's 2%, 10% safety margin. Payouts vary daily. A Bitaxe Gamma: about 1 in 13,000 a year. Solo, a win pays the whole block (about $160,000); on Parasite, 1 BTC. Same odds, different prize."
   },
   {
    "id": "bitcoin-mining-pools#6",
+   "guide": "bitcoin-mining-pools",
+   "section": "How to choose without chasing a fee",
+   "text": "The pool does not change your chance of finding a block. Your hashrate versus the whole network does. The pool decides who gets paid when a block is found, and what fee comes off the top. A Bitaxe usually solo mines on Public Pool or Solo CKPool. A heater miner usually joins a shared pool so the heat you already wanted returns a small, steadier trickle. Use your own Bitcoin address. Set a fallback pool. Ignore any service that asks for a token, a deposit, or a wallet you do not control. Live sats-per-day figures on this page are estimates from today's network and move every day."
+  },
+  {
+   "id": "bitcoin-mining-pools#7",
    "guide": "bitcoin-mining-pools",
    "section": "Which should you pick?",
    "text": "🟧 Bitaxe or tiny miner Solo: Public Pool or Solo CKPool. Parasite for a few sats too. 🖥️ Desk miner (5–10 TH/s) Either. Braiins pays a little daily over Lightning. 🔥 Heater miner Shared: Braiins (daily) or OCEAN (threshold)."
   },
   {
-   "id": "bitcoin-mining-pools#7",
+   "id": "bitcoin-mining-pools#8",
    "guide": "bitcoin-mining-pools",
    "section": "Stay safe",
    "text": "🔑 Your own address From a wallet you control. Never one someone sends you. 🛟 Set a fallback pool In case the first goes offline. 🕵️ Hidden firmware fees Use official open-source firmware. 🚩 Skip token 'pools' A real pool needs only your miner and address."
   },
   {
-   "id": "bitcoin-mining-pools#8",
+   "id": "bitcoin-mining-pools#9",
    "guide": "bitcoin-mining-pools",
    "section": "Still picking a miner? Best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma The usual first solo miner. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Nano 3S Quiet desk miner and small heater. $215.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Mini 3 Room heater that pool-mines. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma The usual first solo miner. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Nano 3S Quiet desk miner and small heater. $205.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Avalon Mini 3 Room heater that pool-mines. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
   },
   {
-   "id": "bitcoin-mining-pools#9",
+   "id": "bitcoin-mining-pools#10",
    "guide": "bitcoin-mining-pools",
    "section": "Quick questions",
    "text": "What is the best mining pool for a Bitaxe? Most Bitaxe owners mine solo on Public Pool (no fee) or Solo CKPool (2% of a block you find). Parasite Pool is a middle ground. Which pool should a heater miner use? Usually a shared pool. Braiins (FPPS) pays daily; OCEAN pays from its blocks once you pass its threshold. Does the pool change my chance of finding a block? No. That depends on your hashrate versus the network. The pool only decides how rewards are shared. Can I switch pools? Yes, anytime. It's a setting in your miner. Set a fallback pool too. Do I need an account? Not for Public Pool, Solo CKPool or OCEAN: your Bitcoin address is the username. Braiins uses an account."
@@ -411,7 +447,7 @@
    "id": "how-heater-miners-work#0",
    "guide": "how-heater-miners-work",
    "section": "Intro",
-   "text": "It's an electric space heater that mines Bitcoin while it warms your room. ⏱ 2-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. Nearly every watt becomes heat. A 1,000 W miner warms a room like a 1,000 W space heater. While it heats, it mines. In a pool it pays a little back. Bedroom, kids or pets? Treat it like any space heater. Safety basics ↓."
+   "text": "It's an electric space heater that mines Bitcoin while it warms your room. ⏱ 2-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. Nearly every watt becomes heat. A 1,000 W miner warms a room like a 1,000 W space heater. While it heats, it mines. In a pool it pays a little back. Bedroom, kids or pets? Treat it like any space heater. Safety basics ↓."
   },
   {
    "id": "how-heater-miners-work#1",
@@ -447,7 +483,7 @@
    "id": "how-heater-miners-work#6",
    "guide": "how-heater-miners-work",
    "section": "Heater miners, best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Avalon Mini 3 Medium room, about 800 W. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗. Heatbit Trio Heater and air purifier in one. $849.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Heatbit Maxi Bigger room, up to 1,500 W. $1,249.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Avalon Mini 3 Medium room, about 800 W. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Heatbit Trio Heater and air purifier in one. $849.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Heatbit Maxi Bigger room, up to 1,500 W. $1,249.00. at Heatbit Pre-order. Pre-order at Heatbit ↗. Prices before shipping and tax."
   },
   {
    "id": "how-heater-miners-work#7",
@@ -459,28 +495,34 @@
    "id": "is-home-mining-worth-it#0",
    "guide": "is-home-mining-worth-it",
    "section": "Intro",
-   "text": "For the money alone, usually not at typical US power prices. It comes down to your power price, the heat, or the lottery. ⏱ 2-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. Break-even power prices today: about $0.04 to $0.07/kWh. Pay more and you lose money. Need the heat anyway? Then mining is a small rebate on it. Solo is a lottery ticket, not income."
+   "text": "For the money alone, usually not at typical US power prices. It comes down to your power price, the heat, or the lottery. ⏱ 2-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. Break-even power prices today: about $0.04 to $0.07/kWh. Pay more and you lose money. Need the heat anyway? Then mining is a small rebate on it. Solo is a lottery ticket, not income."
   },
   {
    "id": "is-home-mining-worth-it#1",
    "guide": "is-home-mining-worth-it",
    "section": "It depends on your power price",
-   "text": "Example power price: $0.15/kWh. Bitaxe Gamma $0.066. NerdQaxe++ $0.059. Avalon Nano 3S $0.042. Hammer Thor P2 $0.059. GekkoScience KBox 22 $0.066. GekkoScience KBeast 50 $0.061. Avalon Mini 3 $0.046. Avalon Q $0.053. Below its break-even price, a miner's pool estimate covers its power bill. Type your price above and the table updates. Check every miner at your price →. Pool estimate minus a 2% fee and a 10% safety margin. Power 24/7 at full draw. Estimate. Changes with Bitcoin price and network difficulty."
+   "text": "Example power price: $0.15/kWh. Bitaxe Gamma $0.065. NerdQaxe++ $0.058. Avalon Nano 3S $0.041. Hammer Thor P2 $0.059. GekkoScience KBox 22 $0.065. GekkoScience KBeast 50 $0.061. Avalon Mini 3 $0.045. Avalon Q $0.052. Below its break-even price, a miner's pool estimate covers its power bill. Type your price above and the table updates. Check every miner at your price →. Pool estimate minus a 2% fee and a 10% safety margin. Power 24/7 at full draw. Estimate. Changes with Bitcoin price and network difficulty."
   },
   {
    "id": "is-home-mining-worth-it#2",
    "guide": "is-home-mining-worth-it",
-   "section": "Three reasons people mine anyway",
-   "text": "🎟 The lottery A Bitaxe Gamma has about a 1 in 16,000 chance a year at a block worth about $190,000. 🔥 The heat An Avalon Mini 3 heats like an 800 W space heater ( $87 /mo at $0.15 /kWh) and pays back about $27/mo. Heat your home. ⚡ Cheap or spare power Below break-even, mining beats the bill. Solar."
+   "section": "Why the answer depends on your power price",
+   "text": "A home miner turns electricity into hashes and heat. The pool estimate is what a shared pool might pay for those hashes. If that estimate is smaller than the power bill, mining loses money unless you wanted the heat anyway or you treat the machine as a hobby. Break-even is the electricity price where the pool estimate covers the power. It moves when Bitcoin's price or network difficulty moves, so the table on this page is today's snapshot, not a promise. Cheap power, unused solar, or heat you would buy anyway can change the math. A high US residential rate usually does not. Check your own rate in the box above, then read whether solar can power a miner and whether mining can heat a home for less."
   },
   {
    "id": "is-home-mining-worth-it#3",
    "guide": "is-home-mining-worth-it",
-   "section": "Best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma Cheap solo lottery ticket. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Mini 3 Mines and heats a room. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗. Avalon Nano 3S Quiet desk miner and small heater. $215.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "section": "Three reasons people mine anyway",
+   "text": "🎟 The lottery A Bitaxe Gamma has about a 1 in 13,000 chance a year at a block worth about $160,000. 🔥 The heat An Avalon Mini 3 heats like an 800 W space heater ( $87 /mo at $0.15 /kWh) and pays back about $26/mo. Heat your home. ⚡ Cheap or spare power Below break-even, mining beats the bill. Solar."
   },
   {
    "id": "is-home-mining-worth-it#4",
+   "guide": "is-home-mining-worth-it",
+   "section": "Best price today",
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma Cheap solo lottery ticket. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Mini 3 Mines and heats a room. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Avalon Nano 3S Quiet desk miner and small heater. $205.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
+  },
+  {
+   "id": "is-home-mining-worth-it#5",
    "guide": "is-home-mining-worth-it",
    "section": "Quick questions",
    "text": "Is home Bitcoin mining worth it? Usually not for the money at typical US power prices. It can make sense with very cheap power, as a heater you'd run anyway, or as a hobby and lottery ticket. What electricity price makes mining break even? It depends on the miner. For the miners here it's roughly $0.04 to $0.07 per kWh today, and it moves with Bitcoin's price and difficulty. Does a heater miner save money? Only against electric heat you'd use anyway; then mining is a small rebate. A heat pump or gas is usually cheaper heat."
@@ -489,7 +531,7 @@
    "id": "is-my-bitaxe-normal#0",
    "guide": "is-my-bitaxe-normal",
    "section": "Intro",
-   "text": "New or used and not sure the numbers look right? Check them against the stock numbers in the Bitaxe's own firmware. ⏱ 2-min read. Updated Nov 27, 2026. Firmware checked Oct 28, 2026. ⚡ Short answer. A Gamma at stock lands near ≈1.07 TH/s (10-minute average), not the 1.2+ TH/s many listings quote. The fan aims for 60°C. Above 75°C the chip stops mining to protect itself. Bought used? Re-enter the pool and your own Bitcoin address yourself."
+   "text": "New or used and not sure the numbers look right? Check them against the stock numbers in the Bitaxe's own firmware. ⏱ 2-min read. Updated Dec 25, 2026. Firmware checked Oct 28, 2026. ⚡ Short answer. A Gamma at stock lands near ≈1.07 TH/s (10-minute average), not the 1.2+ TH/s many listings quote. The fan aims for 60°C. Above 75°C the chip stops mining to protect itself. Bought used? Re-enter the pool and your own Bitcoin address yourself."
   },
   {
    "id": "is-my-bitaxe-normal#1",
@@ -525,7 +567,7 @@
    "id": "is-my-bitaxe-normal#6",
    "guide": "is-my-bitaxe-normal",
    "section": "Buying used? Check today's new price first",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma The usual first miner. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe GT 801 Two chips, about twice the hashrate. $167.95. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe Naja Duo The newest two-chip board. $349.12. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. A used miner usually has no shop warranty. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma The usual first miner. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Bitaxe GT 801 Two chips, about twice the hashrate. $148.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Bitaxe Naja Duo The newest two-chip board. $449.99. at Bitcoin Merch Backorder. Pre-order at Bitcoin Merch ↗. A used miner usually has no shop warranty. Prices before shipping and tax."
   },
   {
    "id": "is-my-bitaxe-normal#7",
@@ -537,43 +579,79 @@
    "id": "solar-bitcoin-mining#0",
    "guide": "solar-bitcoin-mining",
    "section": "Intro",
-   "text": "Yes, solar can run a miner. A Bitaxe needs one panel. A big heater-size miner needs a whole roof. ⏱ 2-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. Yes. Solar can run any miner. The only question is how many panels. A Bitaxe Gamma (≈18 W) needs 1 panel. An Avalon Mini 3 (≈800 W) needs about 14. Mining at night? Add a battery. Otherwise mine in daylight only."
+   "text": "Yes. Solar can run any miner. A Bitaxe fits on one panel. A heater-size miner needs a roof, and night-time mining needs a battery. ⏱ 3-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. Yes. Solar can run any miner. The only question is how many panels. A Bitaxe Gamma (≈18 W) needs 1 panel. An Avalon Mini 3 (≈800 W) needs about 14. Mining at night? Add a battery. Otherwise mine in daylight only."
   },
   {
    "id": "solar-bitcoin-mining#1",
    "guide": "solar-bitcoin-mining",
    "section": "How the power flows",
-   "text": "Sun → panel → battery (only for nights) → miner. Bitaxe Gamma ≈18 W 1 panel. NerdQaxe++ ≈80 W 2 panels. NMQAxe++ Nexus ≈110 W 2 panels. Avalon Nano 3S ≈140 W 3 panels. Hammer Thor P2 ≈166 W 3 panels. Avalon Mini 3 ≈800 W 14 panels. Heatbit Maxi ≈1,500 W 27 panels. Avalon Q ≈1,674 W 30 panels. Panels for 24/7: one 400 W panel × 4 sun hours × (1 − 14% losses) ≈ 1.38 kWh a day, rounded up. US sun hours: about 3 to 6.5 a day ( map ); 14% losses is NREL PVWatts ' default. Winter makes less."
+   "text": "Sun → panel → battery (only for nights) → miner. A panel only makes useful power while the sun is on it. Peak sun hours are the hours of full-strength sun that add up across a day, not the hours between sunrise and sunset. In the US that is roughly 3 to 6.5 hours, and winter is at the low end. Cloud, heat, wiring, and the inverter eat part of the panel's rating; the chart uses NREL PVWatts' default 14% loss."
   },
   {
    "id": "solar-bitcoin-mining#2",
+   "guide": "solar-bitcoin-mining",
+   "section": "Panels needed for each miner",
+   "text": "Bitaxe Gamma ≈18 W 1 panel. NerdQaxe++ ≈80 W 2 panels. NMQAxe++ Nexus ≈110 W 2 panels. Avalon Nano 3S ≈140 W 3 panels. Hammer Thor P2 ≈166 W 3 panels. Avalon Mini 3 ≈800 W 14 panels. Heatbit Maxi ≈1,500 W 27 panels. Avalon Q ≈1,674 W 30 panels. Panels for 24/7: one 400 W panel × 4 sun hours × (1 − 14% losses) ≈ 1.38 kWh a day, rounded up. US sun hours: about 3 to 6.5 a day ( map ); 14% losses is NREL PVWatts ' default. Winter makes less. The panel count is the miner's stated watts times 24 hours, divided by what one example panel makes in a day, rounded up. It is a sizing sketch, not a quote for your roof. A miner that runs only in daylight needs fewer panels than the same miner running all night."
+  },
+  {
+   "id": "solar-bitcoin-mining#3",
+   "guide": "solar-bitcoin-mining",
+   "section": "Sun hours, batteries, and daytime-only running",
+   "text": "Daytime-only mining is the cheap setup: panel, charge controller or inverter, miner, no battery. The miner hashes while the sun is up and sits idle at night. Solo odds and pool shares both fall with the missing hours, which is fine if the goal is to use spare daytime power. A battery, or a portable power station, is what lets the miner run after dark. Size it from the miner's watts times the hours of darkness you want to cover, and leave margin because batteries do not give back every watt you put in. Night mining on a battery only makes sense if you already need the storage, or if the daytime surplus would otherwise be wasted. If the house already has rooftop solar, the useful comparison is the value of spare power. Power you can use in the house, or sell back for a decent credit, is usually worth more than feeding a small miner."
+  },
+  {
+   "id": "solar-bitcoin-mining#4",
+   "guide": "solar-bitcoin-mining",
+   "section": "Sun hours, batteries, and daytime-only running",
+   "text": "Power you can use in the house, or sell back for a decent credit, is usually worth more than feeding a small miner. Spare power you cannot sell is the case where a miner is easiest to justify. Grid power still wins on cloudy weeks unless the array is oversized."
+  },
+  {
+   "id": "solar-bitcoin-mining#5",
+   "guide": "solar-bitcoin-mining",
+   "section": "What solar mining costs",
+   "text": "Solar does not make mining free. You pay for panels, mounting, wiring, and maybe a battery, and you give up whatever else that electricity could have done. The miner's own price is on its model page. Running cost on grid power is watts times hours times your electricity rate; solar replaces some or all of that grid energy, it does not erase the hardware bill. Worked example, using the same assumptions as the chart: one 400 W panel, 4 peak sun hours, and 14% system losses, so about 1.38 kWh a day from that panel. A Bitaxe Gamma draws about 18 W. Running 24 hours it uses about 0.43 kWh a day, so one panel covers it with room to spare (1 panel on the chart, rounded up). Daytime only, across those 4 sun hours, it uses about 0.07 kWh. Covering the other 20 hours from a battery takes about 0.36 kWh of stored energy, before battery losses. Today's cheapest in-stock Bitaxe Gamma is $67.00."
+  },
+  {
+   "id": "solar-bitcoin-mining#6",
+   "guide": "solar-bitcoin-mining",
+   "section": "What solar mining costs",
+   "text": "Today's cheapest in-stock Bitaxe Gamma is $67.00. We do not quote panel or battery prices here: those vary by roof, installer, and product. The miner price is the live shop price; the energy numbers are the stated watts times hours."
+  },
+  {
+   "id": "solar-bitcoin-mining#7",
    "guide": "solar-bitcoin-mining",
    "section": "Pick your setup",
    "text": "☀️ Daytime only No battery, cheapest. Fewer hours, so it earns less. 🔋 24/7 with a battery Mines all night. Batteries cost money and lose a little energy. 🏠 Rooftop solar already? Compare your spare power's value with each miner's break-even price."
   },
   {
-   "id": "solar-bitcoin-mining#3",
+   "id": "solar-bitcoin-mining#8",
    "guide": "solar-bitcoin-mining",
    "section": "Small miner vs big miner",
    "text": "🟧 Bitaxe-size A fun first solar project. 1 panel is plenty. Small power station for nights. A sun-powered lottery ticket. Odds. vs 🔥 Heater-size A roof's worth of panels. Hundreds of watts, all day. Most run daytime only, on surplus. Winter: a heater miner on grid power."
   },
   {
-   "id": "solar-bitcoin-mining#4",
+   "id": "solar-bitcoin-mining#9",
    "guide": "solar-bitcoin-mining",
    "section": "Solar-friendly miners, best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma ≈18 W · 1 panel for 24/7. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. NerdQaxe++ ≈80 W · 2 panels for 24/7. $184.42. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Nano 3S ≈140 W · 3 panels for 24/7. $215.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma ≈18 W · 1 panel for 24/7. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. NerdQaxe++ ≈80 W · 2 panels for 24/7. $207.99. at Bitcoin Merch In stock. Buy at Bitcoin Merch ↗. Avalon Nano 3S ≈140 W · 3 panels for 24/7. $205.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
   },
   {
-   "id": "solar-bitcoin-mining#5",
+   "id": "solar-bitcoin-mining#10",
    "guide": "solar-bitcoin-mining",
    "section": "Quick questions",
-   "text": "Can a solar panel run a Bitaxe? Yes. A Bitaxe draws about 15 to 25 W, so one home panel is plenty in daylight. For nights, add a battery or a small power station. Can I mine only when the sun is out? Yes. It just mines fewer hours, so it earns less and gets fewer solo chances. Is solar mining free? Not quite. Panels and batteries cost money, and power you could use or sell has value. It's best with spare power you can't sell for much. How many panels does a big home miner need? Watts × 24 hours ÷ what one panel makes a day. At about 1.38 kWh per 400 W panel, a 500 W miner needs about 9 panels plus a battery for 24/7."
+   "text": "Can solar power a Bitcoin miner? Yes. Any miner can run on solar electricity. The practical question is how many panels, and whether you add a battery for night-time mining. Can a solar panel run a Bitaxe? Yes. A Bitaxe draws about 15 to 25 W, so one home panel is plenty in daylight. For nights, add a battery or a small power station. Can I mine only when the sun is out? Yes. It just mines fewer hours, so it earns less and gets fewer solo chances. Is solar mining free? Not quite. Panels and batteries cost money, and power you could use or sell has value. It's best with spare power you can't sell for much. How many panels does a big home miner need? Watts × 24 hours ÷ what one panel makes a day. At about 1.38 kWh per 400 W panel, a 500 W miner needs about 9 panels plus a battery for 24/7. Do I need a battery? Only if you want the miner to run after dark."
+  },
+  {
+   "id": "solar-bitcoin-mining#11",
+   "guide": "solar-bitcoin-mining",
+   "section": "Quick questions",
+   "text": "Only if you want the miner to run after dark. Daytime-only mining needs no battery and costs less to set up."
   },
   {
    "id": "solo-vs-pool-mining#0",
    "guide": "solo-vs-pool-mining",
    "section": "Intro",
-   "text": "Every miner can run one of two ways. One is a lottery ticket, the other a small, steady paycheck. ⏱ 1-min read. Updated Nov 27, 2026. Live prices. ⚡ Short answer. Solo: find a whole block yourself (about 3.125 BTC plus fees) or get nothing. Pool: share the work with thousands of miners and get small, regular payouts, minus a fee. Tiny miners usually go solo. Heater miners usually pool. You can switch anytime."
+   "text": "Every miner can run one of two ways. One is a lottery ticket, the other a small, steady paycheck. ⏱ 1-min read. Updated Dec 25, 2026. Live prices. ⚡ Short answer. Solo: find a whole block yourself (about 3.125 BTC plus fees) or get nothing. Pool: share the work with thousands of miners and get small, regular payouts, minus a fee. Tiny miners usually go solo. Heater miners usually pool. You can switch anytime."
   },
   {
    "id": "solo-vs-pool-mining#1",
@@ -591,13 +669,19 @@
    "id": "solo-vs-pool-mining#3",
    "guide": "solo-vs-pool-mining",
    "section": "Which should you pick?",
-   "text": "🟧 Bitaxe and tiny miners Usually solo. A pool would pay them very little. Best for solo. 🔥 Heater miners Usually pool, so heat you'd pay for anyway earns a little back. Best for pool. 🔁 Switch anytime It's a setting in the miner (the pool address), not a different device."
+   "text": "🟧 Bitaxe and tiny miners Usually solo. A pool would pay them very little. Best for solo. 🔥 Heater miners Usually pool, so heat you'd pay for anyway earns a little back. Best for pool. 🔁 Switch anytime It's a setting in the miner (the pool address), not a different device. Solo is a lottery for a whole block: about 3.125 BTC plus fees if your miner finds one, and nothing if it does not. A shared pool pays a small slice of blocks the pool finds, minus a fee. The miner and the odds of contributing a block do not change; only the payout rule does. A tiny desk miner usually solo mines because a pool share would be a few cents. A heater miner usually pool mines because the machine is already running for heat, and a steady trickle is easier to live with than a lottery. You can change the pool address later. Setup still needs your own Bitcoin address; see the pool guide and the odds calculator."
   },
   {
    "id": "solo-vs-pool-mining#4",
    "guide": "solo-vs-pool-mining",
+   "section": "Quick questions",
+   "text": "Is solo mining profitable? Treat it as a lottery, not income. Most solo miners never find a block. The chance rises with hashrate and stays small. Does a pool pay every day? Shared pools such as Braiins aim for regular payouts. Solo pools pay only if your miner finds a block. Can I switch from solo to pool? Yes. Change the pool address in the miner and keep your own Bitcoin address or the pool username the pool requires."
+  },
+  {
+   "id": "solo-vs-pool-mining#5",
+   "guide": "solo-vs-pool-mining",
    "section": "Best price today",
-   "text": "checked Nov 27, 2026 6:37 AM ET. Bitaxe Gamma The usual solo lottery ticket. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Nano 3S Quiet desk miner, solo or pool. $215.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Mini 3 Room heater that pool-mines. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗. Prices before shipping and tax. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings."
+   "text": "checked Dec 24, 2026 8:17 PM ET. * Affiliate link — we may earn a small commission at no extra cost to you. Never affects rankings. Bitaxe Gamma The usual solo lottery ticket. $67.00. at Solo Satoshi In stock. Buy at Solo Satoshi ↗ * Affiliate link. Avalon Nano 3S Quiet desk miner, solo or pool. $205.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Avalon Mini 3 Room heater that pool-mines. $829.00. at Altair Technology In stock. Buy at Altair Technology ↗ * Affiliate link. Prices before shipping and tax."
   },
   {
    "id": "how-we-track#0",
@@ -609,13 +693,13 @@
    "id": "how-we-track#1",
    "guide": "how-we-track",
    "section": "Where the prices come from",
-   "text": "Straight from each shop's own product pages. We show the price and stock status the shop itself reports, and link you to that page so you can check it. Last check: Nov 27, 2026 6:37 AM ET. Shop: Bitcoin Merch; Currency: USD; Pricing: USD prices. Shop: Solo Satoshi; Currency: USD; Pricing: USD prices. Shop: Bitaxe.de; Currency: EUR; Pricing: EUR prices incl. VAT. Shop: Power Mining; Currency: EUR; Pricing: EUR prices (US price, no VAT). Shop: Altair Technology; Currency: USD; Pricing: USD prices. Shop: Heatbit; Currency: USD; Pricing: USD prices (sold direct). Shop: Braiins Forge; Currency: USD; Pricing: USD prices (sold direct). Shop: DTV Electronics; Currency: USD; Pricing: USD prices. Shop: FutureBit; Currency: USD; Pricing: USD prices (sold direct). Shop: NMMiner; Currency: USD; Pricing: USD prices (sold direct). Shop: D-Central; Currency: CAD; Pricing: CAD prices (ships from Canada)."
+   "text": "Straight from each shop's own product pages. We show the price and stock status the shop itself reports, and link you to that page so you can check it. Last check: Dec 24, 2026 8:17 PM ET. Shop: Bitcoin Merch; Currency: USD; Pricing: USD prices. Shop: Solo Satoshi; Currency: USD; Pricing: USD prices. Shop: Bitaxe.de; Currency: EUR; Pricing: EUR prices incl. VAT. Shop: Power Mining; Currency: EUR; Pricing: EUR prices (US price, no VAT). Shop: Altair Technology; Currency: USD; Pricing: USD prices. Shop: Heatbit; Currency: USD; Pricing: USD prices (sold direct). Shop: Braiins Forge; Currency: USD; Pricing: USD prices (sold direct). Shop: DTV Electronics; Currency: USD; Pricing: USD prices. Shop: FutureBit; Currency: USD; Pricing: USD prices (sold direct). Shop: NMMiner; Currency: USD; Pricing: USD prices (sold direct). Shop: D-Central; Currency: CAD; Pricing: CAD prices (ships from Canada)."
   },
   {
    "id": "how-we-track#2",
    "guide": "how-we-track",
    "section": "What a price means",
-   "text": "The shop's listed price for the bundle shown, before shipping, import duties and (unless noted) tax. Euro and Canadian-dollar prices are converted to US dollars at the ECB reference rates (€1 = $1.0975, CA$1 = $0.70276 on 2026-11-26), so treat them as estimates. Bundles differ (power supply, stand, fan, revision). We note what's included when the shop says so. Hashrate and power are the shop's stated figures, not our own measurements."
+   "text": "The shop's listed price for the bundle shown, before shipping, import duties and (unless noted) tax. Euro and Canadian-dollar prices are converted to US dollars at the ECB reference rates (€1 = $1.0695, CA$1 = $0.696198 on 2026-12-24), so treat them as estimates. Bundles differ (power supply, stand, fan, revision). We note what's included when the shop says so. Hashrate and power are the shop's stated figures, not our own measurements."
   },
   {
    "id": "how-we-track#3",
@@ -643,6 +727,12 @@
   },
   {
    "id": "how-we-track#7",
+   "guide": "how-we-track",
+   "section": "What we count when you visit",
+   "text": "Cloudflare Web Analytics counts page views. It does not use cookies. When you click a shop link, we add one to a daily total so we can see whether people reach the shops. The total stores the shop, the miner when we know it, the page you clicked from, whether the link was an affiliate link, and the date. We do not use cookies for this, and we do not store IP addresses, browser details, or anything that identifies you. Shop links still work if JavaScript is off; those clicks are simply not counted."
+  },
+  {
+   "id": "how-we-track#8",
    "guide": "how-we-track",
    "section": "How we check the AI chat",
    "text": "Ask Bitaxe Radar is tested with automatic quizzes. Code grades every answer against today's prices and the price-history database. See the scores over time, and which questions failed. Write to contact@bitaxeradar.com. Shops can ask us to correct a listing the same way."

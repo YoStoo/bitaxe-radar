@@ -27,8 +27,10 @@ from pathlib import Path
 
 import earnings as E
 import guide_kit as G
+import model_unique
 import newsletter as NL
 import newlows
+import sitemap_lastmod
 from deal_agent import render as DOTD   # deal of the day (AI agent output, checked; docs/DEAL_AGENT.md)
 
 ROOT = Path(__file__).resolve().parent
@@ -910,6 +912,8 @@ def price_changes(days=7):
 # page layout
 # ---------------------------------------------------------------------------------------------
 PAGES = []   # dicts: path, lastmod (indexable pages only, for sitemap.xml)
+SITEMAP_STATE = sitemap_lastmod.load_state(ROOT)
+BUILD_DAY = GEN.strftime("%Y-%m-%d")
 
 
 def breadcrumb_ld(trail):
@@ -1023,7 +1027,8 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page)
     if index_in_sitemap and not noindex:
-        PAGES.append(dict(path=path, lastmod=lastmod or latest["generated_at"]))
+        PAGES.append(dict(path=path, lastmod=sitemap_lastmod.resolve(
+            SITEMAP_STATE, path, page, BUILD_DAY, explicit=lastmod)))
 
 
 CFG_CLEAN = [(r"\s*per product title", ""), (r"power supply not mentioned in title \(unverified\)", "power supply not mentioned, check the listing"),
@@ -1299,6 +1304,34 @@ def compare_label(a, b):
     return f"{SHORT[a]} vs {SHORT[b]}"
 
 
+def model_history_rows(mid):
+    """Daily cheapest logged USD price for a model, from the SQLite price history."""
+    db = SITE / "prices.db"
+    if not db.exists():
+        return []
+    con = _sqlite3.connect(db)
+    try:
+        return con.execute(
+            """SELECT s.day, MIN(s.price_usd), MAX(s.in_stock)
+               FROM price_snapshots s JOIN offers o ON o.id = s.offer_id
+               WHERE o.miner_id = ? AND s.price_usd IS NOT NULL
+               GROUP BY s.day ORDER BY s.day""",
+            (mid,),
+        ).fetchall()
+    finally:
+        con.close()
+
+
+def axeos_setup_note(mid):
+    ax = next((b for b in AXEOS_BOARDS if b[0] == mid), None)
+    if not ax:
+        return ""
+    exp = axeos_expected_ghs(ax[3], ax[5], ax[6])
+    return (f"Setup: this board runs AxeOS. At stock settings ({ax[3]} MHz) the firmware expects about {fmt_ghs(exp)}. "
+            f'It needs {ax[8]} V power. See <a href="{SETUP_GUIDE_PATH}">the first-hour setup checklist</a> and '
+            f'<a href="{NORMAL_GUIDE_PATH}">whether the hashrate is normal</a>.')
+
+
 def build_model_page(mid):
     m, st, cp = MODELS[mid], STATS[mid], MODEL_COPY[mid]
     short = SHORT[mid]
@@ -1424,12 +1457,16 @@ def build_model_page(mid):
 <details><summary>Check before you buy</summary><ul>{check_html}</ul></details>
 <details><summary>Specs and running cost</summary>{spec_tbl}<br>{elec_tbl}{spec_note}</details>
 </section>
+{model_unique.unique_html(mid, models=MODELS, stats=STATS, short=SHORT, tracked=[x for x in TRACKED if x not in NOINDEX_MODELS],
+    noise=NOISE, jth=jth, usd=usd, money=money, esc=esc, compare_url=compare_url, built_pairs=BUILT_PAIRS,
+    history=model_history_rows(mid), axeos_note=axeos_setup_note(mid),
+    solar_href="/guides/solar-bitcoin-mining/", heat_href="/heat-calculator/", who=cp["who"])}
 <section aria-labelledby="h-faq"><h2 id="h-faq">Questions</h2>{faq_html}</section>
 <section aria-labelledby="h-more"><h2 id="h-more">Keep comparing</h2>
 <p><a class="btn ghost sm" href="/compare/?a={mid}#pick">⇄ Compare {esc(SHORT[mid])} with any miner</a></p>
 {'<ul class="links">' + rel_links + "</ul>" if rel_links else ""}
 <ul class="links">{other_links}</ul>
-{'<p><a href="/heater-miners/">Heater miners</a> · <a href="/pool-miners/">Best for pool mining</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a></p>' if home else ""}</section>
+{'<p><a href="/heater-miners/">Heater miners</a> · <a href="/pool-miners/">Best for pool mining</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a></p>' if home else f'<p><a href="/guides/solar-bitcoin-mining/">{esc(short)} on solar power</a> · <a href="/solo-miners/">Solo miners</a> · <a href="/price-per-th/">{esc(short)} price per TH/s</a></p>'}</section>
 </article>"""
 
     offer_ld = []
@@ -1440,7 +1477,11 @@ def build_model_page(mid):
     product = {"@context": "https://schema.org", "@type": "Product", "name": m["name"],
                "description": shorten(cp["intro"], 300), "url": BASE + path}
     if mid in MODEL_IMG:
-        product["image"] = f"{BASE}/img/models/{mid}.webp"
+        w, h, alt = MODEL_IMG[mid]
+        product["image"] = {"@type": "ImageObject", "url": f"{BASE}/img/models/{mid}.webp",
+                            "width": w, "height": h, "caption": alt}
+    if m.get("maker"):
+        product["brand"] = {"@type": "Brand", "name": m["maker"]}
     if best:
         ins_prices = [usd(o) for o in st["in_stock"] if usd(o) is not None]
         product["offers"] = {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": f"{min(ins_prices):.2f}", "highPrice": f"{max(ins_prices):.2f}",
@@ -1527,9 +1568,11 @@ def build_compare_page(a, b):
 <section aria-labelledby="h-al"><h2 id="h-al">Price alerts</h2><p>Want a nudge when one of them drops? Use the form on the <a href="/models/{a}/#alerts">{esc(sa)} page</a> or the <a href="/models/{b}/#alerts">{esc(sb)} page</a>.</p></section>
 <section><h2>More comparisons</h2><ul class="links">{olinks}</ul></section>
 </article>"""
+    # Compare pages are articles about two miners, not products for sale. Nested Product nodes without
+    # offers or reviews made Search Console treat them as failed Product snippets.
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": f"{sa} vs {sb}", "url": BASE + path,
-          "dateModified": latest["generated_at"], "about": [{"@type": "Product", "name": MODELS[a]["name"], "url": BASE + f"/models/{a}/"},
-                                                            {"@type": "Product", "name": MODELS[b]["name"], "url": BASE + f"/models/{b}/"}]}
+          "dateModified": BUILD_DAY, "about": [{"@type": "Thing", "name": MODELS[a]["name"], "url": BASE + f"/models/{a}/"},
+                                               {"@type": "Thing", "name": MODELS[b]["name"], "url": BASE + f"/models/{b}/"}]}
     layout(path, title, desc, body, crumbs=trail, jsonld=[ld])
 
 
@@ -1709,6 +1752,7 @@ def build_where_to_buy():
 <li><strong>Look-alikes.</strong> Prefer sellers that name the exact board and revision in the title.</li></ul></section>
 {AFF_NOTE if any(aff_param(sid) for sid in TRUSTED_AFF_SELLERS if sid in SELLERS) else ""}{unknown_shop_box()}
 <section><h2>Browse by miner</h2><ul>{"".join(f'<li><a href="/models/{m}/">{esc(SHORT[m])}</a></li>' for m in CURRENT_MODELS)}</ul>
+<p>Shop pages: <a href="/sellers/bitcoinmerch/">Bitcoin Merch</a>, <a href="/sellers/bitaxede/">Bitaxe.de</a>, and <a href="/sellers/powermining/">Power Mining</a>, plus the other shops in the table. Price method: <a href="/how-we-track/">how we track prices</a>. Today's drops: <a href="/deals/">best deals</a>. Value ranking: <a href="/price-per-th/">price per TH/s</a>.</p>
 <p><a href="/in-stock/">Everything in stock now</a> · <a href="/deals/">Best deals</a> · <a href="/how-we-track/">How we track</a></p></section>
 </article>"""
     items = [(SHORT[m], f"/models/{m}/") for m in home_picks()]
@@ -2105,6 +2149,66 @@ def card_sort_key(mid):
     return (rank, show_price(mid) or 1e9, -MODELS[mid]["hashrate_ths"])   # cheapest first within in stock / pre-order / sold out
 
 
+def category_guide(key, ms):
+    """Written guidance so /solo-miners/ and /pool-miners/ are not copies of the /miners/ card grid."""
+    if key == "solo":
+        ex = next((m for m in ("bitaxe-gamma", "nerdqaxe-pp", "avalon-nano-3s") if m in ms), ms[0] if ms else None)
+        odds = ""
+        if ex and NET and NET_OK:
+            so = E.solo_odds(MODELS[ex]["hashrate_ths"], NET)
+            odds = (f" A {esc(SHORT[ex])} at about {MODELS[ex]['hashrate_ths']:g} TH/s has roughly a 1 in "
+                    f"{E.fmt_big(so['one_in_year'])} chance of a block this year at today's network hashrate.")
+        faq = [("When should I pick solo mining?",
+                "Pick solo when the miner is small, the pool payout would be tiny, and you are happy treating the machine as a lottery ticket."),
+               ("Do solo miners still need a pool address?",
+                "Yes. Solo pools such as Public Pool or Solo CKPool are still pool software: they hand your miner work and pay your address only if that miner finds a block."),
+               ("Can a heater miner solo mine?",
+                "It can, but a heater's hashrate is usually better used in a shared pool if you want small steady payouts while it heats.")]
+        faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
+        return f"""<section class="g-prose" aria-labelledby="h-solo-guide">
+<h2 id="h-solo-guide">Solo mining at home, in plain words</h2>
+<p>Solo mining means your miner tries to find a whole Bitcoin block by itself. If it does, the block reward (about 3.125 BTC plus fees) goes to the address you set. If it does not, you get nothing that day, that month, or that year. The electricity bill still arrives.{odds}</p>
+<p>That is why this page is not the same list as <a href="/miners/">all miners</a>. The machines here are the ones people usually point at a solo pool: Bitaxe and NerdQaxe boards, and other desk miners whose pool payout would be only a few cents a day. A 90 TH/s Avalon Q can solo mine too, but most owners put that much hashrate in a shared pool.</p>
+<h3>Odds, not income</h3>
+<p>More hashrate raises the chance of a block, and the chance stays small. Use the <a href="/solo-odds/">solo odds calculator</a> for a number at today's network hashrate, and <a href="/solo-wins/">recent solo wins</a> to see that small miners do occasionally hit. Those wins are rare. They are not a forecast.</p>
+<h3>Setup that actually matters</h3>
+<p>A solo miner still needs Wi-Fi, a pool URL, and <em>your</em> Bitcoin address in the user field. The usual first pools are Public Pool (no fee) and Solo CKPool (a fee only if you find a block). Set a fallback pool. The <a href="/guides/bitaxe-setup/">first-hour setup checklist</a> walks through a Bitaxe; other boards use the same idea with their own dashboard.</p>
+<h3>When to pick solo instead of a shared pool</h3>
+<p>Pick solo if you want the lottery and you accept long stretches with no payout. Pick a shared pool if you want small, regular sats, which is the usual choice for <a href="/pool-miners/">pool miners</a> and heater miners. You can switch later: it is a setting, not a different device. Read <a href="/guides/solo-vs-pool-mining/">solo vs pool</a> and <a href="/guides/bitcoin-mining-pools/">which pool to use</a>.</p>
+<h3>Questions</h3>
+{faq_html}
+</section>"""
+    if key == "pool":
+        ex = next((m for m in ("avalon-mini-3", "avalon-q", "hammer-bc08") if m in ms), ms[0] if ms else None)
+        pay = ""
+        if ex and NET and NET_OK:
+            e = earn(ex)
+            if e:
+                pay = (f" At today's network, a {esc(SHORT[ex])} pool estimate is about {E.fmt_usd(e['pool']['usd_month_shown'])} a month "
+                       f"before electricity, and power is about {E.fmt_usd(e['power'])} a month at {E.fmt_rate(E.POWER_RATE)}/kWh.")
+        faq = [("When should I pick pool mining?",
+                "Pick a shared pool when the miner has enough hashrate that a solo win is even less likely to be the point, or when the machine is heating a room you would heat anyway."),
+               ("Which pool should a home miner use?",
+                "Heater and home miners usually use a shared pool such as Braiins or OCEAN. Tiny Bitaxe boards usually stay on a solo pool. Fees and payout rules are on the pool guide."),
+               ("Does a pool change my chance of finding a block?",
+                "No. Your hashrate versus the network sets the odds. The pool only decides how any reward is shared.")]
+        faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
+        return f"""<section class="g-prose" aria-labelledby="h-pool-guide">
+<h2 id="h-pool-guide">Pool mining at home, in plain words</h2>
+<p>Pool mining means your miner works with thousands of others. When the pool finds a block, you get a share based on the work your machine did, minus the pool's fee. Payouts are small and fairly regular. They are not a wage, and they move with Bitcoin's price and network difficulty.{pay}</p>
+<p>This page is not a filtered copy of <a href="/miners/">all miners</a>. It lists machines whose hashrate is high enough that a shared pool is the usual setup: Avalon heaters, Heatbit units, and larger desk miners. A Bitaxe Gamma can join a pool, but its share is tiny, so most Gamma owners <a href="/solo-miners/">solo mine</a> instead.</p>
+<h3>What the pool pays</h3>
+<p>Shared pools differ in fee and payout rule. Braiins Pool pays on an FPPS schedule, including days the pool itself finds nothing. OCEAN pays from blocks the pool finds, after you pass its payout threshold. Neither changes the underlying odds. Compare fees on <a href="/guides/bitcoin-mining-pools/">which mining pool to use</a>.</p>
+<h3>Setup</h3>
+<p>Point the miner at the pool's stratum address, put your Bitcoin address or pool username in the user field, and set a fallback. Heater miners often add a power mode or thermostat: lower modes cut heat, noise, and hashrate together. Check the maker's circuit guidance before running a 1,500 W unit on a shared household outlet.</p>
+<h3>When to pick a pool instead of solo</h3>
+<p>Pick a pool if you want the miner to return a little of its power cost while it runs, especially if you already want the heat. Pick solo if the machine is a small lottery ticket and you do not care about daily sats. Read <a href="/guides/solo-vs-pool-mining/">solo vs pool</a> and <a href="/guides/is-home-mining-worth-it/">whether home mining is worth it</a> at your electricity price. For value per hashrate, see <a href="/price-per-th/">price per TH/s</a>.</p>
+<h3>Questions</h3>
+{faq_html}
+</section>"""
+    return ""
+
+
 def build_category(key):
     _, path, label, h1, members, _ = next(c for c in CATS if c[0] == key)
     cp = CAT_COPY[key]
@@ -2126,6 +2230,7 @@ def build_category(key):
                      f'Each miner page shows its odds. Pool estimates for these are tiny. '
                      f'<a href="/solo-odds/">Solo odds calculator</a> · <a href="/solo-wins/">Recent solo wins</a></p>')
     earn_hint = f'<p class="hint">Pool and power figures are estimates: pool payout before electricity, power at <span data-calc="rate">{E.fmt_rate(E.POWER_RATE)}</span>/kWh. {EARN_NOTE}</p>' if NET and NET_OK else ""
+    guide_html = category_guide(key, ms)
     body = f"""<article>
 <header class="hero"><h1>{esc(h1)}</h1>
 <p class="lede">{esc(cp['lede'])}</p>
@@ -2133,6 +2238,7 @@ def build_category(key):
 {browse_pills(path)}
 {best_pills()}
 {rate_box()}</header>
+{guide_html}
 <section aria-label="{esc(h1)}"><div class="cards">{"".join(hub_card(m, heat=(key == "heat")) for m in ms)}</div>
 {solo_line}</section>
 <section class="guides-line"><p>New to this? {guide}</p>{earn_hint}
@@ -2228,7 +2334,9 @@ def best_defs():
         what="beginner-friendly Bitcoin miners: Bitaxe Gamma, Avalon Nano 3S, Braiins Mini Miner",
         faq=[("What is the best Bitcoin miner for a beginner?", "A Bitaxe Gamma if you want the cheapest start and like to tinker a little. An Avalon Nano 3S or Braiins Mini Miner if you want a finished box with an app or screen."),
              ("Will a beginner miner make money?", "Don't expect it to. Small miners earn tiny amounts in a pool, or take a long-shot chance at a whole block solo. Treat it as a hobby and a way to learn."),
-             ("How much power does a beginner miner use?", "About 18 to 140 W for the miners on this page, roughly a light bulb to a small heater. Each miner page shows the running cost.")])
+             ("How much power does a beginner miner use?", "About 18 to 140 W for the miners on this page, roughly a light bulb to a small heater. Each miner page shows the running cost."),
+             ("Do I need to build a Bitaxe myself?", "No. The shops we track sell assembled units. A Gamma still asks you to join Wi-Fi and paste a Bitcoin address; a Nano 3S or Braiins box hides more of that behind an app or screen."),
+             ("What should a beginner buy first besides the miner?", "A wallet address you control, 2.4 GHz Wi-Fi, and the power supply the listing requires. Check the model page before you pay: some cheap listings leave the supply out.")])
     q = sorted([m for m in NOISE if m in TRACKED and NOISE[m][0] <= 45], key=lambda m: (NOISE[m][0], MODELS[m]["watts"]))
     d["quiet"] = dict(label="Quiet", h1="Quietest Bitcoin miners",
         lede="Miners whose makers or sellers state a low noise level, quietest first. Good for a bedroom or office.",
@@ -2237,7 +2345,9 @@ def best_defs():
         what="the quietest home Bitcoin miners by stated noise: Heatbit Canvas, Hammer BC04, Avalon Nano 3S",
         faq=[("What is the quietest Bitcoin miner?", f"Of the miners we track, the {SHORT[q[0]]}: {NOISE[q[0]][1][0].lower() + NOISE[q[0]][1][1:]}." if q else ""),
              ("Are Bitaxe miners quiet?", "They're small with one little fan, so they're fairly quiet, but shops don't publish a noise figure, so we don't rank them here."),
-             ("How loud is 40 dB?", "About a quiet library or a soft hum. Lower power modes on most miners also lower the noise.")],
+             ("How loud is 40 dB?", "About a quiet library or a soft hum. Lower power modes on most miners also lower the noise."),
+             ("Can I put a quiet miner in a bedroom?", "A low stated dB helps, but fans still move air. Keep vents clear, and remember heater-class machines are louder at full power than desk miners."),
+             ("Why isn't the Bitaxe Gamma on this list?", "Shops do not publish a noise figure for it, so we do not rank it here. Many owners still call it fairly quiet; that is not a measured dB number.")],
         hint="Noise figures are the makers' or sellers' own numbers, not our measurements. Lower power modes are usually quieter.")
     u = under_price(100)
     if u:
@@ -2249,18 +2359,22 @@ def best_defs():
             what="Bitcoin miners in stock under $100, checked every 6 hours, cheapest first",
             faq=[("What is the best Bitcoin miner under $100?", f"Right now the {SHORT[u[0]]}, in stock for {money(usd(STATS[u[0]]['best']))} at {sname(STATS[u[0]]['best']['seller'])}. Prices change, so check the shop."),
                  ("Is a cheap miner worth it?", "As a hobby and a solo-mining lottery ticket, yes. As income, no: small miners earn very little, and electricity costs money."),
-                 ("Does the price include a power supply?", "Often, but not always. Check the listing details on each miner's page before you buy.")])
+                 ("Does the price include a power supply?", "Often, but not always. Check the listing details on each miner's page before you buy."),
+                 ("Is the cheapest miner under $100 the best buy?", "Not always. Compare stated hashrate, watts, and whether a power supply is in the box. A slightly dearer listing can cost less once you add the missing supply."),
+                 ("Will an under-$100 miner heat a room?", "No. These are desk machines of a few tens of watts. Room heat needs hundreds of watts; see the heater list.")])
     heat = [("avalon-mini-3", "Built like a baseboard heater. About 800 W, enough for a medium room."),
             ("heatbit-maxi", "All 1,500 W of its heat comes from mining, plus air purifying. For a bigger room."),
             ("heatbit-trio", "Space heater and air purifier in one, up to 1,500 W. Only 400 W of that is mining."),
             ("dcentral-stealthminer", "About 860 W through quiet Noctua fans on a normal 120 V outlet. Refurbished, ships from Canada."),
             ("avalon-q", "Most heat, about 1,674 W. Best for a garage or basement; louder at full power.")]
-    d["heating-a-room"] = dict(label="Heating a room", h1="Best miners for heating a room",
-        lede="Miners built to heat a whole room like a space heater while they mine.",
+    d["heating-a-room"] = dict(label="Heating a room", h1="Which Bitcoin miners double as safe space heaters for a bedroom?",
+        lede="Heater miners warm a room like an electric space heater while they mine. Bedroom, kids, and pets: same safety rules as any space heater.",
         picks=[x for x in heat if x[0] in TRACKED], heat=True,
-        title="Best Bitcoin heater miners for a room or bedroom",
+        title="Safe Bitcoin heaters for a bedroom, kids and pets",
         what="Bitcoin heater miners for heating a room: Avalon Mini 3, Heatbit Maxi, Heatbit Trio, Avalon Q",
-        faq=[("What is the best heater miner?", "For a medium room, the Avalon Mini 3 (about 800 W). For a bigger room, the Heatbit Maxi or Trio (up to 1,500 W). The Avalon Q gives the most heat but suits a garage or basement."),
+        faq=[("Which Bitcoin miners double as safe space heaters for a bedroom?", "The ones built as room heaters, used like any electric space heater: Avalon Mini 3 for a medium room, Heatbit Maxi or Trio for a bigger room, Avalon Q for a garage or basement. Safe means wall outlet, 3 feet of clear space, vents uncovered, and the CPSC advice to turn space heaters off while you sleep."),
+             ("Which Bitcoin mining heaters are safe around kids and pets?", "No miner is a toy. Recommended practice is the same as a space heater: put it where it cannot be knocked over or blocked, keep cords out of reach, and supervise small children and pets. Prefer a quieter night mode if the maker lists one."),
+             ("What is the best heater miner?", "For a medium room, the Avalon Mini 3 (about 800 W). For a bigger room, the Heatbit Maxi or Trio (up to 1,500 W). The Avalon Q gives the most heat but suits a garage or basement."),
              ("Does a heater miner heat as well as a space heater?", "Yes, watt for watt. Nearly all the electricity becomes heat, just like an electric heater."),
              ("Will it pay my heating bill?", "Part of it at best, and nothing is guaranteed. In a pool it earns small amounts that offset some of the power cost."),
              ("Is a heater miner safe in a bedroom?", "Use it like any electric space heater: wall outlet, 3 feet of clear space, vents uncovered. The US CPSC advises turning space heaters off while you sleep, so warm the room first or use a timer."),
@@ -2297,6 +2411,32 @@ def best_pills(current=None):
         f'<a href="/best/{k}/"' + (' aria-current="page"' if k == current else "") + f'>{esc(v["label"])}</a>' for k, v in BEST.items()) + "</nav>")
 
 
+def best_advice(slug, b):
+    """Buying advice in prose for the thinner best-for pages."""
+    if slug == "beginners":
+        return """<section class="g-prose" aria-labelledby="h-advice"><h2 id="h-advice">How to choose a first miner</h2>
+<p>A beginner miner is a small computer that hashes. It will not pay a wage. The useful choice is how much tinkering you want, how much heat and noise you can live with, and whether the listing includes a power supply.</p>
+<p>Open-source boards such as the Bitaxe Gamma are the cheapest way in. You join a 2.4 GHz Wi-Fi network, paste your own Bitcoin address, and watch a dashboard. Finished boxes such as the Avalon Nano 3S or Braiins Mini Miner cost more and ask less of you on day one. Either way, start with the <a href="/guides/bitaxe-setup/">setup checklist</a> and decide <a href="/guides/solo-vs-pool-mining/">solo or pool</a> before you expect a payout.</p>
+<p>Tradeoff: the cheapest unit is not always the cheapest to run. Check watts on the model page, and read <a href="/guides/is-home-mining-worth-it/">whether home mining is worth it</a> at your electricity price. If the budget is tight, compare today's <a href="/best/under-100/">miners under $100</a>.</p>
+</section>"""
+    if slug == "quiet":
+        return """<section class="g-prose" aria-labelledby="h-advice"><h2 id="h-advice">What quiet actually means here</h2>
+<p>This list uses only noise figures the maker or a shop published. We do not invent a decibel number for a Bitaxe just because owners call it quiet. Lower power modes usually slow the fans, so a miner's loudest stated figure is the one to plan a bedroom around.</p>
+<p>Tradeoff: the quietest machines are often heaters with no fans, or desk miners with a low stated dB, and they cost more than a bare Gamma. A silent heater still needs space-heater placement. The full table, with sources, is on <a href="/guides/bitaxe-noise/">how loud home miners are</a>.</p>
+</section>"""
+    if slug == "under-100":
+        return """<section class="g-prose" aria-labelledby="h-advice"><h2 id="h-advice">Buying under $100</h2>
+<p>This page only lists miners that are in stock under $100 at the last check, cheapest first. Prices move, so a model can leave the list between updates. Shipping and tax are extra, and a missing power supply can erase the saving.</p>
+<p>Tradeoff: under $100 usually means a small solo lottery miner, not a room heater and not a machine with meaningful pool income. Read the model page for hashrate, watts, and what is in the box. If you can stretch the budget, the <a href="/best/beginners/">beginner list</a> includes finished boxes that cost more and ask less setup.</p>
+</section>"""
+    if slug == "heating-a-room":
+        return """<section class="g-prose" aria-labelledby="h-advice"><h2 id="h-advice">Which Bitcoin miners double as safe space heaters for a bedroom?</h2>
+<p>A heater miner is an electric space heater that happens to mine. Watt for watt it makes the same heat as a space heater of the same power. For a bedroom, pick a unit whose stated noise and heat fit the room, plug it straight into the wall, leave 3 feet of clear space, and follow the US CPSC advice to turn space heaters off while you sleep. Warm the room first, or use a timer.</p>
+<p>Kids and pets need the same caution as with any space heater: a stable spot, cords out of reach, vents uncovered, and supervision for small children. Ranked picks below are the room-heater models we track, with today's prices. Smaller desk miners warm a person, not a bedroom. Size the room with the <a href="/heat-calculator/">heat calculator</a>, read <a href="/guides/how-heater-miners-work/">how heater miners work</a>, and see <a href="/guides/bitcoin-mining-heat-your-home/">whether mining to heat your home saves money</a>.</p>
+</section>"""
+    return ""
+
+
 def build_best(slug):
     b = BEST[slug]
     path = f"/best/{slug}/"
@@ -2315,6 +2455,7 @@ def build_best(slug):
     more_html = (f'<section aria-labelledby="h-more"><h2 id="h-more">Just over $100</h2><div class="cards">{"".join(hub_card(m, heat=False, buy=True) for m in more)}</div></section>') if more else ""
     faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in b["faq"])
     hint = f'<p class="hint">{esc(b["hint"])}</p>' if b.get("hint") else ""
+    advice = best_advice(slug, b)
     if slug == "gifts":
         hint += '<p class="hint">Next steps for a new owner: <a href="/guides/bitaxe-setup/">first-hour setup checklist</a> · <a href="/guides/bitcoin-mining-pools/">which pool to use</a> · <a href="/deals/">Best deals</a></p>'
     if slug == "quiet":
@@ -2327,7 +2468,7 @@ def build_best(slug):
         noise_bits = [f'{esc(SHORT[m])}: {esc(NOISE[m][1][:1].lower() + NOISE[m][1][1:])}' for m in ("heatbit-canvas", "heatbit-trio", "avalon-mini-3", "heatbit-maxi") if m in NOISE and m in TRACKED]
         safe = G.section("h-how", "How a heater miner heats a room", G.fig(G.heat_room_svg(800), "An 800 W miner puts out about the same heat as an 800 W space heater, and mines while it does.")
                          + '<p><a href="/guides/how-heater-miners-work/">How heater miners work →</a></p>')
-        safe += G.section("h-safe", "Safe in a bedroom, or around kids and pets?",
+        safe += G.section("h-safe", "Recommended Bitcoin mining heaters safe around kids and pets",
                          "<p>Same rules as any electric space heater (" + g_ext(CPSC_HEATER_URL, "US CPSC") + "):</p>" + heater_safety_cards()
                          + (f'<p class="hint">Stated noise: {"; ".join(noise_bits)}. <a href="/guides/bitaxe-noise/">Full noise table</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a>.</p>' if noise_bits else ""))
     body = f"""<article>
@@ -2337,6 +2478,7 @@ def build_best(slug):
 {best_pills(slug)}
 {rate_box()}</header>
 {top}
+{advice}
 {aff_note_for([STATS[m]["best"] for m, _ in (sum((xs for _, _, xs in b["groups"]), []) if b.get("groups") else b["picks"])] + [STATS[m]["best"] for m in (b.get("more") or [])])}
 <section aria-label="Ranked picks">{cards}{hint}</section>
 {more_html}
@@ -2406,7 +2548,7 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
 - [Is home mining worth it?]({BASE}/guides/is-home-mining-worth-it/): depends on your electricity price; each miner page has a break-even power price.
 - [Solo odds calculator]({BASE}/solo-odds/): chance of finding a block per day, per year and over 5 years for any hashrate, from the live network hashrate. Solo mining is a lottery.
 - [Solo block wins]({BASE}/solo-wins/): recent Bitcoin blocks found by solo miners, with date, pool (the service the winner mined through), reward and device (only when the winner shared it).{solo_llms()}
-- [Can solar power a Bitcoin miner?]({BASE}/guides/solar-bitcoin-mining/): how many 400 W panels each miner needs (example: 4 peak sun hours, 14% losses), daytime-only vs batteries.
+- [Can solar power a Bitcoin miner?]({BASE}/guides/solar-bitcoin-mining/): yes. How many 400 W panels each miner needs (example: 4 peak sun hours, 14% losses), sun hours, batteries, daytime-only running, and a worked energy example.
 - [Mining to heat your home]({BASE}/guides/bitcoin-mining-heat-your-home/): a miner heats like an electric space heater and pays a little back; it beats a space heater but usually not a heat pump (DOE: about 50% less electricity).
 - [Solo vs pool mining]({BASE}/guides/solo-vs-pool-mining/): solo is a lottery for a whole block; pool pays small, steady amounts.
 - [Which mining pool should I use?]({BASE}/guides/bitcoin-mining-pools/): Public Pool (solo, no fee), Solo CKPool (solo, 2%), Parasite Pool (hybrid: 1 BTC to the block finder, no fee), OCEAN (shared, 2%, 1% with DATUM), Braiins Pool (FPPS, 2.5%), with live sats per day per miner.
@@ -2451,7 +2593,7 @@ def guide_ld(path, headline, desc):
             "publisher": {"@type": "Organization", "name": "Bitaxe Radar", "url": BASE + "/"}}
 
 
-GUIDES_REFRESHED = "2026-11-27"   # the skimmable rewrite of every guide (text, layout, diagrams); data facts keep their own "checked" dates
+GUIDES_REFRESHED = "2026-12-25"   # prose and FAQ expansion for indexing; data facts keep their own "checked" dates
 CPSC_HEATER_URL = "https://www.cpsc.gov/Newsroom/News-Releases/2026/Keep-Warm-and-Safe-This-Winter-Tips-for-Using-Generators-Furnaces-and-Space-Heaters"
 
 
@@ -2573,7 +2715,7 @@ def build_guide_heaters():
         ("📦", "Stock", "Many sell out before winter.", "green")]))}
 {buy_box(picks, "Heater miners, best price today")}
 {G.faq(faq, esc)}
-{G.more([("/best/heating-a-room/", "Best for heating a room"), ("/heat-calculator/", "Which one fits my room?"), ("/guides/bitcoin-mining-heat-your-home/", "Miner vs space heater vs heat pump"), ("/heater-miners/", "All heater miners")])}
+{G.more([("/best/heating-a-room/", "Which miners are safe bedroom space heaters?"), ("/heat-calculator/", "Which one fits my room?"), ("/guides/bitcoin-mining-heat-your-home/", "Miner vs space heater vs heat pump"), ("/guides/solar-bitcoin-mining/", "Can solar power a Bitcoin miner?"), ("/heater-miners/", "All heater miners")])}
 </article>"""
     layout(path, title, desc, body, crumbs=trail, jsonld=[guide_ld(path, "How a Bitcoin heater miner works", desc), faq_ld(faq)], lastmod=GUIDES_REFRESHED, og_type="article")
 
@@ -2603,12 +2745,20 @@ def build_guide_pool():
 {G.section("h-w", "Which should you pick?", G.cards([
         ("🟧", "Bitaxe and tiny miners", 'Usually solo. A pool would pay them very little. <a href="/solo-miners/">Best for solo</a>', "orange"),
         ("🔥", "Heater miners", 'Usually pool, so heat you\'d pay for anyway earns a little back. <a href="/pool-miners/">Best for pool</a>', "red"),
-        ("🔁", "Switch anytime", "It's a setting in the miner (the pool address), not a different device.", "green")]))}
+        ("🔁", "Switch anytime", "It's a setting in the miner (the pool address), not a different device.", "green")])
+    + "<p>Solo is a lottery for a whole block: about 3.125 BTC plus fees if your miner finds one, and nothing if it does not. A shared pool pays a small slice of blocks the pool finds, minus a fee. The miner and the odds of contributing a block do not change; only the payout rule does.</p>"
+    + "<p>A tiny desk miner usually solo mines because a pool share would be a few cents. A heater miner usually pool mines because the machine is already running for heat, and a steady trickle is easier to live with than a lottery. You can change the pool address later. Setup still needs your own Bitcoin address; see the <a href=\"/guides/bitcoin-mining-pools/\">pool guide</a> and the <a href=\"/solo-odds/\">odds calculator</a>.</p>")}
+{G.faq([("Is solo mining profitable?", "Treat it as a lottery, not income. Most solo miners never find a block. The chance rises with hashrate and stays small."),
+        ("Does a pool pay every day?", "Shared pools such as Braiins aim for regular payouts. Solo pools pay only if your miner finds a block."),
+        ("Can I switch from solo to pool?", "Yes. Change the pool address in the miner and keep your own Bitcoin address or the pool username the pool requires.")], esc)}
 {buy_box(picks)}
 {G.more([("/guides/bitcoin-mining-pools/", "Which mining pool should I use?"), ("/guides/how-heater-miners-work/", "How a heater miner works"), ("/solo-odds/", "Solo odds calculator"), ("/miners/", "All miner prices")],
         "Not financial advice. Earnings aren't guaranteed.")}
 </article>"""
-    layout(path, title, desc, body, crumbs=trail, jsonld=[guide_ld(path, "Solo vs pool mining, explained simply", desc)], lastmod=GUIDES_REFRESHED, og_type="article")
+    layout(path, title, desc, body, crumbs=trail, jsonld=[guide_ld(path, "Solo vs pool mining, explained simply", desc), faq_ld([
+        ("Is solo mining profitable?", "Treat it as a lottery, not income. Most solo miners never find a block. The chance rises with hashrate and stays small."),
+        ("Does a pool pay every day?", "Shared pools such as Braiins aim for regular payouts. Solo pools pay only if your miner finds a block."),
+        ("Can I switch from solo to pool?", "Yes. Change the pool address in the miner and keep your own Bitcoin address or the pool username the pool requires.")])], lastmod=GUIDES_REFRESHED, og_type="article")
 
 
 def build_guide_worth():
@@ -2649,6 +2799,9 @@ def build_guide_worth():
          "Need the heat anyway? Then mining is a small rebate on it.",
          "Solo is a lottery ticket, not income."])}
 {G.section("h-p", "It depends on your power price", chart + '<p>Type your price above and the table updates. <a href="/miners/#rate">Check every miner at your price →</a></p>' + tbl)}
+{G.section("h-why", "Why the answer depends on your power price",
+    "<p>A home miner turns electricity into hashes and heat. The pool estimate is what a shared pool might pay for those hashes. If that estimate is smaller than the power bill, mining loses money unless you wanted the heat anyway or you treat the machine as a hobby. Break-even is the electricity price where the pool estimate covers the power. It moves when Bitcoin's price or network difficulty moves, so the table on this page is today's snapshot, not a promise.</p>"
+    "<p>Cheap power, unused solar, or heat you would buy anyway can change the math. A high US residential rate usually does not. Check your own rate in the box above, then read <a href=\"/guides/solar-bitcoin-mining/\">whether solar can power a miner</a> and <a href=\"/guides/bitcoin-mining-heat-your-home/\">whether mining can heat a home for less</a>.</p>")}
 {G.section("h-s", "Three reasons people mine anyway", G.cards([
         ("🎟", "The lottery", f"A {esc(SHORT[g])} has about a 1 in {E.fmt_big(so['one_in_year'])} chance a year at a block worth about {block_usd_text(so)}.", "orange"),
         ("🔥", "The heat", heat_txt + ' <a href="/guides/bitcoin-mining-heat-your-home/">Heat your home</a>', "red"),
@@ -2676,8 +2829,8 @@ def solar_panel_kwh_day():
 def build_guide_solar():
     path = "/guides/solar-bitcoin-mining/"
     trail = [("Home", "/"), ("Guides", "/guides/"), ("Solar mining", path)]
-    title = "Solar Bitcoin mining at home: how many panels per miner? | Bitaxe Radar"
-    desc = "Solar Bitcoin mining, simply: a Bitaxe runs on one panel, a heater-size miner needs a roof. Panels per miner, battery or daytime-only, and today's prices."
+    title = "Can solar power a Bitcoin miner? Panels, batteries, costs | Bitaxe Radar"
+    desc = "Can solar power a Bitcoin miner? Yes. A Bitaxe can run on one panel. This guide covers sun hours, batteries, daytime-only mining, costs, and a worked example."
     pk = solar_panel_kwh_day()
     ex = sorted([m for m in ("bitaxe-gamma", "nerdqaxe-pp", "avalon-nano-3s", "nmqaxe-nexus", "hammer-thor-p2", "avalon-mini-3", "heatbit-maxi", "avalon-q") if m in TRACKED], key=mine_watts)
     panels = {m: max(1, math.ceil(mine_watts(m) * 24 / 1000 / pk)) for m in ex}
@@ -2696,16 +2849,45 @@ def build_guide_solar():
     if g:
         tl.append(f"A {esc(SHORT[g])} (≈{mine_watts(g):,g} W) needs <b>1 panel</b>." + (f" {a_an(SHORT[big]).capitalize()} {esc(SHORT[big])} (≈{mine_watts(big):,g} W) needs about <b>{panels[big]}</b>." if big else ""))
     tl.append("Mining at night? Add a battery. Otherwise mine in daylight only.")
-    faq = [("Can a solar panel run a Bitaxe?", "Yes. A Bitaxe draws about 15 to 25 W, so one home panel is plenty in daylight. For nights, add a battery or a small power station."),
+    faq = [("Can solar power a Bitcoin miner?", "Yes. Any miner can run on solar electricity. The practical question is how many panels, and whether you add a battery for night-time mining."),
+           ("Can a solar panel run a Bitaxe?", "Yes. A Bitaxe draws about 15 to 25 W, so one home panel is plenty in daylight. For nights, add a battery or a small power station."),
            ("Can I mine only when the sun is out?", "Yes. It just mines fewer hours, so it earns less and gets fewer solo chances."),
            ("Is solar mining free?", "Not quite. Panels and batteries cost money, and power you could use or sell has value. It's best with spare power you can't sell for much."),
-           ("How many panels does a big home miner need?", f"Watts × 24 hours ÷ what one panel makes a day. At about {pk:.2f} kWh per {SOLAR_PANEL_W} W panel, a 500 W miner needs about 9 panels plus a battery for 24/7.")]
+           ("How many panels does a big home miner need?", f"Watts × 24 hours ÷ what one panel makes a day. At about {pk:.2f} kWh per {SOLAR_PANEL_W} W panel, a 500 W miner needs about 9 panels plus a battery for 24/7."),
+           ("Do I need a battery?", "Only if you want the miner to run after dark. Daytime-only mining needs no battery and costs less to set up.")]
     picks = [(m, f"≈{mine_watts(m):,g} W · {panels[m]} panel{'s' if panels[m] > 1 else ''} for 24/7") for m in ("bitaxe-gamma", "nerdqaxe-pp", "avalon-nano-3s") if m in panels]
+    example = ""
+    if g:
+        gw = mine_watts(g)
+        day_kwh = gw * 24 / 1000
+        sun_kwh = gw * SOLAR_SUN_HOURS / 1000
+        night_kwh = gw * (24 - SOLAR_SUN_HOURS) / 1000
+        price = cheapest([o for o in offers_for(g) if in_stock(o)])
+        price_txt = f" Today's cheapest in-stock {esc(SHORT[g])} is {money(usd(price))}." if price else ""
+        example = (
+            f"<p>Worked example, using the same assumptions as the chart: one {SOLAR_PANEL_W} W panel, "
+            f"{SOLAR_SUN_HOURS} peak sun hours, and {SOLAR_LOSS:.0%} system losses, so about {pk:.2f} kWh a day from that panel. "
+            f"A {esc(SHORT[g])} draws about {gw:g} W. Running 24 hours it uses about {day_kwh:.2f} kWh a day, "
+            f"so one panel covers it with room to spare ({panels[g]} panel on the chart, rounded up). "
+            f"Daytime only, across those {SOLAR_SUN_HOURS} sun hours, it uses about {sun_kwh:.2f} kWh. "
+            f"Covering the other {24 - SOLAR_SUN_HOURS} hours from a battery takes about {night_kwh:.2f} kWh of stored energy, before battery losses."
+            f"{price_txt} We do not quote panel or battery prices here: those vary by roof, installer, and product. "
+            f"The miner price is the live shop price; the energy numbers are the stated watts times hours.</p>"
+        )
     body = f"""<article>
-{G.hero("Solar Bitcoin mining: how many panels does a miner need?", "Yes, solar can run a miner. A Bitaxe needs one panel. A big heater-size miner needs a whole roof.", g_chips(2, live=True), hero_img("bitaxe-gamma"))}
+{G.hero("Can solar power a Bitcoin miner?", "Yes. Solar can run any miner. A Bitaxe fits on one panel. A heater-size miner needs a roof, and night-time mining needs a battery.", g_chips(3, live=True), hero_img("bitaxe-gamma"))}
 {G.tldr(tl)}
-{G.section("h-1", "How the power flows", G.fig(G.solar_svg(pk), "Sun → panel → battery (only for nights) → miner."))}
-{G.section("h-2", "Panels needed for each miner", chart)}
+{G.section("h-1", "How the power flows", G.fig(G.solar_svg(pk), "Sun → panel → battery (only for nights) → miner.")
+    + "<p>A panel only makes useful power while the sun is on it. Peak sun hours are the hours of full-strength sun that add up across a day, not the hours between sunrise and sunset. In the US that is roughly 3 to 6.5 hours, and winter is at the low end. Cloud, heat, wiring, and the inverter eat part of the panel's rating; the chart uses NREL PVWatts' default 14% loss.</p>")}
+{G.section("h-2", "Panels needed for each miner", chart
+    + "<p>The panel count is the miner's stated watts times 24 hours, divided by what one example panel makes in a day, rounded up. It is a sizing sketch, not a quote for your roof. A miner that runs only in daylight needs fewer panels than the same miner running all night.</p>")}
+{G.section("h-sun", "Sun hours, batteries, and daytime-only running",
+    "<p>Daytime-only mining is the cheap setup: panel, charge controller or inverter, miner, no battery. The miner hashes while the sun is up and sits idle at night. Solo odds and pool shares both fall with the missing hours, which is fine if the goal is to use spare daytime power.</p>"
+    "<p>A battery, or a portable power station, is what lets the miner run after dark. Size it from the miner's watts times the hours of darkness you want to cover, and leave margin because batteries do not give back every watt you put in. Night mining on a battery only makes sense if you already need the storage, or if the daytime surplus would otherwise be wasted.</p>"
+    "<p>If the house already has rooftop solar, the useful comparison is the value of spare power. Power you can use in the house, or sell back for a decent credit, is usually worth more than feeding a small miner. Spare power you cannot sell is the case where a miner is easiest to justify. Grid power still wins on cloudy weeks unless the array is oversized.</p>")}
+{G.section("h-cost", "What solar mining costs",
+    "<p>Solar does not make mining free. You pay for panels, mounting, wiring, and maybe a battery, and you give up whatever else that electricity could have done. The miner's own price is on its model page. Running cost on grid power is watts times hours times your electricity rate; solar replaces some or all of that grid energy, it does not erase the hardware bill.</p>"
+    + example)}
 {G.section("h-3", "Pick your setup", G.cards([
         ("☀️", "Daytime only", "No battery, cheapest. Fewer hours, so it earns less.", "yellow"),
         ("🔋", "24/7 with a battery", "Mines all night. Batteries cost money and lose a little energy.", "green"),
@@ -2715,10 +2897,10 @@ def build_guide_solar():
         ("🔥", "Heater-size", "A roof's worth of panels.", ["Hundreds of watts, all day", "Most run daytime only, on surplus", 'Winter: a <a href="/heater-miners/">heater miner</a> on grid power'], "orange")))}
 {buy_box(picks, "Solar-friendly miners, best price today")}
 {G.faq(faq, esc)}
-{G.more([("/guides/is-home-mining-worth-it/", "Is home mining worth it?"), ("/guides/how-heater-miners-work/", "How heater miners work"), ("/price-per-th/", "Most hashrate per dollar"), ("/miners/", "All miner prices")],
+{G.more([("/guides/is-home-mining-worth-it/", "Is home mining worth it?"), ("/guides/how-heater-miners-work/", "How heater miners work"), ("/heat-calculator/", "Room heat calculator"), ("/best/heating-a-room/", "Best for heating a room"), ("/price-per-th/", "Most hashrate per dollar"), ("/miners/", "All miner prices")],
         "Rough examples, not financial advice. A solar installer can size your own roof.")}
 </article>"""
-    layout(path, title, desc, body, crumbs=trail, jsonld=[guide_ld(path, "Solar Bitcoin mining: how many panels does a miner need?", desc), faq_ld(faq)], lastmod=GUIDES_REFRESHED, og_type="article")
+    layout(path, title, desc, body, crumbs=trail, jsonld=[guide_ld(path, "Can solar power a Bitcoin miner?", desc), faq_ld(faq)], lastmod=GUIDES_REFRESHED, og_type="article")
 
 
 # Heat-reuse guide (/guides/bitcoin-mining-heat-your-home/). The heat-pump comparison uses the US DOE's statement that modern
@@ -2869,6 +3051,9 @@ def build_guide_pools():
         + '<p><a href="/guides/solo-vs-pool-mining/">Solo vs pool, in one picture →</a></p>')}
 {G.section("h-2", "Popular pools side by side", ptbl)}
 {G.section("h-3", "What each choice pays your miner", ltbl + gline)}
+{G.section("h-read", "How to choose without chasing a fee",
+    "<p>The pool does not change your chance of finding a block. Your hashrate versus the whole network does. The pool decides who gets paid when a block is found, and what fee comes off the top. A Bitaxe usually solo mines on Public Pool or Solo CKPool. A heater miner usually joins a shared pool so the heat you already wanted returns a small, steadier trickle.</p>"
+    "<p>Use your own Bitcoin address. Set a fallback pool. Ignore any service that asks for a token, a deposit, or a wallet you do not control. Live sats-per-day figures on this page are estimates from today's network and move every day.</p>")}
 {G.section("h-4", "Which should you pick?", G.cards([
         ("🟧", "Bitaxe or tiny miner", "Solo: Public Pool or Solo CKPool. Parasite for a few sats too.", "orange"),
         ("🖥️", "Desk miner (5–10 TH/s)", "Either. Braiins pays a little daily over Lightning.", "green"),
@@ -3029,6 +3214,9 @@ def build_guide_firmware():
 {G.tldr(["<b>Bitaxe:</b> run the official AxeOS.", "<b>NerdAxe, NerdQaxe, NerdOCTAXE, NerdQX:</b> run the official NerdQAxe firmware.",
          "Custom builds like AxeForge? Open source only, downloaded from the project's own GitHub."])}
 {G.section("h-2", "The four options", G.cards(cards) + f'<p class="hint">From each project\'s GitHub page, checked <time datetime="{FIRMWARE_CHECKED}">Oct 28, 2026</time>. New versions come out often.</p>')}
+{G.section("h-why", "Why the firmware choice matters",
+    "<p>Firmware decides which board you can run, how you update, and whether the code is open for anyone to inspect. Official AxeOS is the Bitaxe project's firmware. NerdQaxe-family boards use the NerdQAxe firmware, not AxeOS. AxeForge is a community option for the NerdQaxe++ only. NerdMiner v2 is a toy miner on a plain ESP32, with no ASIC, so its hashrate is tiny.</p>"
+    "<p>Install from the project's own GitHub releases or its web flasher. A dashboard update usually keeps Wi-Fi and pool settings; a full USB flash can reset them, so write the pool and your Bitcoin address down first. After any update, check that the miner is hashing and that the user field is still your address. Board-by-board stock numbers are on <a href=\"/guides/is-my-bitaxe-normal/\">Is my Bitaxe normal?</a>.</p>")}
 {G.section("h-4", "Update safely in 5 steps", G.steps([
         ("🔢", "Find your board number", "On the board or the System page (like 602 or 801)."),
         ("⬇️", "Official download only", "The project's GitHub releases page or its web flasher."),
@@ -3374,6 +3562,9 @@ def build_guide_noise():
         ("🗣️", "~50 dB", "Normal talking. Living room or garage.", "orange"),
         ("🍽️", "~60 dB", "A dishwasher. Utility room, or a door between you.", "red")])
         + "<p>Distance, a door and a low mode all help.</p>")}
+{G.section("h-read", "How to read a noise figure",
+    "<p>The numbers in the table are the makers' or sellers' stated figures, with the source named. They are not our lab measurements, and they are usually the top of a range or a full-power mode. Distance, a closed door, and a lower power mode all change what you hear. A fanless heater can be silent and still need space-heater clearance.</p>"
+    "<p>If you need a bedroom machine, start with the quietest stated figures and read <a href=\"/best/quiet/\">quietest Bitcoin miners</a>. If you need room heat, noise and watts rise together; see <a href=\"/best/heating-a-room/\">safe heater miners for a bedroom</a>.</p>")}
 {G.section("h-4", "Full table with buy links", aff_note_for([STATS[m]["best"] for m in noise_models()]) + tbl + '<p class="hint">Before shipping and tax. Miners without a published figure aren\'t listed.</p>')}
 {buy_box([(m, f"Quiet pick · {NOISE[m][1]}") for m in quiet], "Quietest in stock today")}
 {G.faq(faq, esc)}
@@ -3429,6 +3620,9 @@ def build_guide_setup():
         ("🌡️", "Temperature", f"Fan aims for {AXEOS_TEMP_TARGET}°C; stops mining above {AXEOS_ASIC_STOP}°C.", "red"),
         ("⚠️", "Factory address warning", "Means the User field still needs your address.", "yellow"),
         ("🏆", "Best difficulty", '<a href="/solo-odds/#h-best">What it means</a>', "purple")]))}
+{G.section("h-why", "What the first hour is actually doing",
+    "<p>A new Bitaxe makes its own setup Wi-Fi, named like Bitaxe_XXXX. You join that network, give the miner your home Wi-Fi password, and then open its dashboard in a browser. The ESP32 in a Bitaxe only joins 2.4 GHz Wi-Fi. If the miner cannot see your network, the usual fix is a separate 2.4 GHz name on the router.</p>"
+    "<p>The pool user field must be a Bitcoin address you control. The factory default address is not yours. Set the backup pool too. After about 10 minutes, shares should be climbing and the 10-minute hashrate should sit near the stock figure for your board. If hashrate stays at zero, check Wi-Fi, the pool host and port, and the address for typos.</p>")}
 {G.section("h-5", "Nice to do in week one", G.cards([
         ("💾", "Latest firmware", '<a href="/guides/bitaxe-firmware/">Update safely</a>.', "blue"),
         ("💸", "Power cost", '<a href="/guides/is-home-mining-worth-it/">What it costs at your price</a>.', "orange"),
@@ -3730,7 +3924,7 @@ def build_heat_calc():
 <section aria-labelledby="h-fit"><h2 id="h-fit">Miners that fit</h2>
 <ul class="heatlist" id="heat-list">{items}</ul>
 <p id="heat-none" hidden>None of the miners we track give off enough heat for a room this big. Try a smaller room, or use a miner as a top-up next to your normal heat.</p>
-<p class="hint">Heat = stated full-power watts × 3.412. Prices are before shipping and tax. <a href="/heater-miners/">All heater miners →</a></p></section>
+<p class="hint">Heat = stated full-power watts × 3.412. Prices are before shipping and tax. <a href="/heater-miners/">All heater miners →</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/best/heating-a-room/">Safe bedroom heater miners</a></p></section>
 <section aria-labelledby="h-faq"><h2 id="h-faq">Questions</h2>{"".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)}
 <p><a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/best/heating-a-room/">Best for heating a room</a> · <a href="/guides/is-home-mining-worth-it/">Is home mining worth it?</a></p></section>
 </article>"""
@@ -4068,7 +4262,7 @@ def build_home():
     <p class="hint">The {plural(len(picks), "miner")} with the most hashrate per dollar right now, one per size. In stock, US shops first.</p>
     <div class="cards cards-top">{"".join(home_card(m, best_value) for m in picks)}</div>
     {older_html}
-    <p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a></p>
+    <p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/deals/">Today's deals</a> · <a href="/price-per-th/">Price per TH/s</a> · <a href="/how-we-track/">How we track</a></p>
   </section>"""
     sellers_line = ('<p>Shops we check: ' + " · ".join(seller_a(sid) for sid in SELLERS if sid in BUILT_SELLERS) + "</p>\n  ")
     out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html()).replace("<!--RADAR-BG-->", RADAR_BG)
@@ -4079,7 +4273,7 @@ def build_home():
            .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
-    PAGES.append(dict(path="/", lastmod=latest["generated_at"]))
+    PAGES.append(dict(path="/", lastmod=sitemap_lastmod.resolve(SITEMAP_STATE, "/", out, BUILD_DAY)))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -4090,6 +4284,7 @@ def write_sitemap():
     urls = "".join(f"  <url><loc>{BASE}{p['path']}</loc><lastmod>{p['lastmod']}</lastmod></url>\n" for p in PAGES)
     (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
     (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\n# Plain-text site summary for AI assistants: {BASE}/llms.txt (full: {BASE}/llms-full.txt)\nSitemap: {BASE}/sitemap.xml\n")
+    sitemap_lastmod.save_state(ROOT, SITEMAP_STATE, {p["path"] for p in PAGES})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -4197,7 +4392,7 @@ def build_miners():
 {rate_box(anchor=True)}
 <section aria-label="Miners"><div class="cards" id="grid">{cards}</div>{older_html}</section>
 <section class="guides-line"><p>By type: <a href="/solo-miners/">Solo miners</a> · <a href="/pool-miners/">Pool miners</a> · <a href="/heater-miners/">Heater miners</a></p>
-<p>New to this? <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a></p>
+<p>New to this? <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/guides/bitcoin-mining-heat-your-home/">Mining to heat your home</a></p>
 <p class="hint">Hashrate and watts are the sellers' stated figures. Prices are before shipping and tax; euro and Canadian-dollar prices are converted as an estimate. Pool and power figures are estimates; {EARN_NOTE.lower()}</p></section>
 </article>"""
     title = f"All home Bitcoin miners: prices and stock ({fmt_day(GEN)}) | Bitaxe Radar"
@@ -4568,6 +4763,7 @@ def build_indexes():
     body = f"""<article><header class="hero"><h1>Best miners for…</h1>
 <p class="lede">Short ranked lists with a one-line reason for each pick.</p></header>
 <div class="btiles wide">{tiles}</div>
+<p>Bedroom heat: <a href="/best/heating-a-room/">which Bitcoin miners double as safe space heaters for a bedroom?</a></p>
 <p class="older">Not sure? <a href="/find-my-miner/">Find my miner</a> asks 3 questions.</p></article>"""
     layout("/best/", "Best home Bitcoin miners by need: beginners, quiet, cheap, heating | Bitaxe Radar",
            "Ranked picks of home Bitcoin miners for beginners, quiet rooms, under $100, heating a room and gifts, from today's prices.", body, crumbs=[("Home", "/"), ("Best for", "/best/")])
