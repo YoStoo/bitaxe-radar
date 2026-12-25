@@ -26,12 +26,12 @@ class AffiliateAsterisk(unittest.TestCase):
     def test_affiliate_buttons_carry_star_title_and_sponsored_rel(self):
         html = read("/models/bitaxe-gamma/")
         aff = re.findall(
-            r'<a class="btn[^"]*" href="([^"]+)" target="_blank" rel="([^"]+)">([^<]*?)(?: ' + re.escape(AFF_MARK) + r')?</a>',
+            r'<a class="btn[^"]*" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>([^<]*?)(?: ' + re.escape(AFF_MARK) + r')?</a>',
             html)
         self.assertTrue(aff)
         saw_aff = saw_plain = False
         for href, rel, _label in aff:
-            block = re.search(re.escape(href) + r'" target="_blank" rel="' + re.escape(rel) + r'">(.*?)</a>', html)
+            block = re.search(re.escape(href) + r'" target="_blank" rel="' + re.escape(rel) + r'"[^>]*>(.*?)</a>', html)
             inner = block.group(1) if block else ""
             if "sponsored" in rel:
                 saw_aff = True
@@ -47,7 +47,7 @@ class AffiliateAsterisk(unittest.TestCase):
 
     def test_non_affiliate_shop_links_stay_plain(self):
         html = read("/models/bitaxe-gamma/")
-        for m in re.finditer(r'<a class="btn[^"]*" href="([^"]*bitcoinmerch[^"]*)" target="_blank" rel="([^"]+)">(.*?)</a>', html, re.I):
+        for m in re.finditer(r'<a class="btn[^"]*" href="([^"]*bitcoinmerch[^"]*)" target="_blank" rel="([^"]+)"[^>]*>(.*?)</a>', html, re.I):
             href, rel, inner = m.groups()
             self.assertNotIn("sponsored", rel, href)
             self.assertNotIn('class="aff"', inner, href)

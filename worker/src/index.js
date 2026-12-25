@@ -1,5 +1,5 @@
 // Bitaxe Radar - email signup Worker (double opt-in) for Cloudflare Workers.
-// No dependencies. Secrets: RESEND_API_KEY, SIGNING_SECRET, TURNSTILE_SECRET.
+// No dependencies. Secrets: RESEND_API_KEY, SIGNING_SECRET, TURNSTILE_SECRET, ANTHROPIC_API_KEY, CLICKS_TOKEN.
 // Vars: PUBLIC_BASE (this Worker's public URL, no trailing slash), SITE_URL.
 //
 // Routes:
@@ -15,8 +15,11 @@
 //   GET|POST /unsubscribe?t= unsubscribes (POST = RFC 8058 one-click)
 //   GET  /health
 //   POST /ask                {"question": "..."} -> Claude answer from live site data (see src/ask.js)
+//   POST /click              outbound shop click {shop, model?, page, affiliate} (see src/clicks.js)
+//   GET  /clicks?days=7|30   owner click totals; Authorization: Bearer CLICKS_TOKEN
 
 import { handleAsk } from "./ask.js";
+import { handleClickPost, handleClicksGet } from "./clicks.js";
 // SQLite (sql.js) for the get_price_history tool. Loaded lazily: it imports a .wasm file, which only the
 // Worker bundler understands. A static import would break the Node unit tests that import this file.
 // Bug 3: this line once read `async (bytes) => ...openDb(bytes)` and silently dropped the 2nd argument (the SQL
@@ -302,6 +305,12 @@ export default {
         if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403, request);
         return await handleAsk(request, env, json, { openDb });
       }
+      if (url.pathname === "/click" && request.method === "POST") {
+        const origin = request.headers.get("Origin");
+        if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403, request);
+        return await handleClickPost(request, env, json, corsHeaders);
+      }
+      if (url.pathname === "/clicks" && request.method === "GET") return await handleClicksGet(request, env, json);
       if (url.pathname === "/confirm" && request.method === "GET") return await handleConfirm(url, env);
       if (url.pathname === "/nl/confirm" && request.method === "GET") return await handleNewsletterConfirm(url, env);
       if (url.pathname === "/nl/unsubscribe" && (request.method === "GET" || request.method === "POST")) return await handleNewsletterUnsubscribe(url, env);

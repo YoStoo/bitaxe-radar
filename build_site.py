@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 BASE = "https://bitaxeradar.com"
 CONTACT = "contact@bitaxeradar.com"
-METHODOLOGY_UPDATED = "2026-10-21"      # bump when the hand-written methodology text changes
+METHODOLOGY_UPDATED = "2026-12-24"      # bump when the hand-written methodology text changes
 NETWORK_EH_ILLUSTRATION = 1000          # EH/s, round number for the lottery illustration only (labelled as such on pages)
 BLOCKS_PER_YEAR = 52560                 # 144 blocks/day * 365
 ELEC_RATES = (0.10, 0.15, 0.25)         # $/kWh scenarios (assumptions, labelled as such)
@@ -81,6 +81,7 @@ ANALYTICS = (f"<script defer src=\"https://static.cloudflareinsights.com/beacon.
              if re.fullmatch(r"[0-9a-f]{32}", CF_BEACON_TOKEN or "") else "")
 # Floating Ask chat bubble on every page (POST /ask Worker). Also powers the /ask/ page form via ask-api.js.
 ASK_URL = WORKER_URL.rsplit("/", 1)[0] + "/ask"
+CLICK_SCRIPT = '<script src="/clicks.js" defer></script>\n'
 
 # ---------------------------------------------------------------------------------------------
 # helpers
@@ -184,6 +185,13 @@ def offer_href(o):
     return with_aff(o["url"], aff_param(o["seller"]))
 
 
+def click_attrs(sid, mid=None):
+    """data-* on outbound shop links so clicks.js can count the click without changing the href."""
+    aff = "1" if aff_param(sid) else "0"
+    extra = f' data-model="{esc(mid)}"' if mid else ""
+    return f' data-shop="{esc(sid)}"{extra} data-aff="{aff}"'
+
+
 # Visible * on affiliate shop links, with a screen-reader name. Contrast is set in CSS:
 # orange on dark/ghost buttons and text links, dark navy on the orange primary .btn.
 AFF_MARK = ('<span class="aff" title="Affiliate link">'
@@ -208,7 +216,7 @@ def store_link(sid):
     aff = aff_param(sid)
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     href = offer_href(dict(seller=sid, url=s["url"]))
-    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank">{esc(s["url"].replace("https://", "").rstrip("/"))}'
+    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank"{click_attrs(sid)}>{esc(s["url"].replace("https://", "").rstrip("/"))}'
             f'{aff_mark(aff)}</a>')
 
 
@@ -216,7 +224,8 @@ def offer_link(o, text=None, cls="btn"):
     aff = aff_param(o["seller"])
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     t = text or f"View at {sname(o['seller'])} ↗"
-    return f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(t)}{aff_mark(aff)}</a>'
+    return (f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], o.get("model"))}>'
+            f'{esc(t)}{aff_mark(aff)}</a>')
 
 
 def buy_row(mid, o):
@@ -226,7 +235,7 @@ def buy_row(mid, o):
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     price = ("≈" if o["currency"] != "USD" else "") + chart_money(usd(o))
     label = f"View at {sname(o['seller'])}, {price} ↗"
-    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">{esc(label)}{aff_mark(aff)}</a>'
+    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], mid)}>{esc(label)}{aff_mark(aff)}</a>'
             f'<div class="sub"><a href="/models/{mid}/">See all prices</a></div></div>')
 
 
@@ -1006,7 +1015,7 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
 </head>
 <body{body_attrs}>
 {chrome}
-{ask_widget_scripts()}{scripts}{SIGNUP_PROMPT_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
+{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
 </body>
 </html>
 """
@@ -3872,6 +3881,9 @@ def build_method():
 <section><h2>How Bitaxe Radar earns money</h2>
 <p>Some shop links are affiliate links: if you buy through one, we may earn a commission at no extra cost to you. They're marked with * and never change prices, rankings or sort order. Any sponsored placement is clearly labelled (see <a href="/advertise/">advertise</a>).</p>
 <p>We don't publish ratings or reviews, because we haven't tested the hardware, and nothing here is financial advice. Solo mining with a small miner is a lottery: once you count electricity, you should expect to lose money.</p></section>
+<section><h2>What we count when you visit</h2>
+<p>Cloudflare Web Analytics counts page views. It does not use cookies.</p>
+<p>When you click a shop link, we add one to a daily total so we can see whether people reach the shops. The total stores the shop, the miner when we know it, the page you clicked from, whether the link was an affiliate link, and the date. We do not use cookies for this, and we do not store IP addresses, browser details, or anything that identifies you. Shop links still work if JavaScript is off; those clicks are simply not counted.</p></section>
 <section><h2>How we check the AI chat</h2>
 <p>Ask Bitaxe Radar is tested with automatic quizzes. Code grades every answer against today's prices and the price-history database. <a href="/evals/">See the scores over time, and which questions failed</a>.</p></section>
 <section><h2>Spotted a mistake?</h2><p>Write to <a href="mailto:{CONTACT}">{CONTACT}</a>. Shops can ask us to correct a listing the same way.</p></section>
@@ -4019,7 +4031,7 @@ def hero_pick():
     return (f'<div class="hero-pick"><a class="hp-img" href="/models/{mid}/" tabindex="-1" aria-hidden="true">{model_img(mid, lazy=False)}</a>'
             f'<div class="hp-txt"><small>Cheapest in stock today</small><a class="hp-name" href="/models/{mid}/">{esc(SHORT[mid])}</a>'
             f'<span class="hp-price"><b>{price}</b> at {esc(sname(o["seller"]))}</span></div>'
-            f'<div class="hp-buy"><a class="btn sm" href="{esc(offer_href(o))}" target="_blank" rel="{rel}">View ↗{aff_mark(aff)}</a>'
+            f'<div class="hp-buy"><a class="btn sm" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], mid)}>View ↗{aff_mark(aff)}</a>'
             '</div></div>')
 
 
@@ -4064,7 +4076,7 @@ def build_home():
            .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
            .replace("<!--FOOTER-->", footer_html())
            .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
-           .replace("</body>", ask_widget_scripts() + ANALYTICS + "</body>"))
+           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
     PAGES.append(dict(path="/", lastmod=latest["generated_at"]))
@@ -4388,7 +4400,7 @@ def build_newsletter():
     for i in iss:
         path = f"/newsletter/{i['slug']}/"
         rows = "".join(f'<tr><td>{model_a(p["model"], esc(SHORT.get(p["model"], p["name"])))}<br><small class="hint">at {esc(p["seller_name"])}</small></td>'
-                       f'<td class="num"><b>{esc(NL.price_label(p))}</b></td><td>{offer_link(dict(seller=p["seller"], url=p["url"]), "Shop ↗", "btn sm")}</td></tr>'
+                       f'<td class="num"><b>{esc(NL.price_label(p))}</b></td><td>{offer_link(dict(seller=p["seller"], url=p["url"], model=p["model"]), "Shop ↗", "btn sm")}</td></tr>'
                        for p in i["prices"])
         new = "".join("<li>" + model_a(n["model"], f'<b>{esc(SHORT.get(n["model"], n["name"]))}</b>'
                       + (f' · from {money(n["from_usd"])}' if n.get("from_usd") else "")) + f' {esc(n["blurb"])}</li>' for n in i["new_miners"])
@@ -4448,7 +4460,7 @@ def compare_data():
              "types": [lab for key, path, lab, h1, members, _ in CATS if mid in members]}
         if o:
             aff = aff_param(o["seller"])
-            d.update(p=round(usd(o), 2), eu=o["currency"] != "USD", shop=sname(o["seller"]), href=offer_href(o),
+            d.update(p=round(usd(o), 2), eu=o["currency"] != "USD", shop=sname(o["seller"]), sid=o["seller"], href=offer_href(o),
                      rel="sponsored nofollow noopener" if aff else "nofollow noopener", aff=bool(aff))
             if b:
                 d["pth"] = round(usd(b) / m["hashrate_ths"], 2)
@@ -4491,7 +4503,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp
 function usd(x){return '$'+(Math.abs(x-Math.round(x))<0.005?Math.round(x).toLocaleString('en-US'):x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));}
 function price(d){if(d.p==null)return 'Sold out';return (d.eu?'≈ ':'')+usd(d.p)+(d.stock==='pre'?' <small>pre-order</small>':'');}
 function buy(d){if(d.p==null||d.stock!=='in')return '<a href="/models/'+d.id+'/">See all prices</a>';
- return '<a class="btn sm" href="'+esc(d.href)+'" target="_blank" rel="'+d.rel+'">View at '+esc(d.shop)+' ↗'+(d.aff?' <span class="aff" title="Affiliate link"><span aria-hidden="true">*</span><span class="sr">Affiliate link</span></span>':'')+'</a><div><a href="/models/'+d.id+'/">See all prices</a></div>';}
+ return '<a class="btn sm" href="'+esc(d.href)+'" target="_blank" rel="'+d.rel+'" data-shop="'+esc(d.sid)+'" data-model="'+esc(d.id)+'" data-aff="'+(d.aff?'1':'0')+'">View at '+esc(d.shop)+' ↗'+(d.aff?' <span class="aff" title="Affiliate link"><span aria-hidden="true">*</span><span class="sr">Affiliate link</span></span>':'')+'</a><div><a href="/models/'+d.id+'/">See all prices</a></div>';}
 // row: label, value(d), number for "better" (or null), lower is better?
 var ROWS=[['Price today',price,function(d){return d.p;},true],
  ['Hashrate',function(d){return '≈'+d.th+' TH/s';},function(d){return d.th;},false],
