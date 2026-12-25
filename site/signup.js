@@ -76,7 +76,10 @@ window.radarBotCheck = window.radarBotCheck || function (host, sitekey) {
         body: JSON.stringify({ email: email.value.trim(), model: model.value, target_price: p, website: document.getElementById("website").value, "cf-turnstile-response": tok })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok && d.ok, d: d }; }); })
         .then(function (res) {
-          if (res.ok) { msg.textContent = res.d.message || "Check your inbox to confirm."; email.value = ""; price.value = ""; }
+          if (res.ok) {
+            msg.textContent = res.d.message || "Check your inbox to confirm."; email.value = ""; price.value = "";
+            try { localStorage.setItem("bitaxeRadarSignedUp", "1"); } catch (err) {}
+          }
           else { msg.textContent = res.d.error || "Something went wrong. Please try again."; }
         })
         .catch(function () { msg.textContent = "Network error. Please try again."; })

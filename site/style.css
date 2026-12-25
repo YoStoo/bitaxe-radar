@@ -67,7 +67,11 @@ article p,article li{max-width:72ch}
 .btn.ghost:hover{background:var(--panel2)}
 .btn.sm{padding:7px 12px;font-size:13.5px;min-height:40px}
 button:disabled{opacity:.6;cursor:default}
-.ph{color:var(--faint);font-size:11px;margin-top:4px;letter-spacing:.02em}
+.aff{color:var(--accent);font-weight:800;letter-spacing:0}
+.btn .aff{color:var(--accent-ink)}
+.btn.ghost .aff{color:var(--accent)}
+.aff-note{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:72ch}
+.aff-note .aff{color:var(--accent);margin-right:.2em}
 
 /* ---- badges ---- */
 .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;line-height:1.4}
@@ -116,7 +120,6 @@ button:disabled{opacity:.6;cursor:default}
 .cta b{font-size:36px;font-weight:850;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
 .cta .hint{margin:0;font-size:14px}
 .cta .btn{margin-top:12px;font-size:16px;padding:12px 18px;width:100%}
-.cta .ph{text-align:center}
 .avail{color:var(--muted);font-size:13.5px;margin:-4px 0 0}
 
 /* ---- tables ---- */
@@ -172,6 +175,23 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .signup .hint{margin-bottom:0}
 .signup .nl-row{grid-template-columns:minmax(0,420px)}
 @media (max-width:700px){.signup{padding:16px}.signup .row{grid-template-columns:1fr}.signup-actions button{width:100%}}
+#alerts.signup-top{margin:18px 0 8px}
+#alerts.signup-top h2{font-size:clamp(18px,3vw,22px);margin-bottom:6px}
+#alerts.signup-top .lede{font-size:15px;margin-bottom:10px}
+#alerts.signup-top .signup{padding:16px}
+.signup-prompt{position:fixed;left:18px;bottom:18px;z-index:55;width:min(360px,calc(100vw - 36px));background:radial-gradient(120% 140% at 100% 0%,rgba(247,147,26,.16),transparent 55%),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.signup-prompt[hidden]{display:none}
+.signup-prompt-kicker{margin:0 0 4px;color:var(--accent-2);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.signup-prompt h2{font-size:18px;margin:0 28px 6px 0}
+.signup-prompt p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.signup-prompt-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.signup-prompt-x{position:absolute;top:8px;right:8px;width:32px;height:32px;padding:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1}
+.signup-prompt-x:hover{background:var(--panel2);color:var(--text)}
+@media (max-width:700px){
+  #alerts.signup-top{margin:12px 0 4px}
+  #alerts.signup-top .signup{padding:14px}
+  .signup-prompt{left:12px;right:12px;bottom:78px;width:auto}
+}
 
 /* ---- calculator ---- */
 .calc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
@@ -391,14 +411,13 @@ details .tablewrap{margin-bottom:14px}
 .newlows{background:var(--good-bg);border:1px solid rgba(52,211,153,.35);border-radius:var(--r);padding:14px 18px;margin:18px 0}
 .newlows h2{margin:0 0 8px;font-size:1.15rem;color:var(--good)}
 .newlows ul{margin:0;padding-left:18px}.newlows li{margin:6px 0}
-.newlows .ph{display:inline;margin-left:6px}
+.newlows .aff{margin-left:2px}
 /* Pool guide: pool table becomes one card per pool on phones; miner picks with a buy button */
 .pool-tbl td.pool-name{font-weight:700;white-space:nowrap}
 .pool-tbl td.pool-wide{min-width:180px}
 .pool-picks{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px}
 .pool-picks li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .pool-picks li p{margin:0;flex:1 1 260px}
-.pool-picks .ph{font-size:11px}
 @media (max-width:640px){
   .pool-wrap{overflow-x:visible}
   .pool-tbl thead{display:none}
@@ -420,8 +439,7 @@ details .tablewrap{margin-bottom:14px}
 .buybox-pick{background:var(--panel2);border-radius:var(--r-sm);padding:10px 14px;margin:14px 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .buybox-pick p{margin:0}
 .buybox-pick .btn{margin-left:auto}
-.buybox-pick .ph{flex-basis:100%;text-align:right;margin-top:0}
-@media (max-width:520px){.buybox{padding:12px 14px}.buybox-pick .btn{margin-left:0;width:100%}.buybox-pick .ph{text-align:center}}
+@media (max-width:520px){.buybox{padding:12px 14px}.buybox-pick .btn{margin-left:0;width:100%}}
 
 /* Body scroll lock while Ask panel is open on phones (class toggled by chat-widget.js). */
 html.ra-ask-lock,body.ra-ask-lock{overflow:hidden!important;overscroll-behavior:none;touch-action:none}
@@ -514,8 +532,6 @@ body.ra-ask-lock{position:fixed;left:0;right:0;width:100%}
 .dotd-drop{color:var(--good);font-weight:700}
 .dotd-head{font-weight:700}
 .dotd .btn{margin-top:10px;font-size:16px;padding:12px 18px;width:100%}
-.dotd .ph{text-align:left}
-.dotd .ph.dotd-note{margin-top:10px}
 .dotd-now{color:var(--warn)}
 @media (max-width:520px){.dotd{padding:14px}.dotd-price b{font-size:28px}}
 
@@ -915,7 +931,6 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .card .btn.buy{width:100%;justify-content:center;text-align:center;white-space:normal;line-height:1.25;min-height:44px}
 .card .buyrow .sub{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px;font-size:13px}
 .card .buyrow .sub a{color:var(--accent-2);font-weight:650}
-.card .buyrow .sub .ph{display:inline;margin:0}
 
 /* ---- UX fixes: homepage tiles say what Solo / Pool / Heaters mean; phones see a real price first ---- */
 .btile .tsub{color:var(--text);opacity:.85;font-size:12.5px;line-height:1.3;text-align:center;max-width:22ch}
@@ -938,7 +953,6 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
   .hp-price b{color:var(--text);font-size:17px;font-weight:850}
   .hp-buy{flex:none;display:flex;flex-direction:column;align-items:center}
   .hp-buy .btn{min-height:40px;padding:0 14px}
-  .hp-buy .ph{margin-top:2px;font-size:10px}
   .home-hero .chips{margin-top:10px;gap:6px}
   .home-hero .chips li{font-size:12px;padding:4px 9px}
 }
@@ -987,7 +1001,6 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .dotd-price b{margin-right:4px}
 .dotd-at{color:var(--muted);font-weight:650}
 .dotd-line{color:var(--good);font-weight:700;font-size:15px;margin:2px 0 4px}
-.dotd .ph{text-align:center}
 @media (max-width:520px){.dotd-img{height:120px}.dotd-img img{max-height:108px}}
 
 /* ---- UX fixes: pick-two compare tool ---- */
@@ -1102,7 +1115,6 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .g-buy-price small{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:5px}
 .g-buy-go{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .g-buy-go .btn{width:100%}
-.g-buy-go .ph{text-align:center}
 .g-buy .hint{margin:10px 0 0}
 .g-hub-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
 .g-feat{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;text-decoration:none;color:var(--text);background:linear-gradient(160deg,color-mix(in srgb,var(--tone) 22%,transparent),transparent 65%),var(--panel);border:1px solid var(--line);transition:transform .15s,border-color .15s}

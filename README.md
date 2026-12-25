@@ -13,6 +13,7 @@ The site checks shops every 6 hours and publishes a static site. A Cloudflare Wo
 - **Prices and stock across 11 shops** (the site counts a shop on days it has at least one listing). A Python collector pulls listings for Bitaxe, NerdQaxe, Avalon, Heatbit, and other home miners. A failing shop keeps its last data and is marked stale.
 - **Comparisons and estimates.** Side-by-side model pages, price history, electricity cost, and solo vs pool odds.
 - **Price-drop alerts.** Email signup through a Cloudflare Worker, with a collect-and-deploy job on GitHub Actions.
+- **Shop click counts.** Each shop button pings the same Worker (`POST /click`) with the shop, miner, page, and affiliate flag. Daily totals only; no cookies, IPs, or personal data. The owner reads them with `scripts/clicks.py`. See [Shop click counts](docs/CLICKS.md). Merging to `main` does not deploy the Worker.
 - **Ask Bitaxe Radar.** A Claude chat on every page that searches, looks up, or compares miners from the live table. Answers stay short. Off-topic questions are refused.
 - **SQL price history.** A SQLite database (miners, retailers, offers, daily price snapshots) updated every collector run, idempotently. The chat's `get_price_history` tool queries it. See [SQL, explained simply](docs/SQL.md).
 - **RAG over the guides.** 114 guide passages, hybrid search (Workers AI embeddings + BM25, merged with reciprocal rank fusion), top 3 passages to Claude, citations checked in code. See [RAG, explained simply](docs/RAG.md).
@@ -118,7 +119,7 @@ flowchart TD
 - **Python 3** for the collector, the site builder, the eval runner and grader, and 235 unit tests
 - **JavaScript** for the static site (no frontend framework) and the Cloudflare Worker
 - **Claude Haiku** (`claude-haiku-5-5`) through the Messages API, with tool calling
-- **Cloudflare Workers** and KV for `/ask`, `/mcp` (Model Context Protocol), alert signups, the daily question counter, and cached embeddings
+- **Cloudflare Workers**, KV, and D1 for `/ask`, `/mcp` (Model Context Protocol), alert signups, the daily question counter, cached embeddings, and shop-click totals
 - **SQLite** (Python `sqlite3` in the collector, sql.js WebAssembly in the Worker) for price history
 - **Workers AI** (`bge-small-en-v1.5`) for RAG embeddings
 - **GitHub Actions** to collect prices and deploy [GitHub Pages](https://bitaxeradar.com) every 6 hours, and to run the unit tests on every push and pull request
@@ -188,3 +189,4 @@ These are the ones I would talk through in an interview. The full list is in the
 - [Deal of the Day agent, explained simply](docs/DEAL_AGENT.md)
 - [Ask build log](docs/BUILD_LOG_ASK.md)
 - [How we verify prices](docs/DATA_VERIFICATION.md)
+- [Shop click counts](docs/CLICKS.md)

@@ -1,5 +1,251 @@
 [
  {
+  "date": "2026-12-24",
+  "data_checked_at": "2026-12-24T06:04:44Z",
+  "written_at": "2026-12-24T06:05:10Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Nerdaxe Gaia down 44% at Bitcoin Merch today",
+  "summary": "Nerdaxe Gaia is $224.99 at Bitcoin Merch, against a typical $399.99 over the past 14 days. That ties the lowest price we've logged, and it matched the low on Dec 22.",
+  "miner_id": "nerdaxe-gaia",
+  "miner_name": "Nerdaxe Gaia",
+  "offer_id": "bitcoinmerch:nerdaxe-gaia",
+  "retailer_id": "bitcoinmerch",
+  "retailer_name": "Bitcoin Merch",
+  "price_usd": 224.99,
+  "price": 224.99,
+  "currency": "USD",
+  "typical_usd": 399.99,
+  "drop_usd": 175.0,
+  "drop_pct": 43.8,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 14,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10074,
+   "output_tokens": 522,
+   "cost_usd": 0.00127
+  }
+ },
+ {
+  "date": "2026-12-23",
+  "data_checked_at": "2026-12-23T06:00:01Z",
+  "written_at": "2026-12-23T06:01:56Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Nerdaxe Gaia down 44% at Bitcoin Merch",
+  "summary": "Nerdaxe Gaia is $224.99 at Bitcoin Merch today, versus a typical $399.99 over the past 14 days. This ties the lowest price we've logged, and it was $224.99 yesterday too. Prices can change quickly.",
+  "miner_id": "nerdaxe-gaia",
+  "miner_name": "Nerdaxe Gaia",
+  "offer_id": "bitcoinmerch:nerdaxe-gaia",
+  "retailer_id": "bitcoinmerch",
+  "retailer_name": "Bitcoin Merch",
+  "price_usd": 224.99,
+  "price": 224.99,
+  "currency": "USD",
+  "typical_usd": 399.99,
+  "drop_usd": 175.0,
+  "drop_pct": 43.8,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 14,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10095,
+   "output_tokens": 533,
+   "cost_usd": 0.00128
+  }
+ },
+ {
+  "date": "2026-12-22",
+  "data_checked_at": "2026-12-22T14:00:08Z",
+  "written_at": "2026-12-22T14:02:00Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Canaan Avalon Q down 15.5% at Altair Technology",
+  "summary": "The Canaan Avalon Q (90 TH/s) is $1159 at Altair Technology today, versus a typical $1372. This ties the lowest price we've logged, first seen on 2026-12-19. Prices change quickly.",
+  "miner_id": "avalon-q",
+  "miner_name": "Canaan Avalon Q (90 TH/s)",
+  "offer_id": "altair:avalon-q",
+  "retailer_id": "altair",
+  "retailer_name": "Altair Technology",
+  "price_usd": 1159.0,
+  "price": 1159.0,
+  "currency": "USD",
+  "typical_usd": 1372.0,
+  "drop_usd": 213.0,
+  "drop_pct": 15.5,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 13,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10068,
+   "output_tokens": 503,
+   "cost_usd": 0.00126
+  }
+ },
+ {
+  "date": "2026-12-21",
+  "data_checked_at": "2026-12-21T05:40:27Z",
+  "written_at": "2026-12-21T05:41:59Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Canaan Avalon Q (90 TH/s) down 15.5% at Altair Technology",
+  "summary": "The Canaan Avalon Q (90 TH/s) is $1159 at Altair Technology, versus a typical price of $1372 over the past 14 days. This ties the lowest price we've logged, first seen on 2026-12-19.",
+  "miner_id": "avalon-q",
+  "miner_name": "Canaan Avalon Q (90 TH/s)",
+  "offer_id": "altair:avalon-q",
+  "retailer_id": "altair",
+  "retailer_name": "Altair Technology",
+  "price_usd": 1159.0,
+  "price": 1159.0,
+  "currency": "USD",
+  "typical_usd": 1372.0,
+  "drop_usd": 213.0,
+  "drop_pct": 15.5,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 13,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10124,
+   "output_tokens": 512,
+   "cost_usd": 0.00127
+  }
+ },
+ {
+  "date": "2026-12-20",
+  "data_checked_at": "2026-12-20T05:00:02Z",
+  "written_at": "2026-12-20T05:01:58Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "Canaan Avalon Q (90 TH/s) down 15.5% at Altair Technology",
+  "summary": "The Canaan Avalon Q (90 TH/s) is $1159 at Altair Technology today, against a typical price of $1372. That is a 15.5% drop, and it matches the lowest price we have logged, first seen on 2026-12-19.",
+  "miner_id": "avalon-q",
+  "miner_name": "Canaan Avalon Q (90 TH/s)",
+  "offer_id": "altair:avalon-q",
+  "retailer_id": "altair",
+  "retailer_name": "Altair Technology",
+  "price_usd": 1159.0,
+  "price": 1159.0,
+  "currency": "USD",
+  "typical_usd": 1372.0,
+  "drop_usd": 213.0,
+  "drop_pct": 15.5,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 13,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10124,
+   "output_tokens": 516,
+   "cost_usd": 0.00127
+  }
+ },
+ {
+  "date": "2026-12-19",
+  "data_checked_at": "2026-12-19T05:12:28Z",
+  "written_at": "2026-12-19T05:14:19Z",
+  "source": "ai",
+  "model": "claude-haiku-5-5",
+  "no_standout": false,
+  "headline": "NerdQaxe++ (4.8 TH/s) at $184 from Solo Satoshi, 12.6% under typical",
+  "summary": "NerdQaxe++ (4.8 TH/s) is $184.42 at Solo Satoshi today, against a typical price of $210.99. This ties the lowest price we've logged, first seen on 2026-11-26. Prices change fast, so check the shop before buying.",
+  "miner_id": "nerdqaxe-pp",
+  "miner_name": "NerdQaxe++ (4.8 TH/s)",
+  "offer_id": "solosatoshi:nerdqaxe-pp",
+  "retailer_id": "solosatoshi",
+  "retailer_name": "Solo Satoshi",
+  "price_usd": 184.42,
+  "price": 184.42,
+  "currency": "USD",
+  "typical_usd": 210.99,
+  "drop_usd": 26.57,
+  "drop_pct": 12.6,
+  "lowest_ever": true,
+  "new_low": false,
+  "history_days": 14,
+  "window_days": 14,
+  "check": {
+   "passed": true,
+   "attempts": 1,
+   "first_try_problems": []
+  },
+  "run": {
+   "calls": 3,
+   "tools": [
+    "rank_price_drops",
+    "compare_to_average",
+    "get_price_history"
+   ],
+   "input_tokens": 10188,
+   "output_tokens": 553,
+   "cost_usd": 0.0013
+  }
+ },
+ {
   "date": "2026-12-18",
   "data_checked_at": "2026-12-18T05:23:13Z",
   "written_at": "2026-12-18T05:24:56Z",

@@ -16,13 +16,14 @@ def read(path):
 
 
 def shop_links(html):
-    return re.findall(r'<a class="btn[^"]*" href="([^"]+)" target="_blank" rel="([^"]+)">', html)
+    return re.findall(r'<a class="btn[^"]*" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>', html)
 
 
 class AskButton(unittest.TestCase):
     def test_ask_steps_aside_for_buttons_and_pages_have_room_at_the_bottom(self):
         js, css = (SITE / "chat-widget.js").read_text(), (SITE / "style.css").read_text()
         self.assertIn('classList.toggle("ra-dodge"', js)
+        self.assertIn("#signup select", js)
         self.assertIn("#radar-ask-root.ra-dodge{opacity:0", css)
         self.assertIn("body:not(.ask-app){padding-bottom:76px}", css)
 
@@ -38,7 +39,7 @@ class Homepage(unittest.TestCase):
         name = re.search(r'class="hp-name" href="/models/([^/]+)/"', pick).group(1)
         offers = [o for o in LATEST["offers"] if o["model"] == name and o["stock_status"] == "in_stock"]
         self.assertTrue(offers)
-        href, rel = re.search(r'<a class="btn sm" href="([^"]+)" target="_blank" rel="([^"]+)">', pick).groups()
+        href, rel = re.search(r'<a class="btn sm" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>', pick).groups()
         self.assertIn("nofollow", rel)
 
 
@@ -87,7 +88,7 @@ class BuyButtons(unittest.TestCase):
     def test_quiz_and_best_cards_go_straight_to_the_cheapest_shop(self):
         for path in ("/find-my-miner/", "/best/beginners/", "/"):
             h = read(path)
-            buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)">View at ([^<]+), \$[\d,.]+ ↗</a>', h)
+            buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>View at ([^<]+), \$[\d,.]+ ↗(?: <span class="aff"[^>]*>.*?</span></span>)?</a>', h)
             self.assertTrue(buys, path)
             for href, rel, shop in buys:
                 self.assertIn("nofollow", rel)

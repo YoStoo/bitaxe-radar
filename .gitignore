@@ -50,3 +50,6 @@ data/prices.db
 
 # npm packages (installed by `npm ci` in worker/)
 worker/node_modules/
+
+# npm packages anywhere in the repo
+node_modules/
