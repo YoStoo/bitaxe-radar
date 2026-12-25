@@ -475,6 +475,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
+   "price": 79.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:bitaxe-ultra": [
@@ -1427,6 +1434,13 @@
   },
   {
    "t": "2026-12-25T01:17:34Z",
+   "price": 99.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
    "price": 99.99,
    "currency": "USD",
    "in_stock": true,
@@ -2387,6 +2401,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
+   "price": 148.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:nerdaxe-gaia": [
@@ -2861,6 +2882,13 @@
   },
   {
    "t": "2026-12-24T21:32:52Z",
+   "price": 224.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
    "price": 224.99,
    "currency": "USD",
    "in_stock": true,
@@ -3353,6 +3381,13 @@
   },
   {
    "t": "2026-12-25T01:17:34Z",
+   "price": 207.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
    "price": 207.99,
    "currency": "USD",
    "in_stock": true,
@@ -24153,6 +24188,13 @@
   },
   {
    "t": "2026-12-25T01:17:34Z",
+   "price": 299.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-25T22:55:18Z",
    "price": 299.99,
    "currency": "USD",
    "in_stock": true,
