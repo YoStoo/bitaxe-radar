@@ -24,6 +24,15 @@ namespace_id = "1001"
   limit = 5
   period = 60
 
+# Shop-click beacons. Higher than signups: a visitor can open several shop pages in a minute.
+# The IP is the limiter key only; click rows never store it.
+[[ratelimits]]
+name = "CLICK_RATE_LIMITER"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
 # "Ask Bitaxe Radar" (POST /ask). Daily question cap; storage for the counter is the KV namespace below.
 # Create it once with `npx wrangler kv namespace create ASK_KV`, paste the id it prints, then uncomment.
 # Without it the Worker still runs, but the cap is only per Worker copy (weaker).
@@ -31,8 +40,17 @@ namespace_id = "1001"
 binding = "ASK_KV"
 id = "90bdf0c8c48e428e91eb26516536a002"
 
+# Outbound shop-click totals (POST /click, GET /clicks). Free-tier D1.
+# Create once:  npx wrangler d1 create bitaxe-radar-clicks
+# Paste the database_id it prints below, then deploy. The Worker creates the table on first write.
+[[d1_databases]]
+binding = "CLICKS_DB"
+database_name = "bitaxe-radar-clicks"
+database_id = "00000000-0000-0000-0000-000000000000"
+
 # Secrets (NOT in this file) -- set with `wrangler secret put <NAME>`:
 #   RESEND_API_KEY, SIGNING_SECRET, TURNSTILE_SECRET, ANTHROPIC_API_KEY (for /ask)
+#   CLICKS_TOKEN (owner GET /clicks; generate with: openssl rand -hex 32)
 
 # Workers AI: turns guide passages and questions into embeddings for RAG (search_guides, src/rag.js).
 # Free daily allowance; our use is tiny (about 100 passages once per guide change + one short question per search).

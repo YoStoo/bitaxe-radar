@@ -1,5 +1,7 @@
 # Bitaxe Radar - email alerts (Cloudflare Worker + Resend)
 
+Shop click counts (`POST /click`, owner `GET /clicks`) live on this same Worker. Setup and the read script: [docs/CLICKS.md](../docs/CLICKS.md).
+
 Double opt-in price-drop alerts. Nothing here is deployed yet; no accounts/keys are baked in.
 
 ```
@@ -47,6 +49,8 @@ openssl rand -hex 32                     # generate a SIGNING_SECRET, save it (y
 npx wrangler secret put SIGNING_SECRET
 npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put TURNSTILE_SECRET
+npx wrangler secret put CLICKS_TOKEN     # owner shop-click report; see docs/CLICKS.md
+npx wrangler d1 create bitaxe-radar-clicks   # paste database_id into wrangler.toml CLICKS_DB
 npx wrangler deploy                      # prints https://bitaxe-radar-alerts.<your-subdomain>.workers.dev
 ```
 
