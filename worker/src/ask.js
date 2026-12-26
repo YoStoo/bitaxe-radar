@@ -178,14 +178,21 @@ export function _resetMemoryCounts() { memoryCounts.clear(); }   // for tests
 // ---------- step 4: live data -> compact context ----------
 // data.js looks like:  window.RADAR = {"latest": {...}, "history": {...}};
 // We only need "latest": the miners (models) and the shop listings (offers).
+// parseRadarLatest is shared with the local MCP script so both parse the file the same way.
+export function parseRadarLatest(text) {
+  const start = String(text).indexOf("=");
+  if (start < 0) throw new Error("data.js did not contain RADAR data");
+  const parsed = JSON.parse(String(text).slice(start + 1).trim().replace(/;\s*$/, ""));
+  if (!parsed || !parsed.latest) throw new Error("data.js did not contain latest");
+  return parsed.latest;
+}
+
 export async function loadLatest(env) {
   const site = env.SITE_URL || "https://bitaxeradar.com";
   // cf.cacheTtl: Cloudflare keeps a copy for 10 minutes, so we don't re-download it for every question.
   const r = await fetch(site + "/data.js", { cf: { cacheTtl: 600 } });
   if (!r.ok) throw new Error("data.js HTTP " + r.status);
-  const text = await r.text();
-  const jsonText = text.slice(text.indexOf("=") + 1).trim().replace(/;\s*$/, "");
-  return JSON.parse(jsonText).latest;
+  return parseRadarLatest(await r.text());
 }
 
 const num = (x, d = 2) => (typeof x === "number" && isFinite(x) ? Number(x.toFixed(d)) : null);

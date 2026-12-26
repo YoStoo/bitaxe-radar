@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test/worker.test.mjs && node test/ask.test.mjs && node test/tools.test.mjs && node test/history.test.mjs && node test/rag.test.mjs && node test/clicks.test.mjs"
+    "mcp": "node scripts/mcp_stdio.mjs",
+    "test": "node test/worker.test.mjs && node test/ask.test.mjs && node test/tools.test.mjs && node test/history.test.mjs && node test/rag.test.mjs && node test/clicks.test.mjs && node test/mcp.test.mjs"
   },
   "dependencies": {
     "sql.js": "^1.16.0"

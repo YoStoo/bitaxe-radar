@@ -20,6 +20,14 @@ namespace_id = "1002"
   [ratelimits.simple]
   limit = 5
   period = 60
+
+# Same read-only MCP cap as production. Separate namespace id so it doesn't share the signup counter.
+[[ratelimits]]
+name = "MCP_RATE_LIMITER"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
 # No KV on purpose: the test copy must not use up production's daily question count.
 
 # Workers AI for RAG embeddings (same as production).

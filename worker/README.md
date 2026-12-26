@@ -95,6 +95,10 @@ First real run: trigger the workflow manually, or run locally with `--dry-run` (
    (Live-API dry run still lists contacts from Resend; for a fully offline run use `--contacts-fixture tests/fixtures/contacts.json`.)
 4. Set your target above the current price, run without `--dry-run` once (needs `SIGNING_SECRET` and `PUBLIC_BASE` too), check the email + the unsubscribe link.
 
+## MCP (read-only tools)
+
+`POST /mcp` speaks the Model Context Protocol. It runs the same miner, price-history, and guide lookups as Ask, and it does not send email or call Claude. Locally: `node scripts/mcp_stdio.mjs --http 8787`, then `http://127.0.0.1:8787/mcp`. Full steps for curl, Cursor, and Claude Desktop: [docs/MCP.md](../docs/MCP.md).
+
 ## Tests
 ```bash
 python3 -m unittest discover -s tests -v     # matching, dedupe, cap, plus a live-flow run against a local mock of Resend
