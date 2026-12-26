@@ -1,12 +1,12 @@
 {
- "date": "2026-12-25",
- "data_checked_at": "2026-12-25T05:59:35Z",
- "written_at": "2026-12-25T06:01:23Z",
+ "date": "2026-12-26",
+ "data_checked_at": "2026-12-26T05:53:15Z",
+ "written_at": "2026-12-26T05:54:21Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
- "headline": "Nerdaxe Gaia down 44% at Bitcoin Merch today",
- "summary": "Nerdaxe Gaia is $224.99 at Bitcoin Merch, against a typical $399.99 over the past 14 days. This ties the lowest price we've logged, but it is not a new low. Prices change fast.",
+ "headline": "Nerdaxe Gaia down 44% at Bitcoin Merch",
+ "summary": "Nerdaxe Gaia is $224.99 at Bitcoin Merch today, versus a typical $399.99. It ties the lowest price we've logged, and has held at that level since 2026-12-22.",
  "miner_id": "nerdaxe-gaia",
  "miner_name": "Nerdaxe Gaia",
  "offer_id": "bitcoinmerch:nerdaxe-gaia",
@@ -34,8 +34,8 @@
    "compare_to_average",
    "get_price_history"
   ],
-  "input_tokens": 10096,
-  "output_tokens": 524,
-  "cost_usd": 0.00127
+  "input_tokens": 10184,
+  "output_tokens": 517,
+  "cost_usd": 0.00128
  }
 }
