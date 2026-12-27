@@ -25,7 +25,9 @@ from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import catalog_ux as UX
 import earnings as E
+import glossary as GLOSS
 import guide_kit as G
 import model_unique
 import newsletter as NL
@@ -84,6 +86,23 @@ ANALYTICS = (f"<script defer src=\"https://static.cloudflareinsights.com/beacon.
 # Floating Ask chat bubble on every page (POST /ask Worker). Also powers the /ask/ page form via ask-api.js.
 ASK_URL = WORKER_URL.rsplit("/", 1)[0] + "/ask"
 CLICK_SCRIPT = '<script src="/clicks.js" defer></script>\n'
+FEEDBACK_SCRIPT = '<script src="/feedback.js" defer></script>\n'
+# Apply a saved light theme before first paint so returning visitors never flash dark.
+THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
+              'document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}'
+              'catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>\n')
+THEME_SCRIPT = '<script src="/theme.js" defer></script>\n'
+THEME_TOGGLE = (
+    '<button type="button" class="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">'
+    '<svg class="theme-ico theme-ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+    '<path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" '
+    'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    '<svg class="theme-ico theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path d="M15.2 3.4A8.6 8.6 0 1 0 20.6 14 6.8 6.8 0 0 1 15.2 3.4z" fill="none" stroke="currentColor" '
+    'stroke-width="1.8" stroke-linejoin="round"/></svg>'
+    '</button>'
+)
 
 # ---------------------------------------------------------------------------------------------
 # helpers
@@ -693,11 +712,113 @@ def facts_table(sids):
 FACTS_NOTE = ('<p class="hint">Ships from and warranty come from each shop\'s own pages. "Not stated" means we couldn\'t find it, so ask the shop. '
               'In stock counts every check of every miner the shop lists since we started tracking; pre-orders count as not in stock.</p>')
 
+OUTLET_NOTE = (f"A miner at or under {UX.OUTLET_120V_MAX_W:,} W fits a normal US 120V 15A household outlet. "
+               "Higher wattage needs a 240V dedicated circuit. Check the maker's plug and your breaker.")
+
+
+def shipping_html(sid):
+    """Subtle shipping + ships-from line. Never invents a dollar shipping amount."""
+    note = UX.shipping_note(sid)
+    origin = UX.ships_from(sid, SELLER_FACTS)
+    bits = [f'<div class="ship-note">{esc(note)}</div>']
+    if origin:
+        bits.append(f'<div class="ships-from">Ships from {esc(origin)}</div>')
+    return '<div class="ship">' + "".join(bits) + "</div>"
+
+
+def before_buy_strip(mid):
+    """One thin strip of verified setup facts under the model-page price table."""
+    axeos = {b[0] for b in AXEOS_BOARDS} if "AXEOS_BOARDS" in globals() else set()
+    psu = UX.psu_note(mid, PSU_SPECS if "PSU_SPECS" in globals() else {}, MODELS.get(mid), short=True)
+    setup = UX.setup_note(mid, axeos)
+    chips = [
+        ("Outlet", UX.outlet_label(MODELS[mid])),
+        ("Noise", (NOISE[mid][1] if mid in NOISE else "Noise not published")),
+        ("PSU", psu),
+        ("Setup", setup),
+    ]
+    items = "".join(f'<span class="bb-chip"><small>{esc(k)}</small>{esc(v)}</span>' for k, v in chips)
+    return f'<div class="before-buy" aria-label="Before you buy"><b>Before you buy</b>{items}</div>'
+
+
+def about_shops_note(offers):
+    """Collapsible verified shop facts for the shops on this price table. No invented policies."""
+    sids = []
+    for o in offers:
+        if o["seller"] not in sids:
+            sids.append(o["seller"])
+    if not sids:
+        return ""
+    items = []
+    for sid in sids:
+        facts = SELLER_FACTS.get(sid, {})
+        bits = [UX.shipping_note(sid)]
+        if facts.get("ships"):
+            bits.append("Ships from " + facts["ships"])
+        else:
+            bits.append("Ships-from place not stated on the shop's pages")
+        if facts.get("warranty"):
+            bits.append("Warranty: " + facts["warranty"])
+        if facts.get("returns"):
+            bits.append("Returns: " + facts["returns"])
+        items.append(f'<li><strong>{esc(sname(sid))}</strong>: {esc(". ".join(bits))}.</li>')
+    return ('<details class="about-shops"><summary>About these shops</summary>'
+            '<p>Only facts we already verified from each shop\'s own pages. If a warranty or return window is missing, we could not find it stated.</p>'
+            f'<ul>{"".join(items)}</ul></details>')
+
+
+def outlet_chip(mid):
+    m = MODELS[mid]
+    kind = UX.outlet_kind(m)
+    return f'<span class="chip chip-outlet" data-outlet="{kind}">{esc(UX.outlet_label(m))}</span>'
+
+
+def noise_chip(mid):
+    if mid not in NOISE:
+        return '<span class="chip chip-noise">Noise not published</span>'
+    db, text, _src = NOISE[mid]
+    cls = UX.noise_class(db)
+    shown = "Silent" if db == 0 else f"{db:g} dB"
+    return f'<span class="chip chip-noise chip-{cls}">{esc(UX.noise_label(cls))} · {esc(shown)}</span>'
+
+
+def how_we_calculate(kind="earn"):
+    """Collapsible transparency note: formula inputs and assumptions, no clutter."""
+    if not (NET and NET_OK) and kind != "cost":
+        return ""
+    bits = []
+    if NET and NET_OK:
+        bits.append(f'Network snapshot: ≈ {NET["network_hashrate_hs"] / 1e18:,.0f} EH/s, difficulty {E.fmt_diff(NET["difficulty"])}, '
+                    f'BTC ≈ ${NET["btc_usd"]:,.0f}, updated {fmt_time(NET["fetched_at"])} from mempool.space.')
+        bits.append(f'Block subsidy {NET["subsidy_btc"]:g} BTC plus recent average fees ({NET["avg_fees_btc"]:.4f} BTC).')
+    bits.append(f'Power cost = watts ÷ 1,000 × 24 × days × your $/kWh rate (default {E.fmt_rate(E.POWER_RATE)}/kWh).')
+    if kind != "cost":
+        bits.append(f'Pool estimate = your share of network hashrate × 144 blocks/day × block reward × (1 − {E.POOL_FEE:.0%} pool fee) × (1 − {E.HAIRCUT:.0%} safety margin), rounded down.')
+        bits.append("Solo odds = 1 − e^(−share × 144 × days). These are odds, not a forecast.")
+    bits.append("Hashrate and watts are the sellers' stated figures. Change the electricity price on this page to recompute the power line.")
+    body = "".join(f"<p>{esc(b)}</p>" for b in bits)
+    return f'<details class="howcalc"><summary>How we calculate this</summary>{body}</details>'
+
+
+def variant_switcher(mid):
+    """Pill switcher for sibling hashrate/hardware variants, plus a hashrate badge."""
+    m = MODELS[mid]
+    badge = f'<span class="hr-badge">{m["hashrate_ths"]:g} TH/s version</span>'
+    name, siblings = UX.live_siblings(mid, set(TRACKED))
+    if not siblings:
+        return f'<p class="variants">{badge}</p>'
+    pills = []
+    for sid in siblings:
+        cur = ' aria-current="page"' if sid == mid else ""
+        pills.append(f'<a href="/models/{sid}/"{cur}>{esc(SHORT[sid])} · {MODELS[sid]["hashrate_ths"]:g} TH/s</a>')
+    return (f'<nav class="variants" aria-label="{esc(name)} hashrate versions">{badge}'
+            f'<span class="vlabel">{esc(name)} versions</span>{"".join(pills)}</nav>')
+
 # Same menu on every page, desktop and phone (docs/NAV_AUDIT.md): All miners · Deals · Find my miner · Guides + Alerts button
 NAV = [("/miners/", "All miners", "Miners"), ("/deals/", "Deals", "Deals"), ("/find-my-miner/", "Find my miner", "Find"), ("/guides/", "Guides", "Guides")]
 NAV_SECTIONS = {"/miners/": ("/miners/", "/solo-miners/", "/pool-miners/", "/heater-miners/", "/models/", "/home-miners/"),
                 "/deals/": ("/deals/", "/in-stock/", "/price-per-th/"), "/find-my-miner/": ("/find-my-miner/",),
-                "/guides/": ("/guides/", "/solo-odds/", "/heat-calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/")}
+                "/guides/": ("/guides/", "/glossary/", "/solo-odds/", "/heat-calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/")}
 
 # Browse-by-type categories. Any miner can solo or pool mine; these say what each is best suited to. A miner can be in several.
 SOLO_SET = ["bitaxe-gamma", "bitaxe-gamma-duo", "bitaxe-gt-801", "nerdaxe-gamma", "nerdaxe-gaia", "nerdqaxe-pp",
@@ -719,7 +840,7 @@ LOGO_SVG = ('<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focus
             '<path d="M32 32 L40.6 8.5 A25 25 0 0 1 53.2 18.8 Z" fill="#f7931a" fill-opacity=".55"/>'
             '<circle cx="45" cy="17.5" r="4" fill="#f7931a"/><circle cx="32" cy="32" r="4" fill="#f7931a"/></svg>')
 WORDMARK = f'{LOGO_SVG}<span>Bitaxe <b>Radar</b></span>'
-RADAR_BG = ('<svg class="radar-bg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="#8fa6d6" stroke-width="1.5">'
+RADAR_BG = ('<svg class="radar-bg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5">'
             '<circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="24"/>'
             '<path d="M100 0v200M0 100h200" stroke-opacity=".5"/></g><path class="radar-sweep" d="M100 100 L132.8 9.8 A96 96 0 0 1 178.6 45 Z" fill="#f7931a" fill-opacity=".8"/></svg>')
 CHIPS = {"bitaxe-supra": 1, "bitaxe-ultra": 1, "bitaxe-gamma": 1, "bitaxe-gamma-duo": 2, "bitaxe-gt-801": 2,
@@ -941,13 +1062,14 @@ def header_html(path=""):
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Bitaxe Radar home">{WORDMARK}</a>
   <nav aria-label="Main">{nav}</nav>
+  {THEME_TOGGLE}
 </div></header>"""
 
 
 FOOT_GROUPS = [
     ("Miners", [("/miners/", "All miners"), ("/solo-miners/", "Solo miners"), ("/pool-miners/", "Pool miners"), ("/heater-miners/", "Heater miners"),
                 ("/solo-odds/", "Solo odds"), ("/solo-wins/", "Solo wins"), ("/heat-calculator/", "Room heat calculator"), ("/deals/", "Deals"), ("/price-per-th/", "Price per TH/s"), ("/in-stock/", "In stock now"), ("/find-my-miner/", "Find my miner")]),
-    ("Help", [("/guides/", "Guides"), ("/best/", "Best for…"), ("/compare/", "Compare"), ("/sellers/", "Shops"),
+    ("Help", [("/guides/", "Guides"), ("/glossary/", "Glossary"), ("/best/", "Best for…"), ("/compare/", "Compare"), ("/sellers/", "Shops"),
               ("/where-to-buy-bitaxe/", "Where to buy"), ("/alerts/", "Price alerts"), ("/newsletter/", "Newsletter"), ("/faq/", "FAQ")]),
     ("About", [("/how-we-track/", "About & how we track"), ("/evals/", "Eval scores"), ("/advertise/", "Advertise"), (f"mailto:{CONTACT}", CONTACT)]),
 ]
@@ -999,11 +1121,11 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
         chrome = (f'{header_html(path)}\n<main class="wrap" id="main">\n'
                   f'{crumbs_html(crumbs) if crumbs else ""}\n{body}\n</main>\n{footer_html()}')
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="{viewport}">
-<meta name="theme-color" content="#0b1222">
+{THEME_BOOT}<meta name="theme-color" content="#0b1222">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {robots}{canon}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -1019,7 +1141,7 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
 </head>
 <body{body_attrs}>
 {chrome}
-{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
+{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{FEEDBACK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
 </body>
 </html>
 """
@@ -1044,7 +1166,7 @@ def cfg_text(o):
     return t + (f" · {o['ship_note']}" if o.get("ship_note") else "")
 
 
-def offers_table(offers, *, show_model=False, best_id=None):
+def offers_table(offers, *, show_model=False, best_id=None, slim=False):
     rows = []
     for o in offers:
         cur = money(o["price"], o["currency"])
@@ -1056,9 +1178,18 @@ def offers_table(offers, *, show_model=False, best_id=None):
         tagb = '<span class="tag-best">Cheapest</span>' if is_best else ""
         stale = '<div class="stale">may be out of date</div>' if o.get("stale") else ""
         first = (f'<td class="model-cell"><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>' if show_model else "")
-        rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}</td>'
-                    f'<td class="num price-cell">{cur}{approx}{cmp_at}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
-                    f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+        ship = shipping_html(o["seller"])
+        if slim:
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{ship}</td>'
+                        f'<td class="num price-cell">{cur}{approx}{cmp_at}</td>'
+                        f'<td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+        else:
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}</td>'
+                        f'<td class="num price-cell">{cur}{approx}{cmp_at}{ship}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
+                        f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+    if slim:
+        head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th><span class="sr">Buy</span></th>'
+        return f'<div class="tablewrap"><table class="offers slim"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
     head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th>Stock</th><th>Details</th><th>Checked</th><th><span class="sr">Buy</span></th>'
     return f'<div class="tablewrap"><table class="offers"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
@@ -1366,7 +1497,7 @@ def build_model_page(mid):
     if best and low and low["id"] != best["id"] and not in_stock(low):
         avail_note = (f'<p class="avail">Listed cheaper at {esc(sname(low["seller"]))} ({money(usd(low))}), but it\'s {esc(STATUS[low["stock_status"]].lower())}.</p>')
 
-    offers_html = offers_table(sort_offers(st["offers"]), best_id=best["id"] if best else None)
+    offers_html = offers_table(sort_offers(st["offers"]), best_id=best["id"] if best else None, slim=True)
 
     per_th = st["per_th"]
     rows = [("Hashrate", f"≈ {m['hashrate_ths']:g} TH/s (seller-stated)"),
@@ -1440,7 +1571,9 @@ def build_model_page(mid):
     body = f"""<article>
 <header class="hero"><h1>{esc(short)}</h1>
 <p class="lede">{head}</p>
-<p class="meta">≈{m['hashrate_ths']:g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])} · checked {tag_time(st['checked'])}</p>{cat_tags(mid)}</header>
+{variant_switcher(mid)}
+<p class="meta">≈{m['hashrate_ths']:g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])} · checked {tag_time(st['checked'])}</p>
+<p class="chips">{outlet_chip(mid)}{noise_chip(mid)}</p>{cat_tags(mid)}</header>
 {aff_note_for(st["offers"])}
 <div class="model-top"><figure class="model-photo{"" if mid in MODEL_IMG else " placeholder"}">{model_img(mid, lazy=False)}</figure>
 <div class="model-deal">{best_cta(st) or preorder_cta(st) or '<div class="cta"><div><small>Sold out right now</small><p class="hint">Set a price alert below and we\'ll email you when it\'s back.</p></div></div>'}
@@ -1448,7 +1581,9 @@ def build_model_page(mid):
 {earn_box(mid)}{solo_win_html(mid) if mid in SOLO_SET else ''}
 <section aria-labelledby="h-offers"><h2 id="h-offers">Prices by shop</h2>
 {offers_html}
-<p class="hint">Before shipping and tax. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
+{before_buy_strip(mid)}
+{about_shops_note(st["offers"])}
+<p class="hint">Before shipping and tax. Each row shows a shipping note and, when the shop stated it, where that shop ships from. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
 {SPONSOR_SLOT}
 <section aria-labelledby="h-hist"><h2 id="h-hist">Price history</h2>{hist_html}</section>
 {signup_html(mid)}
@@ -2032,7 +2167,8 @@ def earn_box(mid):
     basis = (f'Uses BTC ≈ ${NET["btc_usd"]:,.0f}, network ≈ {NET["network_hashrate_hs"] / 1e18:,.0f} EH/s and the seller-stated hashrate, '
              f'minus a 2% pool fee and a 10% safety margin, rounded down. Updated {fmt_time(NET["fetched_at"])}.')
     return (f'<section class="earnbox" aria-labelledby="h-earn"><h2 id="h-earn">What it could earn</h2>{rate_box()}<div class="etiles">{t}</div>{nets}'
-            f'<p class="hint">{EARN_NOTE} <span class="basis">{esc(basis)}</span> <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a></p></section>')
+            f'<p class="hint">{EARN_NOTE} <span class="basis">{esc(basis)}</span> <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a></p>'
+            f'{how_we_calculate("earn")}</section>')
 
 
 def cat_tags(mid):
@@ -2090,7 +2226,11 @@ def hub_card(mid, heat=True, rank=None, why="", attrs="", buy=False):
             + (f'<div class="why">{esc(why)}</div>' if why else "") +
             f'<div class="spec">≈{m["hashrate_ths"]:g} TH/s · ≈{m["watts"]:,g} W' + (f' · ≈{btu(m["watts"]):,.0f} BTU/h heat' if heat else "")
             + (f' (up to {btu(hw):,.0f} with heater on)' if heat and hw != m["watts"] else "") + '</div>'
-            f'<div class="price">{price}</div><div class="where">{where}</div>{earn_line(mid, heat)}'
+            f'<div class="chips">{outlet_chip(mid)}{noise_chip(mid)}</div>'
+            f'<div class="price">{price}</div><div class="where">{where}</div>'
+            + (shipping_html((b or (min(pre, key=usd) if pre else None) or st["low_any"] or {}).get("seller"))
+               if (b or pre or st["low_any"]) else "")
+            + f'{earn_line(mid, heat)}'
             + (f'<div class="row">{status}</div>{buy_row(mid, b)}' if buy and b else
                f'<div class="row">{status}<a class="btn sm" href="/models/{mid}/" aria-label="See {esc(SHORT[mid])} prices">See prices</a></div>')
             + "</div></article>")
@@ -2565,6 +2705,7 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
 - [Where to buy a Bitaxe]({BASE}/where-to-buy-bitaxe/)
 - [How we track prices]({BASE}/how-we-track/)
 - [All guides]({BASE}/guides/)
+- [Beginner glossary]({BASE}/glossary/)
 - [All shops we check]({BASE}/sellers/)
 
 ## Optional
@@ -3777,7 +3918,8 @@ def build_solo_odds():
 <section class="earnbox" aria-labelledby="h-odds"><h2 id="h-odds">Chance of finding a block at <span data-solo="th">{fmt_ths(gth)}</span></h2>
 <div class="etiles four">{odds_tiles(gth)}</div>
 <p class="netline">A block pays about {block_usd_text(so)} right now (≈{E.block_btc(NET):.3f} BTC), all to the one miner who finds it.</p>
-<p class="hint">The math: your share of the network's hashrate × 144 blocks a day. Assumes the network stays its current size. Odds, not a forecast. Not financial advice.</p></section>
+<p class="hint">The math: your share of the network's hashrate × 144 blocks a day. Assumes the network stays its current size. Odds, not a forecast. Not financial advice.</p>
+{how_we_calculate("solo")}</section>
 {best_diff_section(gth)}
 <section aria-labelledby="h-ours"><h2 id="h-ours">Odds for the solo miners we track</h2>{tbl}
 <p class="hint">Seller-stated hashrate. <a href="/solo-miners/">Prices for solo miners →</a></p></section>
@@ -3924,7 +4066,8 @@ def build_heat_calc():
 <section aria-labelledby="h-fit"><h2 id="h-fit">Miners that fit</h2>
 <ul class="heatlist" id="heat-list">{items}</ul>
 <p id="heat-none" hidden>None of the miners we track give off enough heat for a room this big. Try a smaller room, or use a miner as a top-up next to your normal heat.</p>
-<p class="hint">Heat = stated full-power watts × 3.412. Prices are before shipping and tax. <a href="/heater-miners/">All heater miners →</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/best/heating-a-room/">Safe bedroom heater miners</a></p></section>
+<p class="hint">Heat = stated full-power watts × 3.412. Prices are before shipping and tax. <a href="/heater-miners/">All heater miners →</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/best/heating-a-room/">Safe bedroom heater miners</a></p>
+{how_we_calculate("cost")}</section>
 <section aria-labelledby="h-faq"><h2 id="h-faq">Questions</h2>{"".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)}
 <p><a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/best/heating-a-room/">Best for heating a room</a> · <a href="/guides/is-home-mining-worth-it/">Is home mining worth it?</a></p></section>
 </article>"""
@@ -4193,7 +4336,8 @@ def build_faq():
     extra = {
         "How much does it cost to run?": ('<div class="calc"><label>Your rate ($ per kWh) <input id="rate" type="number" min="0" step="0.01" value="0.15" inputmode="decimal"></label></div>'
                                           '<div class="tablewrap"><table id="costTable"><thead><tr><th>Miner</th><th class="num">Watts</th><th class="num">Per month</th><th class="num">Per year</th></tr></thead><tbody></tbody></table></div>'
-                                          '<noscript><p class="hint">The calculator needs JavaScript. Each model page shows its yearly cost at three power prices.</p></noscript>'),
+                                          '<noscript><p class="hint">The calculator needs JavaScript. Each model page shows its yearly cost at three power prices.</p></noscript>'
+                                          + how_we_calculate("cost")),
         "Which one should I buy?": "<p>Side by side:</p><ul class=\"links\">" + "".join(f'<li><a href="{compare_url(a, b)}">{esc(compare_label(a, b))}</a></li>' for a, b in BUILT_PAIRS) + "</ul>",
         "Where do your prices come from?": '<p><a href="/how-we-track/">More about how we track</a>.</p>',
     }
@@ -4270,7 +4414,7 @@ def build_home():
            .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
            .replace("<!--FOOTER-->", footer_html())
            .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
-           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + ANALYTICS + "</body>"))
+           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + FEEDBACK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
     PAGES.append(dict(path="/", lastmod=sitemap_lastmod.resolve(SITEMAP_STATE, "/", out, BUILD_DAY)))
@@ -4324,8 +4468,11 @@ def card_data(mid):
     p = show_price(mid)
     stock = 2 if st["best"] else 1 if p is not None else 0
     noise = NOISE[mid][0] if mid in NOISE else ""
+    ncls = UX.noise_class(noise if noise != "" else None)
+    outlet = UX.outlet_kind(m)
     return (f' data-mid="{mid}" data-type="{types}" data-price="{"" if p is None else round(p, 2)}" data-w="{m["watts"]:g}" '
-            f'data-hw="{m.get("heat_watts", m["watts"]):g}" data-th="{m["hashrate_ths"]:g}" data-stock="{stock}" data-db="{noise}"')
+            f'data-hw="{m.get("heat_watts", m["watts"]):g}" data-th="{m["hashrate_ths"]:g}" data-stock="{stock}" data-db="{noise}" '
+            f'data-jth="{jth(mid):.2f}" data-outlet="{outlet}" data-noise="{ncls}"')
 
 
 def miners_sorted():
@@ -4334,32 +4481,75 @@ def miners_sorted():
 
 FILTERS = [("type", "Type", [("", "All"), ("solo", "Solo"), ("pool", "Pool"), ("heat", "Heater")]),
            ("price", "Price", [("", "Any"), ("0-100", "Under $100"), ("100-300", "$100–300"), ("300-1000", "$300–1,000"), ("1000-", "$1,000+")]),
-           ("power", "Power", [("", "Any"), ("0-100", "Under 100 W"), ("100-500", "100–500 W"), ("500-", "500 W+")])]
+           ("power", "Power", [("", "Any"), ("0-100", "Under 100 W"), ("100-500", "100–500 W"), ("500-", "500 W+")]),
+           ("outlet", "Which outlet do you have?", [("", "All"), ("120", "Standard 120V wall outlet"), ("240", "240V dedicated circuit")]),
+           ("noise", "Noise level", [("", "Any"), ("whisper", "Whisper"), ("quiet", "Quiet"), ("loud", "Loud")])]
 
 MINERS_JS = """<script>
 (function(){
 var f=document.getElementById('mf'),grid=document.getElementById('grid'),n=document.getElementById('mcount');if(!f||!grid)return;
 f.hidden=false;[].forEach.call(document.querySelectorAll('.nojs'),function(e){e.hidden=true;});var cards=[].slice.call(grid.children),q=new URLSearchParams(location.search);
-['type','price','power','sort'].forEach(function(k){var v=q.get(k);if(v===null)return;var el=f.querySelector('[name="'+k+'"][value="'+v+'"]')||(k==='sort'&&f.elements.sort);if(el){if(el.tagName==='SELECT')el.value=v;else el.checked=true;}});
+var table=document.getElementById('mtable'),rows=table?[].slice.call(table.querySelectorAll('tbody tr')):[];
+['type','price','power','outlet','noise','sort'].forEach(function(k){var v=q.get(k);if(v===null)return;var el=f.querySelector('[name="'+k+'"][value="'+v+'"]')||(k==='sort'&&f.elements.sort);if(el){if(el.tagName==='SELECT')el.value=v;else el.checked=true;}});
 if(q.get('stock')==='0')f.elements.stock.checked=false;
+if(q.get('max')&&f.elements.max)f.elements.max.value=q.get('max');
 var tg=document.getElementById('mftoggle');function openF(o){f.classList.toggle('fopen',o);tg.setAttribute('aria-expanded',o?'true':'false');}
 tg.addEventListener('click',function(){openF(!f.classList.contains('fopen'));});
-if(q.get('type')||q.get('price')||q.get('power')||location.hash==='#rate')openF(true);
+if(q.get('type')||q.get('price')||q.get('power')||q.get('outlet')||q.get('noise')||q.get('max')||location.hash==='#rate')openF(true);
 function rng(v,x){if(!v)return true;if(x==='')return false;var p=v.split('-');x=+x;return x>=+p[0]&&(p[1]===''||x<+p[1]);}
 function val(k){var el=f.querySelector('[name="'+k+'"]:checked');return el?el.value:'';}
-function run(){var t=val('type'),pr=val('price'),pw=val('power'),st=f.elements.stock.checked,so=f.elements.sort.value,shown=0;
- cards.forEach(function(c){var d=c.dataset,ok=(!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!st||d.stock==='2');c.hidden=!ok;if(ok)shown++;});
- var s=cards.slice().sort(function(a,b){var A=a.dataset,B=b.dataset;
+function match(d,t,pr,pw,out,nz,mx,st){return (!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!out||d.outlet===out)&&(!nz||d.noise===nz)&&(mx===''||(d.price!==''&&+d.price<=+mx))&&(!st||d.stock==='2');}
+function cmp(so){return function(a,b){var A=a.dataset,B=b.dataset;
   if(so==='th')return (+B.th)-(+A.th);
-  var pa=A.price===''?1e9:+A.price,pb=B.price===''?1e9:+B.price;return (B.stock-A.stock)||(pa-pb);});
- s.forEach(function(c){grid.appendChild(c);});
+  if(so==='quiet'){var da=A.db===''?1e9:+A.db,db=B.db===''?1e9:+B.db;return da-db||(+A.w)-(+B.w);}
+  if(so==='jth')return (+A.jth)-(+B.jth);
+  var pa=A.price===''?1e9:+A.price,pb=B.price===''?1e9:+B.price;return (B.stock-A.stock)||(pa-pb);};}
+var VIEW_KEY='radar-miners-view';
+function setView(v){v=v==='table'?'table':'cards';try{localStorage.setItem(VIEW_KEY,v);}catch(e){}
+ document.body.classList.toggle('miners-table',v==='table');
+ if(grid)grid.hidden=v==='table';if(table)table.hidden=v!=='table';
+ [].forEach.call(document.querySelectorAll('[data-view]'),function(b){var on=b.getAttribute('data-view')===v;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);});}
+function run(){var t=val('type'),pr=val('price'),pw=val('power'),out=val('outlet'),nz=val('noise'),mx=f.elements.max?f.elements.max.value:'',st=f.elements.stock.checked,so=f.elements.sort.value,shown=0;
+ cards.forEach(function(c){var ok=match(c.dataset,t,pr,pw,out,nz,mx,st);c.hidden=!ok;if(ok)shown++;});
+ rows.forEach(function(r){r.hidden=!match(r.dataset,t,pr,pw,out,nz,mx,st);});
+ var s=cards.slice().sort(cmp(so));s.forEach(function(c){grid.appendChild(c);});
+ if(table){var tb=table.querySelector('tbody');rows.slice().sort(cmp(so)).forEach(function(r){tb.appendChild(r);});}
  n.textContent='Showing '+shown+' of '+cards.length+' miners'+(st?', in stock only':'');
- var o=new URLSearchParams();if(t)o.set('type',t);if(pr)o.set('price',pr);if(pw)o.set('power',pw);if(!st)o.set('stock','0');if(so!=='price')o.set('sort',so);
+ var o=new URLSearchParams();if(t)o.set('type',t);if(pr)o.set('price',pr);if(pw)o.set('power',pw);if(out)o.set('outlet',out);if(nz)o.set('noise',nz);if(mx)o.set('max',mx);if(!st)o.set('stock','0');if(so!=='price')o.set('sort',so);
  history.replaceState(null,'',location.pathname+(o.toString()?'?'+o:''));}
-f.addEventListener('change',run);f.addEventListener('submit',function(e){e.preventDefault();});
-document.getElementById('mreset').addEventListener('click',function(){f.reset();run();});run();
+f.addEventListener('change',run);f.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();});
+document.getElementById('mreset').addEventListener('click',function(){f.reset();run();});
+[].forEach.call(document.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-view'));});});
+var saved='cards';try{saved=localStorage.getItem(VIEW_KEY)||'cards';}catch(e){}
+if(q.get('view')==='table'||q.get('view')==='cards')saved=q.get('view');
+setView(saved);run();
 })();
 </script>"""
+
+
+def miner_table_row(mid):
+    st, m = STATS[mid], MODELS[mid]
+    b = st["best"]
+    pre = [o for o in st["offers"] if o["stock_status"] in ("preorder", "backorder") and usd(o) is not None]
+    offer = b or (min(pre, key=usd) if pre else None) or st["low_any"]
+    if b:
+        price = (("≈ " if b["currency"] != "USD" else "") + money(usd(b)))
+    elif pre:
+        o = min(pre, key=usd)
+        price = (("≈ " if o["currency"] != "USD" else "") + money(usd(o)) + " · not in stock yet")
+    else:
+        price = "Sold out"
+    ship = shipping_html(offer["seller"]) if offer else ""
+    shop = offer_link(offer, cls="btn sm") if offer and (b or pre) else (f'<a href="/models/{mid}/">See prices</a>' if offer else "—")
+    if mid in NOISE:
+        db = NOISE[mid][0]
+        noise = ("Silent" if db == 0 else f"{UX.noise_label(UX.noise_class(db))} · {db:g} dB")
+    else:
+        noise = "Noise not published"
+    return (f'<tr{card_data(mid)}><td><a href="/models/{mid}/">{esc(SHORT[mid])}</a></td>'
+            f'<td class="num">{m["hashrate_ths"]:g} TH/s</td><td class="num">{m["watts"]:g} W</td>'
+            f'<td>{esc(UX.outlet_label(m))}</td><td>{esc(noise)}</td>'
+            f'<td class="num price-cell">{price}{ship}</td><td class="buy-cell">{shop}</td></tr>')
 
 
 def build_miners():
@@ -4371,16 +4561,26 @@ def build_miners():
         f'<label><input type="radio" name="{k}" value="{v}"{" checked" if v == "" else ""}><span>{esc(t)}</span></label>' for v, t in opts) + "</div></fieldset>"
         for k, lab, opts in FILTERS)
     form = f"""<form id="mf" class="filters" hidden aria-label="Filter miners">
-<button type="button" class="ftoggle" id="mftoggle" aria-expanded="false" aria-controls="mfg">Filters: type, price, power<span aria-hidden="true"></span></button>
-<div class="fgroups" id="mfg">{groups}</div>
+<button type="button" class="ftoggle" id="mftoggle" aria-expanded="false" aria-controls="mfg">Filters: type, price, outlet, noise<span aria-hidden="true"></span></button>
+<div class="fgroups" id="mfg">{groups}
+<p class="hint outlet-help">{esc(OUTLET_NOTE)} Whisper is fanless or about 30 dB and under. Quiet is about 31–45 dB. Loud is above 45 dB. Noise figures are the maker's or seller's stated numbers; miners with no published figure hide when you pick a noise level.</p>
+<label class="maxprice">Max price <span class="rin">$<input type="number" name="max" inputmode="decimal" min="0" step="1" placeholder="Any" aria-label="Maximum price in US dollars"></span></label>
+</div>
 <div class="frow"><label class="tog"><input type="checkbox" name="stock" value="1" checked><span>In stock only</span></label>
-<label class="sortby">Sort <select name="sort"><option value="price">Price, low to high</option><option value="th">Hashrate, high to low</option></select></label>
+<label class="sortby">Sort <select name="sort"><option value="price">Lowest price</option><option value="quiet">Quietest</option><option value="th">Highest hashrate</option><option value="jth">Best efficiency (J/TH)</option></select></label>
 <button type="button" class="btn ghost sm" id="mreset">Reset</button></div>
 <p class="meta" id="mcount" role="status" aria-live="polite"></p>
 </form>"""
+    view = ('<div class="viewtog" role="group" aria-label="Catalog view">'
+            '<button type="button" data-view="cards" aria-pressed="true" class="on">Cards</button>'
+            '<button type="button" data-view="table" aria-pressed="false">Table</button></div>')
     older = [m for m in TRACKED if m in NOINDEX_MODELS]
     older_html = ('<p class="older">Older models: ' + " · ".join(f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' for m in older) + "</p>") if older else ""
     cards = "".join(hub_card(m, heat=(m in HEAT_SET), attrs=card_data(m)) for m in ms)
+    rows = "".join(miner_table_row(m) for m in ms)
+    table = (f'<div class="tablewrap miners-tablewrap" id="mtable" hidden><table class="miners-tbl">'
+             f'<thead><tr><th>Miner</th><th class="num">Hashrate</th><th class="num">Watts</th><th>Outlet</th><th>Noise</th>'
+             f'<th class="num">Lowest price</th><th><span class="sr">Shop</span></th></tr></thead><tbody>{rows}</tbody></table></div>')
     body = f"""<article>
 <header class="hero"><h1>All home Bitcoin miners</h1>
 <p class="lede">Every miner we track, from small Bitaxe boards to room heaters. Not sure? <a href="/find-my-miner/">Find my miner</a>.</p>
@@ -4389,14 +4589,15 @@ def build_miners():
 <div class="nojs">{browse_pills("/miners/")}</div>
 {best_pills()}</header>
 {form}
+{view}
 {rate_box(anchor=True)}
-<section aria-label="Miners"><div class="cards" id="grid">{cards}</div>{older_html}</section>
+<section aria-label="Miners"><div class="cards" id="grid">{cards}</div>{table}{older_html}</section>
 <section class="guides-line"><p>By type: <a href="/solo-miners/">Solo miners</a> · <a href="/pool-miners/">Pool miners</a> · <a href="/heater-miners/">Heater miners</a></p>
-<p>New to this? <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/guides/bitcoin-mining-heat-your-home/">Mining to heat your home</a></p>
-<p class="hint">Hashrate and watts are the sellers' stated figures. Prices are before shipping and tax; euro and Canadian-dollar prices are converted as an estimate. Pool and power figures are estimates; {EARN_NOTE.lower()}</p></section>
+<p>New to this? <a href="/glossary/">Beginner glossary</a> · <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/guides/bitcoin-mining-heat-your-home/">Mining to heat your home</a></p>
+<p class="hint">Hashrate and watts are the sellers' stated figures. Prices are before shipping and tax; euro and Canadian-dollar prices are converted as an estimate. Pool and power figures are estimates; {EARN_NOTE.lower()} {esc(OUTLET_NOTE)}</p></section>
 </article>"""
     title = f"All home Bitcoin miners: prices and stock ({fmt_day(GEN)}) | Bitaxe Radar"
-    desc = f"All {N_MODELS} home Bitcoin miners we track, Bitaxe to heaters: {n_in} listings in stock. Filter by type, price and power. Checked every 6 hours."
+    desc = f"All {N_MODELS} home Bitcoin miners we track, Bitaxe to heaters: {n_in} listings in stock. Filter by outlet, noise, price and stock. Checked every 6 hours."
     layout(path, title, desc, body, crumbs=[("Home", "/"), ("All miners", path)], scripts=MINERS_JS,
            jsonld=[itemlist("Home Bitcoin miners tracked by Bitaxe Radar", [(SHORT[m], f"/models/{m}/") for m in ms])])
 
@@ -4522,7 +4723,7 @@ def build_ask():
     body = f"""<div class="ask-page is-empty" id="ask-page">
 <header class="ask-topbar">
 <a class="brand" href="/" aria-label="Bitaxe Radar home">{WORDMARK}</a>
-<button type="button" class="ask-new" id="ask-new" disabled>{new_ico}<span class="ask-new-label">New chat</span></button>
+<div class="ask-top-actions">{THEME_TOGGLE}<button type="button" class="ask-new" id="ask-new" disabled>{new_ico}<span class="ask-new-label">New chat</span></button></div>
 </header>
 <main class="ask-shell" id="main">
 <div class="ask-col">
@@ -4812,9 +5013,41 @@ def build_indexes():
 {group_html}
 <section class="g-sec" aria-labelledby="h-bestfor"><h2 id="h-bestfor">Best for…</h2>{best_pills()}
 <h2>Compare</h2><ul class="links">{"".join(f'<li><a href="{compare_url(a, b)}">{esc(compare_label(a, b))}</a></li>' for a, b in pairs[:6])}<li><a href="/compare/#pick">Compare any two miners →</a></li></ul>
-<p><a href="/sellers/">All shops we check →</a></p></section></article>"""
+<p><a href="/glossary/">Beginner glossary →</a> · <a href="/sellers/">All shops we check →</a></p></section></article>"""
     layout("/guides/", "Home Bitcoin mining guides: short, visual, plain English | Bitaxe Radar", "Short, visual guides to home Bitcoin mining: is it worth it, solo vs pool, heater miners, solar, Bitaxe setup, power supplies and more.",
            body, crumbs=[("Home", "/"), ("Guides", "/guides/")])
+
+
+def build_glossary():
+    path = "/glossary/"
+    pills = "".join(
+        f'<button type="button" class="gpill{" on" if not cid else ""}" data-gcat="{esc(cid)}" aria-pressed="{"true" if not cid else "false"}">{esc(lab)}</button>'
+        for cid, lab in GLOSS.CATEGORIES)
+    items = "".join(
+        f'<article class="gterm" id="{esc(t["id"])}" data-term="{esc(t["term"])}" data-cat="{esc(t["cat"])}">'
+        f'<h2>{esc(t["term"])}</h2><p>{esc(t["text"])}</p></article>'
+        for t in GLOSS.TERMS)
+    n = len(GLOSS.TERMS)
+    body = f"""<article>
+<header class="hero"><h1>Beginner glossary</h1>
+<p class="lede">Home Bitcoin mining words in plain English. Search or pick a topic. No hype, just the meaning.</p>
+<p class="meta">{n} terms · start with hashrate, solo vs pool, and 120V vs 240V</p></header>
+<form class="gsearch" role="search" onsubmit="return false">
+<label for="g-q">Search terms</label>
+<input id="g-q" type="search" name="q" placeholder="e.g. hashrate, outlet, pool" autocomplete="off">
+</form>
+<div class="gpills" role="group" aria-label="Glossary topics">{pills}</div>
+<p class="meta" id="g-count" role="status" aria-live="polite">{n} of {n} terms</p>
+<div class="glist-terms" id="g-list">{items}</div>
+<p class="hint" id="g-empty" hidden>No terms match that search. Try a shorter word, or pick All.</p>
+<p>Next: <a href="/guides/">Guides</a> · <a href="/miners/">All miners</a> · <a href="/find-my-miner/">Find my miner</a></p>
+</article>"""
+    title = "Beginner glossary: home Bitcoin mining terms in plain English | Bitaxe Radar"
+    desc = "Plain-English glossary of home Bitcoin mining terms: hashrate, ASIC, solo vs pool, J/TH, noise, 120V vs 240V, shipping, and more."
+    layout(path, title, desc, body, crumbs=[("Home", "/"), ("Guides", "/guides/"), ("Glossary", path)],
+           scripts='<script src="/glossary.js" defer></script>\n',
+           jsonld=[{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Bitaxe Radar beginner glossary",
+                    "url": BASE + path, "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t["term"], "description": t["text"]} for t in GLOSS.TERMS]}])
 
 
 
@@ -4849,6 +5082,36 @@ def build_evals():
            scripts='<script src="/evals.js" defer></script>\n')
 
 
+def enrich_ask_data():
+    """Add verified shop and setup facts to data.js so Ask can answer origin, outlet, PSU, and noise questions."""
+    path = SITE / "data.js"
+    raw = path.read_text()
+    payload = json.loads(raw[len("window.RADAR = "):].rstrip().rstrip(";"))
+    latest = payload["latest"]
+    axeos = {b[0] for b in AXEOS_BOARDS}
+    for sid, s in latest.get("sellers", {}).items():
+        facts = SELLER_FACTS.get(sid, {})
+        s["ships"] = facts.get("ships")
+        s["shipping_note"] = UX.shipping_note(sid)
+        s["warranty"] = facts.get("warranty")
+        s["returns"] = facts.get("returns")
+        region = SELLERS.get(sid, {}).get("region")
+        if region:
+            s["region"] = region
+    for mid, m in latest.get("models", {}).items():
+        m["outlet"] = UX.outlet_kind(m)
+        m["outlet_label"] = UX.outlet_label(m)
+        if mid in NOISE:
+            m["noise_db"] = NOISE[mid][0]
+            m["noise"] = NOISE[mid][1]
+        else:
+            m["noise"] = "Noise not published"
+        m["psu"] = UX.psu_note(mid, PSU_SPECS, m)
+        m["setup"] = UX.setup_note(mid, axeos)
+    path.write_text("window.RADAR = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print("enriched site/data.js with shop and setup facts")
+
+
 def main():
     BEST.update(best_defs())      # before any page that shows the best-for chips
     for mid in TRACKED:
@@ -4877,6 +5140,7 @@ def main():
         if sid not in BUILT_SELLERS:
             build_redirect(f"/sellers/{sid}/", "/sellers/", "Shops we check")
     build_miners()
+    build_glossary()
     build_quiz()
     build_alerts()
     build_ask()
@@ -4910,6 +5174,7 @@ def main():
     build_faq()
     build_home()
     write_sitemap()
+    enrich_ask_data()
     print(f"built {len(PAGES)} indexable pages in sitemap.xml; {len(TRACKED)} model pages ({len(NOINDEX_MODELS & set(TRACKED))} noindex)")
 
 

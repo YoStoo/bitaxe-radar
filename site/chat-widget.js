@@ -4,14 +4,14 @@
   "use strict";
   if (!window.RadarAsk || document.getElementById("radar-ask-root")) return;
 
-  var LS_CHIPS = "radarAskChipsDismissed";
+  var SS_TEASER = "radarAskTeaserDismissed";
   var LS_HIST = "radarAskHistory"; // sessionStorage: follows you around this tab
-  var CHIP_DELAY_MS = 2200;
+  var CHIP_DELAY_MS = 3000;
   var CHIP_CYCLE_MS = 5500;
   var EXAMPLES = [
-    "Which miner should I get?",
-    "Cheapest Bitaxe right now?",
-    "Is solo mining worth it?"
+    "Not sure which miner to buy? Ask here.",
+    "Questions about noise, power, or setup? Ask here.",
+    "Wondering about shipping or a shop? Ask here."
   ];
 
   var reduceMotion = false;
@@ -33,15 +33,17 @@
   function chipList() {
     var list = EXAMPLES.slice();
     var ctx = modelContext();
-    if (ctx) list.unshift("Where's the cheapest " + ctx.name + "?");
+    if (ctx) list.unshift("Questions about the " + ctx.name + "? Ask here.");
+    else if (/^\/miners\/?$/.test(location.pathname)) list.unshift("Not sure which miner to buy? Ask here.");
+    else if (/^\/(sellers|where-to-buy)/.test(location.pathname)) list.unshift("Wondering about shipping or a shop? Ask here.");
     return list;
   }
 
   function chipsDismissed() {
-    try { return localStorage.getItem(LS_CHIPS) === "1"; } catch (e) { return false; }
+    try { return sessionStorage.getItem(SS_TEASER) === "1"; } catch (e) { return false; }
   }
   function dismissChips() {
-    try { localStorage.setItem(LS_CHIPS, "1"); } catch (e) {}
+    try { sessionStorage.setItem(SS_TEASER, "1"); } catch (e) {}
     if (chipsEl) chipsEl.hidden = true;
   }
 
@@ -395,7 +397,7 @@
     btn.title = q;
     btn.addEventListener("click", function () {
       dismissChips();
-      openPanel(q, true);
+      openPanel();
     });
     wrap.appendChild(btn);
     var x = el("button", "ra-chip-x", "×");

@@ -87,7 +87,18 @@ Follow-ups: earlier turns in this chat are included.
 If the visitor says "it", "that one", or "the one you
 just told me about", use the miner you named before.
 Set in_data false only when the answer is not grounded
-in the miner data (or is a pure clarifying question).`;
+in the miner data (or is a pure clarifying question).
+
+Shop and setup facts: use ONLY the verified shop and
+miner setup facts appended below, or in the live data.
+If a shop's ships-from place is missing, say we could
+not find it stated. Never invent a return policy,
+shipping dollar amount, or "legit" score. For "is this
+shop legit?", say we track that shop, give the verified
+ships-from and shipping note, and tell the visitor to
+check the shop's own pages. For outlet questions, use
+the 1,500 W rule: at or under 1,500 W fits a normal US
+120V 15A wall outlet; higher wattage needs a 240V circuit.`;
 
 // Old-way rule 1 (data pasted into the prompt). Used only when ASK_TOOLS = "off".
 const CONTEXT_RULE = `1. For prices, stock, specs, and shops, use ONLY the
@@ -217,6 +228,23 @@ export function buildContext(latest) {
   rows.sort((a, b) => (a.price - b.price) || 0);   // "|| 0": two out-of-stock rows (Infinity - Infinity = NaN) count as a tie
   return `Data updated: ${latest.generated_at} (rows sorted by price, cheapest in stock first)\n` +
     [header, ...rows.map((r) => r.line)].join("\n");
+}
+
+// Compact verified facts for the system prompt. Built from live data.js, never from memory.
+export function verifiedFacts(latest) {
+  const shops = [];
+  for (const [id, s] of Object.entries(latest.sellers || {})) {
+    const ships = s.ships ? `ships from ${s.ships}` : "ships-from not stated";
+    const note = s.shipping_note || "+ shipping (varies by region)";
+    const extra = [s.warranty ? `warranty: ${s.warranty}` : null, s.returns ? `returns: ${s.returns}` : null].filter(Boolean).join("; ");
+    shops.push(`${s.name || id}: ${ships}; ${note}${extra ? "; " + extra : ""}`);
+  }
+  const miners = [];
+  for (const [id, m] of Object.entries(latest.models || {})) {
+    miners.push(`${id}: ${m.outlet_label || "outlet unknown"}; noise: ${m.noise || "Noise not published"}; PSU: ${m.psu || "Check shop listing for PSU"}; setup: ${m.setup || "Wi-Fi setup"}`);
+  }
+  return "Verified shop facts (from each shop's own pages; missing means not stated):\n" + shops.join("\n") +
+    "\n\nVerified miner setup facts:\n" + miners.join("\n");
 }
 
 // ---------- step 5: the request we send to Claude ----------
@@ -464,14 +492,15 @@ export async function handleAsk(request, env, json, deps = {}) {
     const latest = await loadLatest(env);
     const model = env.ASK_MODEL || DEFAULT_MODEL;
     const knownIds = new Set(Object.keys(latest.models || {}));
+    const groundedPrompt = deps.systemPrompt ?? (systemPrompt + "\n\n" + verifiedFacts(latest));
     let result, toolsUsed = [], usage, calls = 1, raw = null;
     if (env.ASK_TOOLS === "off") {   // old way: paste every miner into the prompt, one call
-      const data = await callClaude(env, buildClaudeRequest(v.question, buildContext(latest), deps.systemPrompt ?? contextModePrompt(SYSTEM_PROMPT), model, history));
+      const data = await callClaude(env, buildClaudeRequest(v.question, buildContext(latest), deps.systemPrompt ?? (contextModePrompt(SYSTEM_PROMPT) + "\n\n" + verifiedFacts(latest)), model, history));
       raw = data;
       usage = data?.usage;
       result = parseClaudeReply(data, knownIds);
     } else {
-      const loop = await runAgentLoop(env, { question: v.question, history, systemPrompt, latest, model, openDb: deps.openDb ?? null });
+      const loop = await runAgentLoop(env, { question: v.question, history, systemPrompt: groundedPrompt, latest, model, openDb: deps.openDb ?? null });
       raw = loop.data;
       ({ toolsUsed, usage, calls } = loop);
       // Normal path: the respond tool's input. Fallback: a plain JSON text reply (shouldn't happen with
