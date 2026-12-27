@@ -205,19 +205,34 @@ class SiteTests(unittest.TestCase):
         self.assertGreater(seen, 0)
 
     def test_altair_affiliate_links(self):
-        """Altair Technology affiliate 226 (approved Dec 15, 2026): product links use the path style .../aff/226/ (same as
-        Solo Satoshi), exactly one slash, with rel sponsored and the affiliate * mark."""
-        seen = 0
+        """Altair Technology affiliate 226 (approved Dec 15, 2026): working product links use the path style .../aff/226/
+        (same as Solo Satoshi), exactly one slash, with rel sponsored and the affiliate * mark. Four Altair URLs 520
+        when /aff/226/ is appended, so those stay plain (see AFFILIATE_SKIP in site/app.js)."""
+        skip = {
+            "https://altairtech.io",
+            "https://altairtech.io/product/gekkoscience-kbox-bitcoin-miner",
+            "https://altairtech.io/product/gekkoscience-terminus-a2x-bitcoin-miner",
+            "https://altairtech.io/product/heatbit-bitair-bitcoin-miner-air-purifier",
+        }
+        seen = skipped = 0
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
                 if href.startswith("https://altairtech.io/product/") or href.rstrip("/") == "https://altairtech.io":
-                    seen += 1
                     url = href.split("?")[0].split("#")[0]
-                    self.assertTrue(url.endswith("/aff/226/"), f"{path}: {href}")
-                    self.assertEqual(url.count("/aff/226/"), 1, f"{path}: {href}")
-                    self.assertIn("sponsored", rel, path)
-                    self.assertIn("nofollow", rel, path)
+                    key = url.rstrip("/").removesuffix("/aff/226")
+                    if key in skip:
+                        skipped += 1
+                        self.assertNotIn("/aff/226/", href, f"{path}: {href}")
+                        self.assertNotIn("sponsored", rel, f"{path}: {href}")
+                        self.assertIn("nofollow", rel, path)
+                    else:
+                        seen += 1
+                        self.assertTrue(url.endswith("/aff/226/"), f"{path}: {href}")
+                        self.assertEqual(url.count("/aff/226/"), 1, f"{path}: {href}")
+                        self.assertIn("sponsored", rel, path)
+                        self.assertIn("nofollow", rel, path)
         self.assertGreater(seen, 0)
+        self.assertGreater(skipped, 0)
 
     def test_model_pages_have_signup_and_prerendered_prices(self):
         for mid in ["bitaxe-gamma", "nerdqaxe-pp", "bitaxe-gt-801"]:

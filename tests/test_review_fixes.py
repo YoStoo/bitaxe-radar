@@ -92,6 +92,12 @@ class ReviewFixes(unittest.TestCase):
                 continue      # no listings from this shop today, so no shop page is built (and nothing links to it)
             h = read(f"/sellers/{sid}/")
             m = re.search(r'Store: <a href="([^"]+)" rel="([^"]+)"', h)
+            if sid == "altair":
+                # Shop homepage is on AFFILIATE_SKIP: /aff/226/ 520s, so the store link stays plain.
+                self.assertEqual(m.group(1).rstrip("/"), "https://altairtech.io")
+                self.assertNotIn("/aff/226/", m.group(1), sid)
+                self.assertNotIn("sponsored", m.group(2), sid)
+                continue
             self.assertIn(code, m.group(1), sid)
             self.assertIn("sponsored", m.group(2), sid)
         other = next(p for p in (SITE / "sellers").iterdir() if p.is_dir() and p.name not in aff)
