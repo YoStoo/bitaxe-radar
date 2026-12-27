@@ -84,6 +84,22 @@ ANALYTICS = (f"<script defer src=\"https://static.cloudflareinsights.com/beacon.
 # Floating Ask chat bubble on every page (POST /ask Worker). Also powers the /ask/ page form via ask-api.js.
 ASK_URL = WORKER_URL.rsplit("/", 1)[0] + "/ask"
 CLICK_SCRIPT = '<script src="/clicks.js" defer></script>\n'
+# Apply a saved light theme before first paint so returning visitors never flash dark.
+THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
+              'document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}'
+              'catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>\n')
+THEME_SCRIPT = '<script src="/theme.js" defer></script>\n'
+THEME_TOGGLE = (
+    '<button type="button" class="theme-toggle" aria-label="Switch to light mode" title="Switch to light mode" aria-pressed="false">'
+    '<svg class="theme-ico theme-ico-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+    '<path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" '
+    'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+    '<svg class="theme-ico theme-ico-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    '<path d="M15.2 3.4A8.6 8.6 0 1 0 20.6 14 6.8 6.8 0 0 1 15.2 3.4z" fill="none" stroke="currentColor" '
+    'stroke-width="1.8" stroke-linejoin="round"/></svg>'
+    '</button>'
+)
 
 # ---------------------------------------------------------------------------------------------
 # helpers
@@ -719,7 +735,7 @@ LOGO_SVG = ('<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focus
             '<path d="M32 32 L40.6 8.5 A25 25 0 0 1 53.2 18.8 Z" fill="#f7931a" fill-opacity=".55"/>'
             '<circle cx="45" cy="17.5" r="4" fill="#f7931a"/><circle cx="32" cy="32" r="4" fill="#f7931a"/></svg>')
 WORDMARK = f'{LOGO_SVG}<span>Bitaxe <b>Radar</b></span>'
-RADAR_BG = ('<svg class="radar-bg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="#8fa6d6" stroke-width="1.5">'
+RADAR_BG = ('<svg class="radar-bg" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5">'
             '<circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="24"/>'
             '<path d="M100 0v200M0 100h200" stroke-opacity=".5"/></g><path class="radar-sweep" d="M100 100 L132.8 9.8 A96 96 0 0 1 178.6 45 Z" fill="#f7931a" fill-opacity=".8"/></svg>')
 CHIPS = {"bitaxe-supra": 1, "bitaxe-ultra": 1, "bitaxe-gamma": 1, "bitaxe-gamma-duo": 2, "bitaxe-gt-801": 2,
@@ -941,6 +957,7 @@ def header_html(path=""):
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Bitaxe Radar home">{WORDMARK}</a>
   <nav aria-label="Main">{nav}</nav>
+  {THEME_TOGGLE}
 </div></header>"""
 
 
@@ -999,11 +1016,11 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
         chrome = (f'{header_html(path)}\n<main class="wrap" id="main">\n'
                   f'{crumbs_html(crumbs) if crumbs else ""}\n{body}\n</main>\n{footer_html()}')
     page = f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="{viewport}">
-<meta name="theme-color" content="#0b1222">
+{THEME_BOOT}<meta name="theme-color" content="#0b1222">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {robots}{canon}<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -1019,7 +1036,7 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
 </head>
 <body{body_attrs}>
 {chrome}
-{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
+{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
 </body>
 </html>
 """
@@ -4270,7 +4287,7 @@ def build_home():
            .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
            .replace("<!--FOOTER-->", footer_html())
            .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
-           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + ANALYTICS + "</body>"))
+           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
     PAGES.append(dict(path="/", lastmod=sitemap_lastmod.resolve(SITEMAP_STATE, "/", out, BUILD_DAY)))
@@ -4522,7 +4539,7 @@ def build_ask():
     body = f"""<div class="ask-page is-empty" id="ask-page">
 <header class="ask-topbar">
 <a class="brand" href="/" aria-label="Bitaxe Radar home">{WORDMARK}</a>
-<button type="button" class="ask-new" id="ask-new" disabled>{new_ico}<span class="ask-new-label">New chat</span></button>
+<div class="ask-top-actions">{THEME_TOGGLE}<button type="button" class="ask-new" id="ask-new" disabled>{new_ico}<span class="ask-new-label">New chat</span></button></div>
 </header>
 <main class="ask-shell" id="main">
 <div class="ask-col">
