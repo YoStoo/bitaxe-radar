@@ -39,8 +39,9 @@ class Homepage(unittest.TestCase):
         name = re.search(r'href="/models/([^/]+)/"', card).group(1)
         offers = [o for o in LATEST["offers"] if o["model"] == name and o["stock_status"] == "in_stock"]
         self.assertTrue(offers)
-        href, rel = re.search(r'<a class="btn sm buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>', card).groups()
-        self.assertIn("nofollow", rel)
+        self.assertIn("From:", card)
+        self.assertRegex(card, r'<b class="from-price">(?:≈ )?\$[\d,]+\.\d{2}</b>')
+        self.assertIn(f'href="/models/{name}/"', card)
 
 
 class AllMinersAndInStock(unittest.TestCase):
@@ -89,11 +90,9 @@ class BuyButtons(unittest.TestCase):
         for path in ("/find-my-miner/", "/best/beginners/", "/"):
             h = read(path)
             if path == "/":
-                buys = re.findall(r'<a class="btn sm buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>Buy', h)
-                self.assertTrue(buys, path)
-                for href, rel in buys:
-                    self.assertIn("nofollow", rel)
-                self.assertIn(">Compare</a>", h)
+                self.assertIn("Most Popular Miners", h)
+                self.assertIn('href="/models/bitaxe-gamma/"', h)
+                self.assertIn("From:", h)
                 continue
             buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>View at ([^<]+), \$[\d,.]+ ↗(?: <span class="aff"[^>]*>.*?</span></span>)?</a>', h)
             self.assertTrue(buys, path)

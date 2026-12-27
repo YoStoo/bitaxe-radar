@@ -78,7 +78,7 @@ class CatalogFiltersAndTable(unittest.TestCase):
         self.assertIn("Quietest", h)
         self.assertIn("Highest hashrate", h)
         self.assertIn("Best efficiency", h)
-        self.assertIn("1,500 W", h)
+        self.assertNotIn("A miner at or under 1,500 W fits a normal", h)
         self.assertIn("120V wall outlet", h)
         self.assertIn("data-outlet=", h)
         self.assertIn("data-noise=", h)
@@ -86,7 +86,9 @@ class CatalogFiltersAndTable(unittest.TestCase):
 
     def test_cards_table_toggle_defaults_to_cards(self):
         h = read("/miners/")
-        self.assertIn('data-view="cards"', h)
+        self.assertIn('data-view="5"', h)
+        self.assertIn('data-view="3"', h)
+        self.assertIn('data-view="1"', h)
         self.assertIn('data-view="table"', h)
         self.assertIn('id="mtable"', h)
         self.assertIn("radar-miners-view", h)

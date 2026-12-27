@@ -135,14 +135,25 @@ class IndexingContent(unittest.TestCase):
         self.assertNotIn("Product", types)
 
     def test_merchant_images_when_file_exists(self):
-        for mid in ("bitaxe-702", "gekko-kbeast-50", "nerdqx"):
-            self.assertTrue((SITE / "img/models" / f"{mid}.webp").exists(), mid)
-            html = (SITE / "models" / mid / "index.html").read_text()
-            ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
-            self.assertEqual(ld["@type"], "Product")
+        checked = []
+        for page in sorted((SITE / "models").glob("*/index.html")):
+            mid = page.parent.name
+            if not (SITE / "img/models" / f"{mid}.webp").exists():
+                continue
+            html = page.read_text()
+            if 'http-equiv="refresh"' in html:
+                continue      # no listings today: the URL redirects, so there is no Product schema
+            lds = [json.loads(raw) for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]
+            ld = next((obj for obj in lds if obj.get("@type") == "Product"), None)
+            self.assertIsNotNone(ld, mid)
             image = ld["image"]
             url = image["url"] if isinstance(image, dict) else image
             self.assertTrue(url.endswith(f"/img/models/{mid}.webp"), mid)
+            checked.append(mid)
+        self.assertTrue(checked, "expected at least one built model page with a merchant photo")
+        for mid in ("gekko-kbeast-50", "nerdqx", "bitaxe-gamma"):
+            if (SITE / "models" / mid / "index.html").exists() and 'http-equiv="refresh"' not in (SITE / "models" / mid / "index.html").read_text():
+                self.assertIn(mid, checked)
 
 
 if __name__ == "__main__":

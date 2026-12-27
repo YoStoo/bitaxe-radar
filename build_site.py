@@ -2121,13 +2121,16 @@ def earn_line(mid, heat=False):
             + " · ".join(parts) + "</div>")
 
 
-def rate_box(anchor=False):
+def rate_box(anchor=False, compact=False):
     """Electricity price input. Hidden until calc.js runs; without JS the page shows the $0.15 default figures."""
     if not (NET and NET_OK):
         return ""
-    return (f'<form class="ratebox"{" id=\"rate\"" if anchor else ""} hidden><label>Your electricity price '
+    cls = "ratebox ratebox-sm" if compact else "ratebox"
+    note = "" if compact else "<small>Saved on this device. Updates every estimate on the page.</small>"
+    label = "Electricity" if compact else "Your electricity price"
+    return (f'<form class="{cls}"{" id=\"rate\"" if anchor else ""} hidden><label>{label} '
             f'<span class="rin">$<input type="number" inputmode="decimal" min="0" max="2" step="0.01" value="{E.POWER_RATE}" aria-label="Electricity price in US dollars per kWh">/kWh</span></label>'
-            '<small>Saved on this device. Updates every estimate on the page.</small></form>')
+            f'{note}</form>')
 
 
 def calc_scripts():
@@ -2238,6 +2241,63 @@ def hub_card(mid, heat=True, rank=None, why="", attrs="", buy=False):
             + (f'<div class="row">{status}</div>{buy_row(mid, b)}' if buy and b else
                f'<div class="row">{status}<a class="btn sm" href="/models/{mid}/" aria-label="See {esc(SHORT[mid])} prices">See prices</a></div>')
             + "</div></article>")
+
+
+def mini_price_table(mid, limit=4):
+    """Compact shop comparison for the All miners detailed view."""
+    offers = [o for o in STATS[mid]["offers"] if usd(o) is not None]
+    offers.sort(key=lambda o: (not in_stock(o), usd(o)))
+    if not offers:
+        return ""
+    rows = []
+    for o in offers[:limit]:
+        conv = o["currency"] != "USD"
+        price = f'{"≈ " if conv else ""}{money(usd(o))}'
+        buy = offer_link(o, "Buy", cls="btn sm buy") if in_stock(o) or o["stock_status"] in ("preorder", "backorder") else "—"
+        rows.append(f'<tr><td>{esc(sname(o["seller"]))}</td><td>{badge(o["stock_status"])}</td>'
+                    f'<td class="num">{price}</td><td class="buy-cell">{buy}</td></tr>')
+    return ('<div class="mini-prices"><table><thead><tr><th>Shop</th><th>Stock</th>'
+            f'<th class="num">Price</th><th><span class="sr">Buy</span></th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def miners_card(mid):
+    """All miners card: compact From: price for 5-up, standard extras for 3-up, mini table for detailed."""
+    st, m = STATS[mid], MODELS[mid]
+    b = st["best"]
+    pre = [o for o in st["offers"] if o["stock_status"] in ("preorder", "backorder") and usd(o) is not None]
+    offer = b or (min(pre, key=usd) if pre else None)
+    hw = m.get("heat_watts", m["watts"])
+    heat = mid in HEAT_SET
+    if b:
+        conv = b["currency"] != "USD"
+        price = f'{"≈ " if conv else ""}{money(usd(b))}' + (f'<small>{"CA" if b["currency"] == "CAD" else "EU"} shop</small>' if conv else "")
+        where = f'at {esc(sname(b["seller"]))}' + (f' · in stock at {plural(len(st["in_stock"]), "shop")}' if len(st["in_stock"]) > 1 else "")
+        status, cls = badge("in_stock"), "card miner-card"
+    elif pre:
+        o = min(pre, key=usd)
+        conv = o["currency"] != "USD"
+        price = f'{"≈ " if conv else ""}{money(usd(o))}' + (f'<small>{"CA" if o["currency"] == "CAD" else "EU"} shop</small>' if conv else "")
+        where = f'at {esc(sname(o["seller"]))} · not in stock yet'
+        status, cls = badge(o["stock_status"]), "card miner-card"
+    else:
+        low = st["low_any"]
+        price, where = "Sold out", (f'Last listed {money(usd(low))}' if low else "")
+        status, cls = '<span class="badge b-out_of_stock">Sold out</span>', "card miner-card soldout"
+    ship_src = (b or (min(pre, key=usd) if pre else None) or st["low_any"] or {}).get("seller")
+    return (f'<article class="{cls}"{card_data(mid)}>'
+            f'<div class="art{" photo" if mid in MODEL_IMG else ""}">{model_img(mid)}</div><div class="body">'
+            f'<h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
+            f'{from_price_html(mid, offer)}'
+            f'<div class="miner-extra">'
+            f'<div class="spec">≈{m["hashrate_ths"]:g} TH/s · ≈{m["watts"]:,g} W' + (f' · ≈{btu(m["watts"]):,.0f} BTU/h heat' if heat else "")
+            + (f' (up to {btu(hw):,.0f} with heater on)' if heat and hw != m["watts"] else "") + '</div>'
+            f'<div class="chips">{outlet_chip(mid)}{noise_chip(mid)}</div>'
+            f'<div class="price">{price}</div><div class="where">{where}</div>'
+            + (shipping_html(ship_src) if ship_src else "")
+            + f'{earn_line(mid, heat)}'
+            f'<div class="row">{status}<a class="btn sm" href="/models/{mid}/" aria-label="See {esc(SHORT[mid])} prices">See prices</a></div>'
+            f'</div>{mini_price_table(mid)}</div></article>')
 
 
 def build_home_miners():
@@ -4464,6 +4524,8 @@ def build_faq():
 POPULAR_DEFAULT = [
     "bitaxe-gamma", "avalon-nano-3s", "nerdqaxe-pp", "hammer-bc04",
     "bitaxe-gamma-hex", "nerdoctaxe", "bitaxe-gamma-duo", "bitaxe-gt-801",
+    "avalon-q", "nerdaxe-gamma", "avalon-mini-3", "heatbit-trio",
+    "hammer-bc01", "bitaxe-touch", "nerdqx",
 ]
 
 
@@ -4471,7 +4533,7 @@ def shops_stocking(mid):
     return len({o["seller"] for o in STATS[mid]["in_stock"]})
 
 
-def popular_miners(limit=8):
+def popular_miners(limit=15):
     """Default popular order, then fill by how many shops have each miner in stock."""
     out = [m for m in POPULAR_DEFAULT if m in LIVE_TRACKED]
     rest = sorted(
@@ -4501,39 +4563,41 @@ def home_quick_pills():
     return f'<nav class="quick-pills" aria-label="Quick filters">{links}</nav>'
 
 
+def verified_discount_pct(mid, o):
+    """Largest verified % off vs a seller was-price or the 14-day typical. None if neither applies."""
+    if not o or usd(o) is None:
+        return None
+    pcts = []
+    if o.get("compare_at") and o["price"] and o["compare_at"] > o["price"]:
+        pcts.append((1 - o["price"] / o["compare_at"]) * 100)
+    typical = model_typical_usd(mid)
+    now = usd(o)
+    if typical and now is not None and typical > 0:
+        drop = (typical - now) / typical * 100
+        if drop >= 3:
+            pcts.append(drop)
+    return max(pcts) if pcts else None
+
+
+def from_price_html(mid, o):
+    """gg.deals-style From: price, plus a compact discount pill when a verified drop exists."""
+    if not o or usd(o) is None:
+        return '<div class="from-line"><span class="from-lbl">From:</span> <b class="from-price">Sold out</b></div>'
+    eu = o["currency"] != "USD"
+    price = f'{"≈ " if eu else ""}{money(usd(o))}'
+    pct = verified_discount_pct(mid, o)
+    pill = f'<span class="pct-pill">-{pct:.0f}%</span>' if pct else ""
+    return (f'<div class="from-line"><span class="from-lbl">From:</span> '
+            f'<b class="from-price">{price}</b>{pill}</div>')
+
+
 def popular_card(mid, rank, deal_mid=None):
-    st = STATS[mid]
     b = pick_price(mid)
-    deal_pill = '<span class="deal-pill">Deal of the day</span>' if deal_mid and mid == deal_mid else ""
-    badges = []
-    was = ""
-    if b:
-        eu = b["currency"] != "USD"
-        price = f'{"≈ " if eu else ""}{money(usd(b))}'
-        shop = esc(sname(b["seller"]))
-        status = badge("in_stock") if in_stock(b) else badge(b["stock_status"])
-        lo, _, first = model_price_low(mid)
-        if in_stock(b) and lo is not None and first is not None and usd(b) <= lo + 0.01 and (GEN - parse_t(first)).days >= 2:
-            badges.append('<span class="low-tag">Lowest we\'ve logged</span>')
-        typical = model_typical_usd(mid)
-        if typical and usd(b) is not None and typical > 0:
-            drop = (typical - usd(b)) / typical * 100
-            if drop >= 3:
-                badges.append(f'<span class="under-tag">{drop:.0f}% under typical</span>')
-        was = was_price_html(b)
-        buy = offer_link(b, "Buy ↗", cls="btn sm buy")
-    else:
-        low = st["low_any"]
-        price = "Sold out"
-        shop = f'Last listed at {esc(sname(low["seller"]))}' if low else ""
-        status = badge("out_of_stock")
-        buy = f'<a class="btn ghost sm" href="/models/{mid}/">See prices</a>'
-    return (f'<article class="card pop-card">{deal_pill}<span class="pop-rank">#{rank}</span>'
-            f'<a class="pop-img" href="/models/{mid}/" tabindex="-1" aria-hidden="true">{model_img(mid)}</a>'
+    return (f'<article class="card pop-card">'
+            f'<div class="pop-art{" photo" if mid in MODEL_IMG else ""}">{model_img(mid, lazy=rank > 5)}'
+            f'<span class="pop-rank">#{rank}</span></div>'
             f'<div class="pop-body"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<div class="pop-price"><b>{price}</b> <span>{"at " + shop if b else shop}</span></div>'
-            f'<div class="pop-meta">{status}{"".join(badges)}</div>{was}</div>'
-            f'<div class="pop-actions"><a class="btn ghost sm" href="/models/{mid}/">Compare</a>{buy}</div></article>')
+            f'{from_price_html(mid, b)}</div></article>')
 
 
 def deal_strip_html(rec):
@@ -4602,8 +4666,14 @@ def build_home():
     older_html = ('<p class="older">Older models: ' + " · ".join(
         f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
     cards = f"""<section id="popular" class="popular" aria-labelledby="h-popular">
-    <div class="sec-head"><h2 id="h-popular">Most Popular Miners</h2><a href="/miners/">All miners →</a></div>
-    <div class="pop-grid">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div>
+    <div class="pop-head">
+      <div class="pop-title"><h2 id="h-popular">Most Popular Miners</h2><a class="see-all" href="/miners/">SEE ALL ▸</a></div>
+      <div class="pop-nav" role="group" aria-label="Popular miners carousel">
+        <button type="button" class="pop-btn" data-pop-prev aria-label="Previous popular miners">←</button>
+        <button type="button" class="pop-btn" data-pop-next aria-label="Next popular miners">→</button>
+      </div>
+    </div>
+    <div class="pop-viewport"><div class="pop-track" id="pop-track">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div></div>
     {older_html}
   </section>""" + home_aff + dotd + home_price_drops_html() + (
         '<p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a> · '
@@ -4615,7 +4685,7 @@ def build_home():
            .replace("<!--CARDS-->", cards)
            .replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-bottom"', 1))
            .replace("<!--FOOTER-->", footer_html())
-           .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
+           .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n<script src="/popular.js" defer></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
            .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + FEEDBACK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
@@ -4707,8 +4777,12 @@ function cmp(so){return function(a,b){var A=a.dataset,B=b.dataset;
   if(so==='jth')return (+A.jth)-(+B.jth);
   var pa=A.price===''?1e9:+A.price,pb=B.price===''?1e9:+B.price;return (B.stock-A.stock)||(pa-pb);};}
 var VIEW_KEY='radar-miners-view';
-function setView(v){v=v==='table'?'table':'cards';try{localStorage.setItem(VIEW_KEY,v);}catch(e){}
- document.body.classList.toggle('miners-table',v==='table');
+var VIEWS={5:1,3:1,1:1,table:1};
+function normView(v){if(v==='cards'||v==null||v==='')return '5';return VIEWS[v]?String(v):'5';}
+function setView(v){v=normView(v);try{localStorage.setItem(VIEW_KEY,v);}catch(e){}
+ document.body.classList.add('miners-page');
+ document.body.classList.remove('miners-5','miners-3','miners-1','miners-table');
+ document.body.classList.add(v==='table'?'miners-table':'miners-'+v);
  if(grid)grid.hidden=v==='table';if(table)table.hidden=v!=='table';
  [].forEach.call(document.querySelectorAll('[data-view]'),function(b){var on=b.getAttribute('data-view')===v;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);});}
 function run(){var t=val('type'),pr=val('price'),pw=val('power'),out=val('outlet'),nz=val('noise'),mx=f.elements.max?f.elements.max.value:'',st=f.elements.stock.checked,so=f.elements.sort.value,shown=0;
@@ -4722,8 +4796,8 @@ function run(){var t=val('type'),pr=val('price'),pw=val('power'),out=val('outlet
 f.addEventListener('change',run);f.addEventListener('input',run);f.addEventListener('submit',function(e){e.preventDefault();});
 document.getElementById('mreset').addEventListener('click',function(){f.reset();run();});
 [].forEach.call(document.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-view'));});});
-var saved='cards';try{saved=localStorage.getItem(VIEW_KEY)||'cards';}catch(e){}
-if(q.get('view')==='table'||q.get('view')==='cards')saved=q.get('view');
+var saved='5';try{saved=localStorage.getItem(VIEW_KEY)||'5';}catch(e){}
+if(q.get('view'))saved=q.get('view');
 setView(saved);run();
 })();
 </script>"""
@@ -4765,7 +4839,6 @@ def build_miners():
     form = f"""<form id="mf" class="filters" hidden aria-label="Filter miners">
 <button type="button" class="ftoggle" id="mftoggle" aria-expanded="false" aria-controls="mfg">Filters: type, price, outlet, noise<span aria-hidden="true"></span></button>
 <div class="fgroups" id="mfg">{groups}
-<p class="hint outlet-help">{esc(OUTLET_NOTE)} Whisper is fanless or about 30 dB and under. Quiet is about 31–45 dB. Loud is above 45 dB. Noise figures are the maker's or seller's stated numbers; miners with no published figure hide when you pick a noise level.</p>
 <label class="maxprice">Max price <span class="rin">$<input type="number" name="max" inputmode="decimal" min="0" step="1" placeholder="Any" aria-label="Maximum price in US dollars"></span></label>
 </div>
 <div class="frow"><label class="tog"><input type="checkbox" name="stock" value="1" checked><span>In stock only</span></label>
@@ -4774,11 +4847,13 @@ def build_miners():
 <p class="meta" id="mcount" role="status" aria-live="polite"></p>
 </form>"""
     view = ('<div class="viewtog" role="group" aria-label="Catalog view">'
-            '<button type="button" data-view="cards" aria-pressed="true" class="on">Cards</button>'
+            '<button type="button" data-view="5" aria-pressed="true" class="on">5</button>'
+            '<button type="button" data-view="3" aria-pressed="false">3</button>'
+            '<button type="button" data-view="1" aria-pressed="false">1 Detailed</button>'
             '<button type="button" data-view="table" aria-pressed="false">Table</button></div>')
     older = [m for m in TRACKED if m in NOINDEX_MODELS]
     older_html = ('<p class="older">Older models: ' + " · ".join(f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' for m in older) + "</p>") if older else ""
-    cards = "".join(hub_card(m, heat=(m in HEAT_SET), attrs=card_data(m)) for m in ms)
+    cards = "".join(miners_card(m) for m in ms)
     rows = "".join(miner_table_row(m) for m in ms)
     table = (f'<div class="tablewrap miners-tablewrap" id="mtable" hidden><table class="miners-tbl">'
              f'<thead><tr><th>Miner</th><th class="num">Hashrate</th><th class="num">Watts</th><th>Outlet</th><th>Noise</th>'
@@ -4792,11 +4867,11 @@ def build_miners():
 {best_pills()}</header>
 {form}
 {view}
-{rate_box(anchor=True)}
+{rate_box(anchor=True, compact=True)}
 <section aria-label="Miners"><div class="cards" id="grid">{cards}</div>{table}{older_html}</section>
 <section class="guides-line"><p>By type: <a href="/solo-miners/">Solo miners</a> · <a href="/pool-miners/">Pool miners</a> · <a href="/heater-miners/">Heater miners</a></p>
 <p>New to this? <a href="/glossary/">Beginner glossary</a> · <a href="/guides/solo-vs-pool-mining/">Solo vs pool</a> · <a href="/guides/how-heater-miners-work/">How heater miners work</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/guides/bitcoin-mining-heat-your-home/">Mining to heat your home</a></p>
-<p class="hint">Hashrate and watts are the sellers' stated figures. Prices are before shipping and tax; euro and Canadian-dollar prices are converted as an estimate. Pool and power figures are estimates; {EARN_NOTE.lower()} {esc(OUTLET_NOTE)}</p></section>
+<p class="hint">Hashrate and watts are the sellers' stated figures. Prices are before shipping and tax; euro and Canadian-dollar prices are converted as an estimate. Pool and power figures are estimates; {EARN_NOTE.lower()}</p></section>
 </article>"""
     title = f"All home Bitcoin miners: prices and stock ({fmt_day(GEN)}) | Bitaxe Radar"
     desc = f"All {N_MODELS} home Bitcoin miners we track, Bitaxe to heaters: {n_in} listings in stock. Filter by outlet, noise, price and stock. Checked every 6 hours."

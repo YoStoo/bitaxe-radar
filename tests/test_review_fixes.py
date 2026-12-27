@@ -48,7 +48,7 @@ class ReviewFixes(unittest.TestCase):
 
     def test_home_picks_unique_spec_and_bitaxe_class(self):
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
-        self.assertGreaterEqual(len(mids), 6)
+        self.assertGreaterEqual(len(mids), 10)
         self.assertEqual(len(mids), len(set(mids)))
         self.assertEqual(mids[0], "bitaxe-gamma")
 

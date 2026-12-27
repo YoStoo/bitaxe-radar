@@ -30,7 +30,7 @@ class RadarUnclipped(unittest.TestCase):
         self.assertNotIn('class="radar-bg"', home)
         css = (SITE / "style.css").read_text()
         self.assertIn(".home-strip{", css)
-        self.assertIn(".pop-grid{", css)
+        self.assertIn(".pop-track{", css)
 
 
 class ThemeToggle(unittest.TestCase):
