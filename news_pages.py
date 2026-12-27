@@ -1,9 +1,56 @@
 """Load published mining-news posts from data/news.json for the banner and /news/ pages."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 NEWS_PATH = ROOT / "data" / "news.json"
+IMG_DIR = ROOT / "site" / "img" / "models"
+
+# Product photos already in the repo. Specific models first, then brand / category fallbacks.
+PRODUCT_COVERS = (
+    (r"nerdqaxe\+\+|nerdqaxe plus|nerdqaxe", "nerdqaxe-pp", "NerdQaxe++ four-chip solo Bitcoin miner"),
+    (r"nerdaxe gaia copper", "nerdaxe-gaia-copper-pro", "Nerdaxe Gaia Copper Pro Bitcoin miner"),
+    (r"nerdaxe gaia", "nerdaxe-gaia", "Nerdaxe Gaia solo Bitcoin miner"),
+    (r"nerdaxe", "nerdaxe-gamma", "Nerdaxe Gamma solo Bitcoin miner"),
+    (r"bitaxe gamma duo|gamma duo", "bitaxe-gamma-duo", "Bitaxe Gamma Duo dual-chip solo Bitcoin miner"),
+    (r"bitaxe gt|gamma turbo", "bitaxe-gt-801", "Bitaxe GT 801 solo Bitcoin miner"),
+    (r"bitaxe gamma hex|gamma hex", "bitaxe-gamma-hex", "Bitaxe Gamma Hex solo Bitcoin miner"),
+    (r"bitaxe touch", "bitaxe-touch", "Bitaxe Touch desk Bitcoin miner"),
+    (r"bitaxe supra", "bitaxe-supra", "Bitaxe Supra solo Bitcoin miner"),
+    (r"bitaxe ultra", "bitaxe-ultra", "Bitaxe Ultra solo Bitcoin miner"),
+    (r"bitaxe", "bitaxe-gamma", "Bitaxe Gamma solo Bitcoin miner"),
+    (r"avalon nano", "avalon-nano-3s", "Canaan Avalon Nano 3S desk Bitcoin miner"),
+    (r"avalon mini", "avalon-mini-3", "Canaan Avalon Mini 3 heater Bitcoin miner"),
+    (r"avalon q", "avalon-q", "Canaan Avalon Q home Bitcoin miner"),
+    (r"avalon", "avalon-nano-3s", "Canaan Avalon Nano 3S desk Bitcoin miner"),
+    (r"heatbit maxi", "heatbit-maxi", "Heatbit Maxi heater Bitcoin miner"),
+    (r"heatbit trio", "heatbit-trio", "Heatbit Trio heater Bitcoin miner"),
+    (r"heatbit canvas", "heatbit-canvas", "Heatbit Canvas heater Bitcoin miner"),
+    (r"heatbit", "heatbit-trio", "Heatbit Trio heater Bitcoin miner"),
+    (r"home heaters?|heater miners?|space heaters?", "heatbit-maxi", "Heatbit Maxi heater Bitcoin miner"),
+    (r"solo miners?", "bitaxe-gamma", "Bitaxe Gamma solo Bitcoin miner"),
+)
+
+PHOTO_SIZE = {
+    "bitaxe-gamma": (627, 864),
+    "bitaxe-gamma-duo": (606, 824),
+    "bitaxe-gt-801": (827, 864),
+    "bitaxe-gamma-hex": (796, 697),
+    "bitaxe-supra": (595, 864),
+    "bitaxe-ultra": (481, 800),
+    "bitaxe-touch": (463, 463),
+    "nerdaxe-gamma": (644, 864),
+    "nerdaxe-gaia": (752, 841),
+    "nerdaxe-gaia-copper-pro": (733, 749),
+    "nerdqaxe-pp": (463, 721),
+    "avalon-nano-3s": (800, 377),
+    "avalon-mini-3": (800, 560),
+    "avalon-q": (443, 800),
+    "heatbit-trio": (333, 800),
+    "heatbit-maxi": (311, 800),
+    "heatbit-canvas": (800, 714),
+}
 
 
 def load_news(path=None):
@@ -43,6 +90,268 @@ def banner_html(posts=None):
         f'<a class="news-read" href="/news/{slug}/">Read →</a>'
         "</div></div>"
     )
+
+
+def pretty_date(day):
+    from datetime import datetime
+    try:
+        d = datetime.strptime(day, "%Y-%m-%d")
+        return f"{d:%b} {d.day}, {d.year}"
+    except (TypeError, ValueError):
+        return day or ""
+
+
+def post_blob(post):
+    parts = [post.get("headline"), post.get("title"), post.get("summary"), post.get("source_title")]
+    parts.extend(post.get("body") or [])
+    return " ".join(str(p) for p in parts if p)
+
+
+def lead_blob(post):
+    parts = [post.get("headline"), post.get("title"), post.get("summary"), post.get("source_title")]
+    return " ".join(str(p) for p in parts if p)
+
+
+def topic_for(post):
+    """Short topic pill for a news tile."""
+    rules = (
+        (r"stratum|hijack|security alert|unencrypted", "Security"),
+        (r"regulat|draft notice|comment period|wider definition|proposes treating", "Regulation"),
+        (r"mining difficulty|difficulty (fell|falls|drop|cut|adjust)|difficult", "Difficulty"),
+        (r"hashrate|hash rate|exahash|petahash", "Hashrate"),
+        (r"mining pool|pool links?|\bpools?\b", "Pools"),
+        (r"energy|electric|power grid|\bgrid\b", "Energy"),
+        (r"block reward|halving", "Network"),
+        (r"heatbit|heater|avalon", "Home mining"),
+        (r"bitaxe|nerdqaxe|solo min", "Hardware"),
+    )
+    for blob in (lead_blob(post).lower(), post_blob(post).lower()):
+        for pat, label in rules:
+            if re.search(pat, blob):
+                return label
+    return "Mining"
+
+
+def match_product(post):
+    """Return (stem, alt) when a story names a tracked home miner or category."""
+    blob = post_blob(post)
+    best = None
+    for pat, stem, alt in PRODUCT_COVERS:
+        if not (IMG_DIR / f"{stem}.webp").exists():
+            continue
+        m = re.search(pat, blob, re.I)
+        if m and (best is None or m.start() < best[0]):
+            best = (m.start(), stem, alt)
+    return (best[1], best[2]) if best else None
+
+
+def art_kind(post):
+    for blob in (lead_blob(post).lower(), post_blob(post).lower()):
+        if re.search(r"stratum|hijack|security alert|unencrypted", blob):
+            return "pools"
+        if re.search(r"regulat|draft notice|comment period|wider definition|proposes treating", blob):
+            return "policy"
+        if re.search(r"mining difficulty|difficulty (fell|falls|drop|cut|adjust)|difficult", blob):
+            return "difficulty"
+        if re.search(r"\bpools?\b", blob):
+            return "pools"
+        if re.search(r"energy|electric|\bgrid\b", blob):
+            return "energy"
+        if re.search(r"hashrate|hash rate|\bblock\b", blob):
+            return "hash"
+    return "radar"
+
+
+def cover_html(post, *, eager=False):
+    """Copyright-safe cover: repo product photo, or original SVG editorial art."""
+    product = match_product(post)
+    if product:
+        stem, alt = product
+        w, h = PHOTO_SIZE.get(stem, (800, 800))
+        load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+        return (
+            f'<div class="news-cover news-cover-photo">'
+            f'<img src="/img/models/{stem}.webp" width="{w}" height="{h}" alt="{_esc(alt)}" {load}>'
+            f"</div>"
+        )
+    kind = art_kind(post)
+    return f'<div class="news-cover news-cover-art" data-art="{kind}">{_svg_art(kind, post.get("slug") or "news")}</div>'
+
+
+def tile_html(post, *, featured=False, index=0):
+    slug = post["slug"]
+    href = f"/news/{_esc(slug)}/"
+    title = post.get("title") or post["headline"]
+    source = post.get("source_name") or "the source"
+    src_url = post.get("source_url") or ""
+    date = post.get("date") or ""
+    topic = topic_for(post)
+    feat = " news-tile-featured" if featured else ""
+    src_link = ""
+    if src_url:
+        src_link = (
+            f'<a class="news-src-link" href="{_esc(src_url)}" rel="nofollow noopener" target="_blank">'
+            f"Read at {_esc(source)} →</a>"
+        )
+    return (
+        f'<article class="news-tile{feat}" style="--i:{index}">'
+        f'<a class="news-tile-main" href="{href}">'
+        f"{cover_html(post, eager=featured)}"
+        f'<div class="news-tile-body">'
+        f'<p class="news-tile-meta"><span class="news-topic">{_esc(topic)}</span>'
+        f'<time datetime="{_esc(date)}">{_esc(pretty_date(date))}</time></p>'
+        f"<h2>{_esc(title)}</h2>"
+        f'<p class="news-tile-recap">{_esc(post.get("summary") or "")}</p>'
+        f"</div></a>"
+        f'<p class="news-tile-src"><span>{_esc(source)}</span>{src_link}</p>'
+        f"</article>"
+    )
+
+
+def index_body(posts):
+    if not posts:
+        grid = '<p class="news-empty">No news posts yet.</p>'
+    else:
+        tiles = [tile_html(posts[0], featured=True, index=0)]
+        tiles.extend(tile_html(p, index=i) for i, p in enumerate(posts[1:], start=1))
+        grid = f'<div class="news-grid">{"".join(tiles)}</div>'
+    return f"""<article class="news-hub">
+<header class="hero news-hub-hero">
+<p class="news-kicker"><span class="news-pill">NEWS</span> Home mining desk</p>
+<h1>Bitcoin mining news</h1>
+<p class="lede">Short recaps of Bitcoin and home-mining stories, with the original source on every tile.</p>
+</header>
+{grid}
+</article>"""
+
+
+def article_cover(post):
+    return f'<div class="news-article-cover">{cover_html(post, eager=True)}</div>'
+
+
+def _svg_art(kind, slug):
+    sid = re.sub(r"[^a-z0-9]+", "", (slug or "news").lower())[:24] or "news"
+    arts = {
+        "difficulty": _svg_difficulty,
+        "pools": _svg_pools,
+        "policy": _svg_policy,
+        "energy": _svg_energy,
+        "hash": _svg_hash,
+        "radar": _svg_radar,
+    }
+    return arts.get(kind, _svg_radar)(sid)
+
+
+def _svg_difficulty(sid):
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="nd-{sid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13203a"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+<linearGradient id="nw-{sid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7931a"/><stop offset="1" stop-color="#ffb04d"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#nd-{sid})"/>
+<g fill="none" stroke="#2a3b5f" stroke-width="1">
+<path d="M48 72h544M48 132h544M48 192h544M48 252h544M48 312h544"/>
+<path d="M112 48v272M208 48v272M304 48v272M400 48v272M496 48v272"/>
+</g>
+<path class="news-wave" d="M56 118 C 120 108, 150 96, 196 128 S 280 210, 332 188 S 420 92, 476 148 S 560 250, 592 214" fill="none" stroke="url(#nw-{sid})" stroke-width="4" stroke-linecap="round"/>
+<path d="M56 118 C 120 108, 150 96, 196 128 S 280 210, 332 188 S 420 92, 476 148 S 560 250, 592 214 L592 312 L56 312 Z" fill="#f7931a" fill-opacity=".12"/>
+<g fill="#f7931a"><circle cx="196" cy="128" r="5"/><circle cx="332" cy="188" r="5"/><circle cx="476" cy="148" r="5"/><circle class="news-pulse" cx="592" cy="214" r="6"/></g>
+<g fill="none" stroke="#5b74a6" stroke-opacity=".45"><circle cx="548" cy="78" r="34"/><circle cx="548" cy="78" r="20"/><circle cx="548" cy="78" r="8"/></g>
+<path d="M548 78 L572 52 A34 34 0 0 1 580 70 Z" fill="#f7931a" fill-opacity=".45"/>
+</svg>'''
+
+
+def _svg_pools(sid):
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="np-{sid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#152444"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#np-{sid})"/>
+<g class="news-links" fill="none" stroke="#f7931a" stroke-opacity=".55" stroke-width="1.8" stroke-dasharray="6 8">
+<path d="M320 180 L168 96"/><path d="M320 180 L492 108"/><path d="M320 180 L142 250"/><path d="M320 180 L508 262"/><path d="M320 180 L320 78"/><path d="M320 180 L326 292"/>
+</g>
+<g fill="#1c2b4d" stroke="#5b74a6" stroke-width="2">
+<circle cx="168" cy="96" r="18"/><circle cx="492" cy="108" r="18"/><circle cx="142" cy="250" r="18"/>
+<circle cx="508" cy="262" r="18"/><circle cx="320" cy="78" r="16"/><circle cx="326" cy="292" r="16"/>
+</g>
+<circle cx="320" cy="180" r="34" fill="#18243f" stroke="#f7931a" stroke-width="3"/>
+<circle class="news-pulse" cx="320" cy="180" r="10" fill="#f7931a"/>
+<g fill="#8fb0ff"><circle cx="168" cy="96" r="5"/><circle cx="492" cy="108" r="5"/><circle cx="142" cy="250" r="5"/><circle cx="508" cy="262" r="5"/></g>
+</svg>'''
+
+
+def _svg_policy(sid):
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="nl-{sid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2b4d"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#nl-{sid})"/>
+<g fill="#18243f" stroke="#3a4d77" stroke-width="2">
+<rect x="92" y="78" width="150" height="204" rx="10"/>
+<rect x="246" y="58" width="150" height="224" rx="10"/>
+<rect x="400" y="96" width="150" height="186" rx="10"/>
+</g>
+<g fill="#f7931a" fill-opacity=".85">
+<rect x="116" y="112" width="102" height="8" rx="4"/><rect x="116" y="136" width="78" height="8" rx="4"/>
+<rect x="270" y="96" width="102" height="8" rx="4"/><rect x="270" y="120" width="86" height="8" rx="4"/>
+<rect x="424" y="130" width="102" height="8" rx="4"/>
+</g>
+<g fill="#5b74a6" fill-opacity=".55">
+<rect x="116" y="168" width="102" height="6" rx="3"/><rect x="116" y="186" width="90" height="6" rx="3"/>
+<rect x="270" y="152" width="102" height="6" rx="3"/><rect x="270" y="170" width="74" height="6" rx="3"/>
+<rect x="424" y="162" width="96" height="6" rx="3"/><rect x="424" y="180" width="70" height="6" rx="3"/>
+</g>
+<circle class="news-pulse" cx="320" cy="292" r="7" fill="#f7931a"/>
+</svg>'''
+
+
+def _svg_energy(sid):
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="ne-{sid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14233f"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#ne-{sid})"/>
+<g fill="none" stroke="#2f446c" stroke-width="2">
+<path d="M80 80h480M80 140h480M80 200h480M80 260h480"/>
+<path d="M140 50v260M240 50v260M340 50v260M440 50v260M540 50v260"/>
+</g>
+<path class="news-wave" d="M80 200 C 140 200, 150 120, 210 120 S 280 250, 340 210 S 410 90, 470 140 S 540 230, 560 180" fill="none" stroke="#f7931a" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#f7931a"><circle cx="210" cy="120" r="5"/><circle cx="340" cy="210" r="5"/><circle class="news-pulse" cx="470" cy="140" r="6"/></g>
+</svg>'''
+
+
+def _svg_hash(sid):
+    cells = []
+    for r in range(4):
+        for c in range(8):
+            x, y = 72 + c * 64, 68 + r * 58
+            glow = (r + c) % 5 == 0
+            fill = "#f7931a" if glow else "#1c2b4d"
+            op = ".9" if glow else "1"
+            cls = ' class="news-pulse"' if glow and r == 1 else ""
+            cells.append(f'<rect{cls} x="{x}" y="{y}" width="48" height="42" rx="8" fill="{fill}" fill-opacity="{op}" stroke="#3a4d77"/>')
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="nh-{sid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#152444"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#nh-{sid})"/>
+{"".join(cells)}
+</svg>'''
+
+
+def _svg_radar(sid):
+    return f'''<svg class="news-svg" viewBox="0 0 640 360" role="img" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="nr-{sid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13203a"/><stop offset="1" stop-color="#0b1222"/></linearGradient>
+</defs>
+<rect width="640" height="360" fill="url(#nr-{sid})"/>
+<g fill="none" stroke="#5b74a6" stroke-width="2" transform="translate(320 180)">
+<circle r="128"/><circle r="92"/><circle r="56"/><circle r="22"/>
+<path d="M0-128v256M-128 0h256" stroke-opacity=".45"/>
+</g>
+<path class="news-sweep" d="M320 180 L392 68 A128 128 0 0 1 438 118 Z" fill="#f7931a" fill-opacity=".5"/>
+<circle class="news-pulse" cx="392" cy="92" r="7" fill="#f7931a"/>
+</svg>'''
 
 
 def _esc(s):

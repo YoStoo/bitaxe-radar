@@ -87,6 +87,10 @@ class NewsPages(unittest.TestCase):
     def test_news_index_and_article(self):
         index = read("/news/")
         self.assertIn("<h1>Bitcoin mining news</h1>", index)
+        self.assertIn('class="news-grid"', index)
+        self.assertIn('class="news-tile news-tile-featured"', index)
+        self.assertNotIn("original wording", index)
+        self.assertNotIn("not a copy of the article", index)
         posts = sorted(NEWS["posts"], key=lambda p: p["date"], reverse=True)
         positions = [index.find(p["title"]) for p in posts]
         self.assertTrue(all(x >= 0 for x in positions))
@@ -94,11 +98,21 @@ class NewsPages(unittest.TestCase):
         post = posts[0]
         self.assertIn(post["summary"], index)
         self.assertIn(post["source_name"], index)
+        self.assertIn(f'Read at {post["source_name"]}', index)
+        self.assertIn(post["date"], index)
+        self.assertIn('class="news-cover', index)
+        self.assertNotRegex(index, r'<img[^>]+src="https?://')
+        for p in posts:
+            self.assertIn(f'href="/news/{p["slug"]}/"', index)
+            self.assertIn(p["source_url"], index)
+            self.assertNotIn("This recap is original wording", index)
         article = read(f"/news/{post['slug']}/")
         self.assertIn(post["title"], article)
         self.assertIn(post["source_url"], article)
         self.assertIn(post["source_name"], article)
-        self.assertIn("original wording", article)
+        self.assertNotIn("original wording", article)
+        self.assertNotIn("not a copy of that article", article)
+        self.assertIn('class="news-article-cover"', article)
         words = len(" ".join(post["body"]).split())
         self.assertGreaterEqual(words, 280)
         self.assertLessEqual(words, 480)
@@ -107,6 +121,18 @@ class NewsPages(unittest.TestCase):
         china = next(p for p in posts if p["slug"] == "china-wider-mining-definition")
         china_page = read(f"/news/{china['slug']}/")
         self.assertNotIn('class="news-tie"', china_page)
+        self.assertNotIn("original wording", china_page)
+
+    def test_news_tab_in_top_nav(self):
+        for path in ("/", "/news/", "/miners/", "/deals/", "/guides/"):
+            html = read(path)
+            nav = html.split('<nav aria-label="Main">', 1)[1].split("</nav>", 1)[0]
+            self.assertIn('href="/news/"', nav)
+            self.assertIn(">News</a>", nav)
+        news = read("/news/")
+        self.assertRegex(news, r'<a href="/news/"[^>]*aria-current="page"')
+        article = read(f"/news/{NEWS['posts'][0]['slug']}/")
+        self.assertRegex(article, r'<a href="/news/"[^>]*aria-current="page"')
 
     def test_news_in_footer_and_sitemap(self):
         foot = read("/").split("<footer")[1]
