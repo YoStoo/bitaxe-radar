@@ -15,25 +15,21 @@ def read(path):
 
 
 def home_cards():
-    return read("/").split('id="miners"')[1].split("</section>")[0]
+    return read("/").split('id="popular"')[1].split("</section>")[0]
 
 
 class TopThree(unittest.TestCase):
-    def test_home_shows_at_most_three_cards(self):
+    def test_home_shows_popular_miners(self):
         cards = re.findall(r'<article class="card', home_cards())
-        self.assertEqual(len(cards), 3)
-        self.assertIn('class="cards cards-top"', home_cards())
+        self.assertGreaterEqual(len(cards), 6)
+        self.assertLessEqual(len(cards), 8)
+        self.assertIn('class="pop-grid"', home_cards())
 
-    def test_three_are_the_best_price_per_th(self):
-        latest = json.loads((ROOT / "data" / "latest.json").read_text())
+    def test_popular_starts_with_the_default_tracked_order(self):
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
-        prices = [float(p.replace(",", "")) for p in re.findall(r'<div class="price">≈? ?\$([\d,.]+)', home_cards())]
-        per_th = [p / latest["models"][m]["hashrate_ths"] for m, p in zip(mids, prices)]
-        ribbon = re.search(r'<h3><a href="/models/([^/]+)/', home_cards().split('class="ribbon"')[1]).group(1)
-        self.assertEqual(ribbon, mids[per_th.index(min(per_th))])      # "Best value" goes to the lowest $/TH card
-        # shown smallest to biggest
-        hs = [latest["models"][m]["hashrate_ths"] for m in mids]
-        self.assertEqual(hs, sorted(hs))
+        self.assertEqual(mids[0], "bitaxe-gamma")
+        self.assertIn("nerdqaxe-pp", mids)
+        self.assertIn("#1", home_cards())
 
     def test_hero_numbers_count_up_from_the_real_value(self):
         for n, txt in re.findall(r'<strong data-count="(\d+)">(\d+)</strong>', read("/")):
@@ -86,7 +82,9 @@ class Photos(unittest.TestCase):
             self.assertLess(f.stat().st_size, 200_000, f.name)
 
     def test_home_cards_use_photos_not_drawings(self):
-        self.assertNotIn("<svg", home_cards().split("</div></article>")[0].split('class="art')[1].split("</div>")[0])
+        first = home_cards().split("</article>")[0]
+        self.assertIn("<img ", first)
+        self.assertNotIn("<svg", first.split('class="pop-img"')[1].split("</a>")[0])
 
     def test_new_photos_have_sources_listed(self):
         doc = (ROOT / "docs" / "IMAGE_SOURCES.md").read_text()

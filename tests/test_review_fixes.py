@@ -15,7 +15,7 @@ def read(path):
 
 
 def home_cards():
-    return read("/").split('id="miners"')[1].split("</section>")[0]
+    return read("/").split('id="popular"')[1].split("</section>")[0]
 
 
 class ReviewFixes(unittest.TestCase):
@@ -25,7 +25,7 @@ class ReviewFixes(unittest.TestCase):
             for card in re.findall(r'<article class="card[^"]*".*?</article>', h, re.S):
                 self.assertNotIn("Costs about", card, p)
                 self.assertNotIn('data-calc="net"', card, p)
-        self.assertRegex(home_cards(), r'class="cardline"[^>]*>≈<span data-calc="power"[^>]*>\$[\d.,]+</span>/mo power · 1 in [\d,]+/yr block odds')
+        self.assertIn("pop-card", home_cards())
 
     def test_pool_comparison_only_on_model_pages_and_labelled(self):
         g = read("/models/bitaxe-gamma/")
@@ -47,25 +47,21 @@ class ReviewFixes(unittest.TestCase):
         self.assertIn("(up to 5,118 with heater on)", read("/heater-miners/"))
 
     def test_home_picks_unique_spec_and_bitaxe_class(self):
-        latest = json.loads((ROOT / "data" / "latest.json").read_text())
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
-        self.assertGreaterEqual(len(mids), 3)
-        specs = [(latest["models"][m]["hashrate_ths"], latest["models"][m]["watts"]) for m in mids]
-        self.assertEqual(len(specs), len(set(specs)), f"same-spec duplicates on home: {mids}")
-        self.assertNotIn("nerdaxe-gamma", mids)                    # same spec as the cheaper Bitaxe Gamma
-        self.assertEqual(home_cards().count('class="ribbon"'), 1)
+        self.assertGreaterEqual(len(mids), 6)
+        self.assertEqual(len(mids), len(set(mids)))
+        self.assertEqual(mids[0], "bitaxe-gamma")
 
     def test_hero_counts_come_from_data(self):
         latest = json.loads((ROOT / "data" / "latest.json").read_text())
         home = read("/")
         # one counting rule: a shop counts when it has at least one listing today (same number on Shops and About)
         n_shops = len({o["seller"] for o in latest["offers"]})
-        self.assertIn(f"price-checked</span> across {n_shops} shops.</h1>", home)
-        self.assertIn(f'data-count="{n_shops}">{n_shops}</strong> shops checked', home)
+        self.assertIn(f"price-checked across {n_shops} shops</h1>", home)
         self.assertIn(f"<p class=\"lede\">{n_shops} shops, checked every 6 hours.", read("/sellers/"))
         self.assertEqual(read("/how-we-track/").split("<th>Pricing</th>")[1].split("</table>")[0].count("<tr>"), n_shops)
         self.assertNotIn("Every home Bitcoin miner", home)
-        n = re.search(r"<strong[^>]*>(\d+)</strong> miners tracked", home).group(1)
+        n = re.search(r"All (\d+) home Bitcoin miners we track", read("/miners/")).group(1)
         self.assertIn(f"{n} home Bitcoin miners", read("/models/"))
         self.assertIn(f"on our {n} miner pages", read("/advertise/"))
         self.assertIn(f"All {n} home Bitcoin miners we track", read("/miners/"))

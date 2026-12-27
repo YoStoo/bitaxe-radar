@@ -17,17 +17,19 @@ class HomepageSignupCta(unittest.TestCase):
     def setUpClass(cls):
         cls.home = read("/")
 
-    def test_signup_cta_is_near_the_top_before_miner_cards(self):
-        hero = self.home.find('class="home-hero"')
+    def test_signup_cta_is_near_the_bottom_after_miner_cards(self):
+        strip = self.home.find('class="home-strip"')
         alerts = self.home.find('id="alerts"')
-        cards = self.home.find('id="miners"')
-        self.assertGreater(hero, -1)
+        cards = self.home.find('id="popular"')
+        footer = self.home.find("<footer")
+        self.assertGreater(strip, -1)
         self.assertGreater(alerts, -1)
         self.assertGreater(cards, -1)
-        self.assertLess(hero, alerts, "signup CTA should sit under the hero")
-        self.assertLess(alerts, cards, "signup CTA should appear before the main miner cards")
+        self.assertLess(strip, cards, "popular miners should sit under the compact strip")
+        self.assertLess(cards, alerts, "signup CTA should appear after the popular miners")
+        self.assertLess(alerts, footer, "signup CTA should sit just above the footer")
         self.assertIn('id="signup"', self.home)
-        self.assertIn("signup-top", self.home)
+        self.assertIn("signup-bottom", self.home)
         self.assertIn("Get an email when the price drops", self.home)
 
     def test_homepage_has_one_working_signup_form_and_unique_ids(self):
