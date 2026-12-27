@@ -4801,7 +4801,7 @@ FILTERS = [("type", "Type", [("", "All"), ("solo", "Solo"), ("pool", "Pool"), ("
            ("price", "Price", [("", "Any"), ("0-100", "Under $100"), ("100-300", "$100–300"), ("300-1000", "$300–1,000"), ("1000-", "$1,000+")]),
            ("power", "Power", [("", "Any"), ("0-100", "Under 100 W"), ("100-500", "100–500 W"), ("500-", "500 W+")]),
            ("outlet", "Which outlet do you have?", [("", "All"), ("120", "Standard 120V wall outlet"), ("240", "240V dedicated circuit")]),
-           ("noise", "Noise level", [("", "Any"), ("whisper", "Whisper"), ("quiet", "Quiet"), ("loud", "Loud")])]
+           ("noise", "Noise level", [("", "Any"), ("whisper", "Whisper"), ("quiet", "Quiet"), ("bedroom", "Quiet / Bedroom"), ("loud", "Loud")])]
 
 MINERS_JS = """<script>
 (function(){
@@ -4816,7 +4816,8 @@ tg.addEventListener('click',function(){openF(!f.classList.contains('fopen'));});
 if(q.get('type')||q.get('price')||q.get('power')||q.get('outlet')||q.get('noise')||q.get('max')||location.hash==='#rate')openF(true);
 function rng(v,x){if(!v)return true;if(x==='')return false;var p=v.split('-');x=+x;return x>=+p[0]&&(p[1]===''||x<+p[1]);}
 function val(k){var el=f.querySelector('[name="'+k+'"]:checked');return el?el.value:'';}
-function match(d,t,pr,pw,out,nz,mx,st){return (!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!out||d.outlet===out)&&(!nz||d.noise===nz)&&(mx===''||(d.price!==''&&+d.price<=+mx))&&(!st||d.stock==='2');}
+function noiseOk(nz,cls){if(!nz)return true;if(nz==='bedroom')return cls==='whisper'||cls==='quiet';return cls===nz;}
+function match(d,t,pr,pw,out,nz,mx,st){return (!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!out||d.outlet===out)&&noiseOk(nz,d.noise)&&(mx===''||(d.price!==''&&+d.price<=+mx))&&(!st||d.stock==='2');}
 function cmp(so){return function(a,b){var A=a.dataset,B=b.dataset;
   if(so==='th')return (+B.th)-(+A.th);
   if(so==='quiet'){var da=A.db===''?1e9:+A.db,db=B.db===''?1e9:+B.db;return da-db||(+A.w)-(+B.w);}
