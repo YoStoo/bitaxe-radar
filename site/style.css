@@ -41,6 +41,20 @@ img,svg{max-width:100%}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:6px 10px;z-index:9}
 :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 
+/* ---- slim news banner (above the header) ---- */
+.news-bar{background:var(--panel2);border-bottom:1px solid var(--line);color:var(--text)}
+.news-bar-inner{display:flex;align-items:center;gap:10px;min-height:36px;padding-top:6px;padding-bottom:6px}
+.news-pill{flex:0 0 auto;display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;letter-spacing:.06em}
+.news-headline{flex:1 1 auto;min-width:0;color:var(--text);text-decoration:none;font-size:13.5px;font-weight:650;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news-headline:hover{color:var(--accent-text)}
+.news-read{flex:0 0 auto;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.news-read:hover{color:var(--accent-text)}
+html[data-theme="light"] .news-bar{background:#eef2f9}
+@media (max-width:700px){
+  .news-bar-inner{flex-wrap:wrap;gap:6px 8px;min-height:0}
+  .news-headline{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+
 /* ---- header ---- */
 .top{position:sticky;top:0;z-index:10;background:var(--top-bg);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
@@ -1273,7 +1287,16 @@ table.offers.slim td.price-cell{white-space:nowrap}
 .before-buy b{display:inline-flex;align-items:center;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .bb-chip{display:flex;flex-direction:column;gap:2px;min-width:0;padding:6px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:650;line-height:1.3}
 .bb-chip small{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.about-shops{margin:8px 0 4px}
+.shop-info-row{margin-top:2px}
+.shop-info{color:var(--muted);font-size:12px;font-weight:650;text-decoration:none}
+.shop-info:hover{color:var(--text);text-decoration:underline}
+.shop-facts th{width:34%;text-align:left;color:var(--muted);font-weight:700}
+.news-article p{max-width:68ch}
+.news-kicker{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--muted);font-size:13.5px}
+.news-source{color:var(--muted);font-size:14.5px}
+.news-tie{margin:18px 0;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.news-tie p{margin:0 0 8px}
+.news-list a span{display:block}
 #radar-feedback{position:fixed;left:18px;bottom:18px;z-index:59;width:min(280px,calc(100vw - 96px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:0 12px 32px var(--shadow);animation:fb-in .35s ease-out}
 #radar-feedback[hidden]{display:none}
 #radar-feedback .fb-q{margin:0 22px 10px 0;font-weight:700;font-size:14.5px;line-height:1.35}

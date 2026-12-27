@@ -1,0 +1,68 @@
+{
+  "updated_at": "2026-12-27T22:10:00Z",
+  "posts": [
+    {
+      "slug": "difficulty-drops-2026-first-down-year",
+      "date": "2026-12-27",
+      "headline": "Difficulty falls; 2026 first down year",
+      "title": "Bitcoin difficulty drops, and 2026 may end lower than it started",
+      "summary": "A 5.94% difficulty cut on Dec. 27 put 2026 on track to be the first year the network ends easier to mine than it began.",
+      "source_name": "The Block",
+      "source_title": "Bitcoin mining difficulty drops 5.9%, making 2026 its first down year ever",
+      "source_url": "https://www.theblock.co/news/ecosystems/2026-12-27-bitcoin-mining-difficulty-drops-5-9-making-2026-its-first-down-year-ever-457880",
+      "body": [
+        "Bitcoin's mining difficulty fell 5.94% on Sunday, December 27, 2026. The Block reported that the change landed at block 981,792, with difficulty moving from 134.68 trillion to 126.67 trillion, citing Mempool data. That reading is about 14.6% below the 148.26 trillion level where the year began. If it holds, 2026 would be the first calendar year on record in which difficulty ends lower than it started. The next adjustment is expected around January 10.",
+        "Difficulty is Bitcoin's way of keeping new blocks about ten minutes apart. Every 2,016 blocks, roughly two weeks, the network checks how long the last stretch took. If machines have switched off and blocks arrived slowly, the next stretch gets easier. If blocks came too fast, it gets harder. The Block noted that difficulty had risen in every calendar year since 2009, including 2021, when China's mining ban caused a sharp mid-year drop but the year still finished higher.",
+        "This year's path has been uneven. The Block counted 14 negative adjustments out of 26, more than in any earlier year. Sunday's cut was not a new yearly low: difficulty fell to 124.93 trillion in June. As recently as October 29 it had climbed back to 148.36 trillion. Since then the network saw drops of 9.13%, 7.18%, and now 5.94%, with a 7.61% rise in late November in between. Average hashrate over the prior seven days was about 859 EH/s, roughly 20% below the same time last year.",
+        "The pressure behind those shutdowns is economic. The Block said bitcoin was trading near $49,700, down about 43% over the past year. It cited a November JPMorgan estimate that producing one bitcoin cost about $86,000. Hashprice, Luxor's measure of expected mining revenue per unit of computing power, hit an intraday low of $18.27 per petahash per day on December 5 and had recovered to about $25. Ten major mining companies sold an estimated 17,021 BTC between December 1 and 22, the highest monthly total in data going back to 2018, according to an analyst post cited by The Block.",
+        "For someone running a miner at home, a lower difficulty means the same hashrate earns a bit more bitcoin than it did the week before. The Block said remaining miners should now earn about 6.3% more bitcoin for the same computing power. That is a small change in a lottery, not a reason to treat a desk miner as income. Electricity still has to be paid either way, and the chance of finding a block alone stays tiny. Check the original report for the charts and yearly comparison."
+      ],
+      "tie_in": {
+        "href": "/solo-odds/",
+        "label": "Check today's solo odds",
+        "text": "A lower difficulty slightly raises the chance that a given hashrate finds a block. It does not turn solo mining into a paycheck. The solo odds calculator uses the live network numbers."
+      }
+    },
+    {
+      "slug": "china-wider-mining-definition",
+      "date": "2026-12-23",
+      "headline": "China draft widens mining to rigs",
+      "title": "China proposes treating miner production, sales, and repairs as mining",
+      "summary": "A draft from China's planning agency would stretch the mining definition to hardware makers, repair shops, and pools. Comments run through January 21, 2027.",
+      "source_name": "Bitcoin Magazine",
+      "source_title": "China Proposes Wider Definition of Crypto Mining That Covers Rig Production, Sales and Repairs",
+      "source_url": "https://bitcoinmagazine.com/news/china-proposes-wider-crypto-mining",
+      "body": [
+        "China's National Development and Reform Commission released a draft notice on December 22, 2026, that would define cryptocurrency mining to include the import, production, sale, storage, repair, and modification of mining machines. Bitcoin Magazine reported that the draft is open for public comment from December 22, 2026, to January 21, 2027. The agency said it drafted the notice with other departments to further prevent and address risks related to virtual currencies.",
+        "The proposal matters outside China because a few manufacturers supply most of the world's bitcoin mining hardware. Bitcoin Magazine, citing Reuters, said Bitmain, Canaan, and MicroBT build over 90% of global mining rigs. A wider legal definition could pull those companies' remaining work in China, including repair and storage, into rules that have targeted mining operations since 2021.",
+        "Under the draft, mining activities cover the processes, equipment, and devices involved in producing virtual currencies. The listed machine-related steps are import, transfer, production, sale, use, storage, repair, and modification. The definition also names setting up, operating, and maintaining mining pools, and running mining programs. A mining machine is described as hardware dedicated to proof-of-work networks. A mining pool is described as a service that pools computing power, hands out work, and splits rewards by each member's share.",
+        "The phrase \"including but not limited to\" leaves room for regulators to treat other hardware-related work as mining. The draft does not set penalties or an enforcement timeline, and it stays a proposal until the comment period ends. China's campaign against mining began in 2021, when officials called for a ban on new projects. Mining was later added to the eliminated category of the industry catalogue. Bitcoin Magazine also noted a February 2026 notice that told provincial governments to shut existing projects and bar domestic sale of mining rigs by producers.",
+        "Mining inside China did not disappear after 2021. Bitcoin Magazine cited Hashrate Index estimates that China held 11.7% of global bitcoin hashrate in a Q4 2026 heatmap, behind the United States and Russia. Hardware demand has been weak: Canaan said in November that product sales revenue fell 96% from a year earlier. The planning agency has not said when it will publish a final notice after comments close. For a home miner buying a finished machine from a shop outside China, this draft is background, not a checkout rule. It is still worth watching, because the machines on those shelves mostly come from a supply chain this proposal would touch."
+      ],
+      "tie_in": null
+    },
+    {
+      "slug": "stratum-v1-hashrate-hijacking",
+      "date": "2026-11-25",
+      "headline": "Unencrypted pool links can leak hashrate",
+      "title": "Braiins warns that plain Stratum V1 pool links can be hijacked",
+      "summary": "Braiins reported a November attack that rerouted miners on unencrypted pool connections to an imposter server, without breaking into the miners or the pool.",
+      "source_name": "Braiins",
+      "source_title": "SECURITY ALERT: Bitcoin Hashrate Hijacking Detected on Stratum V1",
+      "source_url": "https://braiins.com/blog/bitcoin-hashrate-hijacking-unencrypted-stratum-v1",
+      "body": [
+        "In November 2026, someone stole mining work from bitcoin miners without breaking into the miners or the pool. Braiins published a security alert on November 25 describing the incident. The attacker rerouted internet traffic so that machines using unencrypted Stratum V1 connections talked to an imposter server. Braiins said its own services were not compromised. The weak point was the plain-text link between miner and pool.",
+        "Stratum V1, the older pool protocol, sends messages in plain text. A miner on that protocol cannot check that the other end of the connection is really the pool. Braiins noted that this has been true since the protocol appeared in 2012, and that a similar routing trick was documented in 2014. What changed, Braiins said, is scale. On November 20, more than a thousand mining sites across hundreds of networks lost their pool connection in the same second.",
+        "The pattern in the logs was consistent. Affected miners received a network reset, reconnected to the same hostname and IP address, and then saw share difficulty climb far above anything the real pool would set. The machines kept hashing. The pool dashboard showed zero hashrate. DNS was not changed. A different server answered on the hijacked route, accepted any username, and handed out real jobs while crediting the work to the attacker's pool account.",
+        "Braiins traced the November 20 wave to a forged internet route: a more specific block of addresses was announced, and networks that do not check route ownership sent miner traffic to the attacker. The owner of the address block said it never announced that route. Braiins said the attack is still a live threat for any miner whose pool URL starts with stratum+tcp://, including backup pool entries.",
+        "The fixes Braiins listed are Stratum V2, or Stratum V1 over TLS on firmware that actually checks the pool's certificate. Miners that can do neither can sit behind a small proxy on the local network. A TLS checkbox is not enough if the firmware still accepts a bad certificate. Encryption does not stop the connection from being cut; it stops the miner from working for a server that cannot prove it is the pool.",
+        "A home Bitaxe or NerdQaxe is a small target compared with a warehouse, but it uses the same kind of pool URL. If the miner hashes and the pool page stays empty, that mismatch is worth checking. Braiins said its pool never sets share difficulty above 16,777,216, so much higher values in a log are a clue that the miner is not talking to the real pool. Read the original alert for the packet-level timeline and the setup steps for each connection type."
+      ],
+      "tie_in": {
+        "href": "/guides/bitaxe-monitoring-apps/",
+        "label": "See monitoring apps",
+        "text": "A miner can look healthy on its own screen while the pool sees nothing. A monitoring app, plus the pool dashboard, is how you notice that gap."
+      }
+    }
+  ]
+}

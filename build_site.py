@@ -9,6 +9,8 @@ Outputs
   site/models/<id>/index.html       one pre-rendered page per tracked model
   site/compare/<a>-vs-<b>/          model-vs-model pages
   site/sellers/<id>/                one page per tracked seller
+  site/shops/, site/shops/<slug>/   shop directory and per-shop info pages
+  site/news/, site/news/<slug>/     mining news list and recap articles (data/news.json)
   site/where-to-buy-bitaxe/, site/in-stock/, site/deals/, site/how-we-track/, site/evals/, site/advertise/
   site/deals/daily/                 deal of the day archive (data/deals_history.json, written by `python3 -m deal_agent`)
   site/sitemap.xml, site/robots.txt, site/404.html
@@ -30,8 +32,10 @@ import earnings as E
 import glossary as GLOSS
 import guide_kit as G
 import model_unique
+import news_pages as NEWS
 import newsletter as NL
 import newlows
+import shop_info as SHOPS
 import sitemap_lastmod
 from deal_agent import render as DOTD   # deal of the day (AI agent output, checked; docs/DEAL_AGENT.md)
 
@@ -741,32 +745,6 @@ def before_buy_strip(mid):
     return f'<div class="before-buy" aria-label="Before you buy"><b>Before you buy</b>{items}</div>'
 
 
-def about_shops_note(offers):
-    """Collapsible verified shop facts for the shops on this price table. No invented policies."""
-    sids = []
-    for o in offers:
-        if o["seller"] not in sids:
-            sids.append(o["seller"])
-    if not sids:
-        return ""
-    items = []
-    for sid in sids:
-        facts = SELLER_FACTS.get(sid, {})
-        bits = [UX.shipping_note(sid)]
-        if facts.get("ships"):
-            bits.append("Ships from " + facts["ships"])
-        else:
-            bits.append("Ships-from place not stated on the shop's pages")
-        if facts.get("warranty"):
-            bits.append("Warranty: " + facts["warranty"])
-        if facts.get("returns"):
-            bits.append("Returns: " + facts["returns"])
-        items.append(f'<li><strong>{esc(sname(sid))}</strong>: {esc(". ".join(bits))}.</li>')
-    return ('<details class="about-shops"><summary>About these shops</summary>'
-            '<p>Only facts we already verified from each shop\'s own pages. If a warranty or return window is missing, we could not find it stated.</p>'
-            f'<ul>{"".join(items)}</ul></details>')
-
-
 def outlet_chip(mid):
     m = MODELS[mid]
     kind = UX.outlet_kind(m)
@@ -1058,8 +1036,9 @@ def header_html(path=""):
     nav = "".join(f'<a href="{p}"{cur(p)}>' + (f'<span class="hide-sm">{esc(n)}</span><span class="show-sm">{esc(sm)}</span>' if sm != n else esc(n)) + "</a>"
                   for p, n, sm in NAV) + ('<a class="nav-cta" href="/alerts/"' + (' aria-current="page"' if path == "/alerts/" else "")
                                          + '><span class="hide-sm">Price alerts</span><span class="show-sm">Alerts</span></a>')
+    banner = NEWS.banner_html()
     return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap">
+{banner}<header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Bitaxe Radar home">{WORDMARK}</a>
   <nav aria-label="Main">{nav}</nav>
   {THEME_TOGGLE}
@@ -1069,7 +1048,8 @@ def header_html(path=""):
 FOOT_GROUPS = [
     ("Miners", [("/miners/", "All miners"), ("/solo-miners/", "Solo miners"), ("/pool-miners/", "Pool miners"), ("/heater-miners/", "Heater miners"),
                 ("/solo-odds/", "Solo odds"), ("/solo-wins/", "Solo wins"), ("/heat-calculator/", "Room heat calculator"), ("/deals/", "Deals"), ("/price-per-th/", "Price per TH/s"), ("/in-stock/", "In stock now"), ("/find-my-miner/", "Find my miner")]),
-    ("Help", [("/guides/", "Guides"), ("/glossary/", "Glossary"), ("/best/", "Best for…"), ("/compare/", "Compare"), ("/sellers/", "Shops"),
+    ("Help", [("/guides/", "Guides"), ("/glossary/", "Glossary"), ("/best/", "Best for…"), ("/compare/", "Compare"), ("/shops/", "Shops"),
+              ("/sellers/", "Shop prices"), ("/news/", "News"),
               ("/where-to-buy-bitaxe/", "Where to buy"), ("/alerts/", "Price alerts"), ("/newsletter/", "Newsletter"), ("/faq/", "FAQ")]),
     ("About", [("/how-we-track/", "About & how we track"), ("/evals/", "Eval scores"), ("/advertise/", "Advertise"), (f"mailto:{CONTACT}", CONTACT)]),
 ]
@@ -1179,12 +1159,14 @@ def offers_table(offers, *, show_model=False, best_id=None, slim=False):
         stale = '<div class="stale">may be out of date</div>' if o.get("stale") else ""
         first = (f'<td class="model-cell"><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>' if show_model else "")
         ship = shipping_html(o["seller"])
+        info = SHOPS.shop_info_link(o["seller"])
+        info_html = f'<div class="shop-info-row">{info}</div>' if info else ""
         if slim:
-            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{ship}</td>'
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{info_html}{ship}</td>'
                         f'<td class="num price-cell">{cur}{approx}{cmp_at}</td>'
                         f'<td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
         else:
-            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}</td>'
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{info_html}</td>'
                         f'<td class="num price-cell">{cur}{approx}{cmp_at}{ship}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
                         f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
     if slim:
@@ -1582,8 +1564,7 @@ def build_model_page(mid):
 <section aria-labelledby="h-offers"><h2 id="h-offers">Prices by shop</h2>
 {offers_html}
 {before_buy_strip(mid)}
-{about_shops_note(st["offers"])}
-<p class="hint">Before shipping and tax. Each row shows a shipping note and, when the shop stated it, where that shop ships from. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
+<p class="hint">Before shipping and tax. Each row shows a shipping note and, when the shop stated it, where that shop ships from. Shop info opens that shop's page. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
 {SPONSOR_SLOT}
 <section aria-labelledby="h-hist"><h2 id="h-hist">Price history</h2>{hist_html}</section>
 {signup_html(mid)}
@@ -2707,6 +2688,8 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
 - [All guides]({BASE}/guides/)
 - [Beginner glossary]({BASE}/glossary/)
 - [All shops we check]({BASE}/sellers/)
+- [Shop info pages]({BASE}/shops/)
+- [Bitcoin mining news]({BASE}/news/)
 
 ## Optional
 - [Full details for every miner]({BASE}/llms-full.txt)
@@ -5112,6 +5095,157 @@ def enrich_ask_data():
     print("enriched site/data.js with shop and setup facts")
 
 
+def shop_fact_rows(sid):
+    """Verified shop facts only. Missing warranty or returns stay 'Not stated'."""
+    facts = SELLER_FACTS.get(sid, {})
+    nf = "Not stated"
+    rows = [
+        ("Ships from", facts.get("ships") or nf),
+        ("Shipping", UX.shipping_note(sid)),
+        ("Warranty", facts.get("warranty") or nf),
+        ("Returns", facts.get("returns") or nf),
+    ]
+    return rows
+
+
+def build_shop_pages():
+    """ /shops/ directory and one /shops/<slug>/ page per tracked shop. """
+    cards = []
+    for sid, s in SELLERS.items():
+        slug = SHOPS.slug_for(sid)
+        if not slug:
+            continue
+        path = f"/shops/{slug}/"
+        cp = SELLER_COPY.get(sid, {})
+        facts = SELLER_FACTS.get(sid, {})
+        offs = sorted([o for o in OFFERS if o["seller"] == sid], key=lambda o: (not in_stock(o), usd(o) if usd(o) is not None else 1e9))
+        n_in = sum(1 for o in offs if in_stock(o))
+        ships = facts.get("ships") or "Ships-from place not stated"
+        cards.append(
+            f'<li><a class="shop" href="{path}"><b>{esc(s["name"])}</b>'
+            f'<span>{esc(ships)} · {plural(len({o["model"] for o in offs}), "miner")} · {n_in} in stock</span></a></li>'
+        )
+        fact_html = "".join(f"<tr><th scope=\"row\">{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in shop_fact_rows(sid))
+        src = facts.get("src")
+        src_txt = (f'<p class="hint">Policy source: <a href="{esc(src)}" rel="nofollow noopener" target="_blank">{esc(s["name"])} policy page</a>.</p>'
+                   if src else '<p class="hint">If a warranty or return window says Not stated, we could not find it on the shop\'s own pages.</p>')
+        notes = "".join(f"<li>{esc(n)}</li>" for n in cp.get("notes") or [])
+        about = cp.get("about") or f"{s['name']} is one of the shops Bitaxe Radar checks every 6 hours."
+        aff = aff_param(sid)
+        aff_txt = (f'<p class="hint">Links to {esc(s["name"])} are affiliate links: if you buy after clicking, we may earn a commission at no extra cost to you. It never changes how we rank prices.</p>'
+                   if aff else "")
+        rows = []
+        for o in offs:
+            cur = money(o["price"], o["currency"])
+            approx = f'<div class="cfg">≈ {money(usd(o))}</div>' if o["currency"] != "USD" and usd(o) is not None else ""
+            rows.append(
+                f'<tr><td><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>'
+                f'<td class="num">{cur}{approx}<div class="ship-note">{esc(UX.shipping_note(sid))}</div></td>'
+                f'<td>{badge(o["stock_status"])}</td>'
+                f'<td class="buy-cell">{offer_link(o, "Buy")}</td></tr>'
+            )
+        if rows:
+            tbl = ('<div class="tablewrap"><table class="offers"><thead><tr><th>Miner</th><th class="num">Price</th><th>Stock</th>'
+                   f'<th><span class="sr">Buy</span></th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+        else:
+            tbl = "<p>No tracked miners are listed at this shop right now.</p>"
+        seller_more = (f'<p><a href="/sellers/{sid}/">Price log and rank versus other shops →</a></p>'
+                       if sid in BUILT_SELLERS else "")
+        title = f"{s['name']} — Shipping, Returns & Live Miner Prices | Bitaxe Radar"
+        desc = (f"{s['name']}: where it ships from, warranty and returns when the shop stated them, "
+                f"and live prices for {len(offs)} tracked miners.")
+        body = f"""<article>
+<header class="hero"><h1>{esc(s['name'])}</h1>
+<p class="lede">{esc(about)}</p>
+<p class="meta">{plural(len(offs), "tracked miner")} · {n_in} in stock · checked {tag_time(latest["generated_at"])}</p></header>
+<section aria-labelledby="h-f"><h2 id="h-f">Shipping, warranty, and returns</h2>
+<div class="tablewrap"><table class="facts shop-facts"><tbody>{fact_html}</tbody></table></div>
+{src_txt}
+<p>Official site: {store_link(sid)}</p>
+{aff_txt}</section>
+<section aria-labelledby="h-n"><h2 id="h-n">Good to know</h2>
+<ul>{notes or "<li>Check the shop's own pages for shipping time and plug type before you pay.</li>"}</ul>
+<p class="hint">Check the shop's own shipping, warranty and return pages before you pay. We never invent a shipping price.</p></section>
+<section aria-labelledby="h-p"><h2 id="h-p">Miners listed at {esc(s['name'])}</h2>
+{aff_note_for(offs)}{tbl}
+<p class="hint">Prices are before shipping and tax. Each miner name opens its Bitaxe Radar page.</p>
+{seller_more}</section>
+<p><a href="/shops/">All shops →</a></p>
+</article>"""
+        layout(path, title, desc, body, crumbs=[("Home", "/"), ("Shops", "/shops/"), (s["name"], path)])
+
+    body = f"""<article><header class="hero"><h1>Shops</h1>
+<p class="lede">Shipping notes, warranty and returns when the shop stated them, and today's miner prices. We only list facts already checked from each shop's own pages.</p></header>
+<ul class="shops">{"".join(cards)}</ul>
+<p><a href="/sellers/">Compare live shop prices →</a> · <a href="/how-we-track/">How we pick shops</a></p></article>"""
+    layout("/shops/", "Home Bitcoin miner shops: shipping, returns and live prices | Bitaxe Radar",
+           f"Info pages for the {len(cards)} shops Bitaxe Radar tracks: ships-from notes, warranty and returns when stated, and live miner prices.",
+           body, crumbs=[("Home", "/"), ("Shops", "/shops/")])
+
+
+def pretty_news_date(day):
+    try:
+        d = datetime.strptime(day, "%Y-%m-%d")
+        return f"{d:%b} {d.day}, {d.year}"
+    except (TypeError, ValueError):
+        return day or ""
+
+
+def build_news_pages():
+    posts = NEWS.load_news()
+    for post in posts:
+        path = f"/news/{post['slug']}/"
+        paras = "".join(f"<p>{esc(p)}</p>" for p in post.get("body") or [])
+        tie = post.get("tie_in") or None
+        tie_html = ""
+        if tie and tie.get("href") and tie.get("label"):
+            tie_html = (f'<aside class="news-tie" aria-label="Related on Bitaxe Radar">'
+                        f'<p>{esc(tie.get("text") or "")}</p>'
+                        f'<p><a class="btn ghost sm" href="{esc(tie["href"])}">{esc(tie["label"])} →</a></p></aside>')
+        src_title = post.get("source_title") or post.get("title") or "original article"
+        src_name = post.get("source_name") or "the original publisher"
+        src_url = post.get("source_url") or ""
+        source = (f'<p class="news-source">Source: <a href="{esc(src_url)}" rel="nofollow noopener" target="_blank">'
+                  f'{esc(src_title)}</a> ({esc(src_name)}). This recap is original wording, not a copy of that article.</p>'
+                  if src_url else "")
+        title = f"{post.get('title') or post['headline']} | Bitaxe Radar"
+        desc = post.get("summary") or post["headline"]
+        body = f"""<article class="news-article">
+<header class="hero"><p class="news-kicker"><span class="news-pill">NEWS</span> <time datetime="{esc(post.get("date") or "")}">{esc(pretty_news_date(post.get("date")))}</time></p>
+<h1>{esc(post.get("title") or post["headline"])}</h1>
+<p class="lede">{esc(post.get("summary") or "")}</p></header>
+{paras}
+{source}
+{tie_html}
+<p><a href="/news/">All mining news →</a></p>
+</article>"""
+        layout(path, title, desc, body,
+               crumbs=[("Home", "/"), ("News", "/news/"), (post["headline"], path)],
+               lastmod=post.get("date"), og_type="article",
+               jsonld=[{"@context": "https://schema.org", "@type": "NewsArticle",
+                        "headline": post.get("title") or post["headline"],
+                        "datePublished": post.get("date"),
+                        "description": post.get("summary") or "",
+                        "url": BASE + path,
+                        "isBasedOn": src_url or None,
+                        "publisher": {"@type": "Organization", "name": "Bitaxe Radar", "url": BASE + "/"}}])
+
+    if posts:
+        items = "".join(
+            f'<li><a href="/news/{esc(p["slug"])}/"><b>{esc(p.get("title") or p["headline"])}</b>'
+            f'<span>{esc(pretty_news_date(p.get("date")))} · {esc(p.get("summary") or "")} · {esc(p.get("source_name") or "")}</span></a></li>'
+            for p in posts)
+    else:
+        items = "<li>No news posts yet.</li>"
+    body = f"""<article><header class="hero"><h1>Bitcoin mining news</h1>
+<p class="lede">Short recaps of Bitcoin and home-mining stories. Each post links to the original article.</p></header>
+<ul class="glist news-list">{items}</ul></article>"""
+    layout("/news/", "Bitcoin mining news for home miners | Bitaxe Radar",
+           "Short, plain-English recaps of Bitcoin mining and home-mining news, with links to the original sources.",
+           body, crumbs=[("Home", "/"), ("News", "/news/")],
+           lastmod=posts[0]["date"] if posts else None)
+
+
 def main():
     BEST.update(best_defs())      # before any page that shows the best-for chips
     for mid in TRACKED:
@@ -5145,6 +5279,8 @@ def main():
     build_alerts()
     build_ask()
     build_newsletter()
+    build_shop_pages()
+    build_news_pages()
     for c in CATS:
         build_category(c[0])
     for k in BEST:
