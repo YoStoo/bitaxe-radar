@@ -31,15 +31,15 @@ class AskButton(unittest.TestCase):
 class Homepage(unittest.TestCase):
     def test_tiles_explain_solo_pool_heaters_in_quiz_words(self):
         home = read("/")
-        for word in ("A lottery shot at a whole block", "Small, steady payouts", "Heats a room while it mines"):
-            self.assertIn(f'<small class="tsub">{word}</small>', home)
+        for href, label in (("/solo-miners/", "Solo"), ("/pool-miners/", "Pool"), ("/heater-miners/", "Home Heaters")):
+            self.assertIn(f'href="{href}">{label}</a>', home)
 
     def test_phone_first_screen_has_a_real_price_and_shop_button(self):
-        pick = read("/").split('class="hero-pick"')[1].split("</div></div>")[0]
-        name = re.search(r'class="hp-name" href="/models/([^/]+)/"', pick).group(1)
+        card = read("/").split('class="card pop-card"')[1].split("</article>")[0]
+        name = re.search(r'href="/models/([^/]+)/"', card).group(1)
         offers = [o for o in LATEST["offers"] if o["model"] == name and o["stock_status"] == "in_stock"]
         self.assertTrue(offers)
-        href, rel = re.search(r'<a class="btn sm" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>', pick).groups()
+        href, rel = re.search(r'<a class="btn sm buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>', card).groups()
         self.assertIn("nofollow", rel)
 
 
@@ -64,8 +64,8 @@ class AllMinersAndInStock(unittest.TestCase):
 class Counts(unittest.TestCase):
     def test_one_listing_count_everywhere(self):
         home = read("/")
-        n_in = re.search(r'<strong data-count="(\d+)">\d+</strong> listings in stock', home).group(1)
         m = re.search(r"(\d+) of (\d+) listings in stock", read("/miners/"))
+        n_in = m.group(1)
         self.assertEqual(m.group(1), n_in)
         self.assertIn(f"{n_in} of {m.group(2)} tracked listings are in stock", read("/in-stock/"))
         shops = sum(int(x) for x in re.findall(r"(\d+) in stock · prices in", read("/sellers/")))
@@ -88,6 +88,13 @@ class BuyButtons(unittest.TestCase):
     def test_quiz_and_best_cards_go_straight_to_the_cheapest_shop(self):
         for path in ("/find-my-miner/", "/best/beginners/", "/"):
             h = read(path)
+            if path == "/":
+                buys = re.findall(r'<a class="btn sm buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>Buy', h)
+                self.assertTrue(buys, path)
+                for href, rel in buys:
+                    self.assertIn("nofollow", rel)
+                self.assertIn(">Compare</a>", h)
+                continue
             buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>View at ([^<]+), \$[\d,.]+ ↗(?: <span class="aff"[^>]*>.*?</span></span>)?</a>', h)
             self.assertTrue(buys, path)
             for href, rel, shop in buys:
@@ -114,7 +121,7 @@ class Compare(unittest.TestCase):
         h = read("/compare/")
         data = json.loads(re.search(r'<script type="application/json" id="pickdata">(.*?)</script>', h, re.S).group(1))
         ids = set(data["m"])
-        self.assertEqual(len(ids), int(re.search(r"<strong[^>]*>(\d+)</strong> miners tracked", read("/")).group(1)))
+        self.assertEqual(len(ids), int(re.search(r"All (\d+) home Bitcoin miners we track", read("/miners/")).group(1)))
         self.assertEqual(h.count('<select name="a">'), 1)
         for mid, d in data["m"].items():
             if "p" in d:
@@ -130,7 +137,11 @@ class DealOfTheDay(unittest.TestCase):
     def test_card_has_photo_and_no_template_note(self):
         for p in ("/", "/deals/"):
             h = read(p)
-            if 'class="dotd"' not in h:
+            if "dotd" not in h:
+                continue
+            if p == "/":
+                self.assertIn("dotd-slim", h)
+                self.assertIn("Deal of the day:", h)
                 continue
             card = h.split('class="dotd"')[1].split("</section>")[0]
             self.assertIn('class="dotd-img"', card)

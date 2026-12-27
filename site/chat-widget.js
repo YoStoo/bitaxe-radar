@@ -1,5 +1,5 @@
 // Floating "Ask Bitaxe Radar" chat bubble on every page. Uses window.RadarAsk (ask-api.js).
-// Chips (example questions) show once per browser; dismissal is stored in localStorage.
+// Chips (example questions) show once per browser; dismissal is stored in sessionStorage.
 (function () {
   "use strict";
   if (!window.RadarAsk || document.getElementById("radar-ask-root")) return;
@@ -8,10 +8,11 @@
   var LS_HIST = "radarAskHistory"; // sessionStorage: follows you around this tab
   var CHIP_DELAY_MS = 3000;
   var CHIP_CYCLE_MS = 5500;
+  var ASK_TIMEOUT_MS = 28000;
   var EXAMPLES = [
-    "Not sure which miner to buy? Ask here.",
-    "Questions about noise, power, or setup? Ask here.",
-    "Wondering about shipping or a shop? Ask here."
+    "What's the cheapest Bitaxe Gamma right now?",
+    "Which miner is quiet enough for a bedroom?",
+    "Do I need a separate power supply for a Bitaxe?"
   ];
 
   var reduceMotion = false;
@@ -21,22 +22,32 @@
     try { return window.matchMedia("(max-width: 520px)").matches; } catch (e) { return false; }
   }
 
+  function isHome() {
+    var p = location.pathname || "/";
+    return p === "/" || p === "/index.html";
+  }
+
   function modelContext() {
     var m = location.pathname.match(/^\/models\/([^\/]+)\/?$/);
     if (!m) return null;
     var id = decodeURIComponent(m[1]);
     var h = document.querySelector("main h1, h1");
-    var name = h ? h.textContent.replace(/\s+/g, " ").trim() : id;
+    var name = h ? h.textContent.replace(/\s+/g, " ").trim() : (window.RadarAsk.modelName(id) || id);
+    name = name.replace(/\s*\(.*\)\s*$/, "").trim() || name;
     return { id: id, name: name };
   }
 
   function chipList() {
-    var list = EXAMPLES.slice();
     var ctx = modelContext();
-    if (ctx) list.unshift("Questions about the " + ctx.name + "? Ask here.");
-    else if (/^\/miners\/?$/.test(location.pathname)) list.unshift("Not sure which miner to buy? Ask here.");
-    else if (/^\/(sellers|where-to-buy)/.test(location.pathname)) list.unshift("Wondering about shipping or a shop? Ask here.");
-    return list;
+    if (ctx) {
+      return [
+        "Is the " + ctx.name + " a good first solo miner?",
+        "Does the " + ctx.name + " need 240V or a normal wall outlet?",
+        "What's the cheapest " + ctx.name + " right now?",
+        "Do I need a separate power supply for the " + ctx.name + "?"
+      ];
+    }
+    return EXAMPLES.slice();
   }
 
   function chipsDismissed() {
@@ -113,12 +124,108 @@
   var lastFocus = null;
   var lockScrollY = 0;
   var vvListening = false;
+  var abortCtl = null;
+  var timeoutId = null;
+  var timedOut = false;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function safeUrl(u) {
+    if (!u) return false;
+    if (u.charAt(0) === "/" && u.indexOf("//") !== 0 && /^\/[a-zA-Z0-9/_\-.~#?=&%]*$/.test(u)) return true;
+    try {
+      var p = new URL(u);
+      return p.protocol === "http:" || p.protocol === "https:";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function appendInline(parent, text) {
+    // HTML-escape first so raw tags in the model reply can never become markup.
+    text = escapeHtml(text);
+    var re = /\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|(https?:\/\/[^\s<]+)/g;
+    var last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(unescapeBasic(text.slice(last, m.index))));
+      if (m[1] != null) parent.appendChild(el("strong", null, unescapeBasic(m[1])));
+      else if (m[2] != null) parent.appendChild(el("em", null, unescapeBasic(m[2])));
+      else if (m[3] != null) parent.appendChild(el("code", null, unescapeBasic(m[3])));
+      else if (m[4] != null) {
+        var href = unescapeBasic(m[5] || "");
+        if (safeUrl(href)) {
+          var a = el("a", "ra-md-link", unescapeBasic(m[4]));
+          a.href = href;
+          parent.appendChild(a);
+        } else {
+          parent.appendChild(document.createTextNode(unescapeBasic(m[0])));
+        }
+      } else if (m[6]) {
+        var href = unescapeBasic(m[6]).replace(/[.,;:!?)]+$/, "");
+        var punct = unescapeBasic(m[6]).slice(href.length);
+        if (safeUrl(href)) {
+          var a = el("a", "ra-md-link", href);
+          a.href = href;
+          parent.appendChild(a);
+        } else {
+          parent.appendChild(document.createTextNode(href));
+        }
+        if (punct) parent.appendChild(document.createTextNode(punct));
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(unescapeBasic(text.slice(last))));
+  }
+
+  function unescapeBasic(s) {
+    return String(s || "")
+      .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  }
+
+  function renderMarkdown(text, rootEl) {
+    var lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+    var i = 0;
+    while (i < lines.length) {
+      if (/^\s*$/.test(lines[i])) { i++; continue; }
+      var unordered = /^\s*[-*•]\s+/.test(lines[i]);
+      var ordered = /^\s*\d+\.\s+/.test(lines[i]);
+      if (unordered || ordered) {
+        var list = el(ordered ? "ol" : "ul");
+        var itemRe = ordered ? /^\s*\d+\.\s+/ : /^\s*[-*•]\s+/;
+        while (i < lines.length && itemRe.test(lines[i])) {
+          var li = el("li");
+          appendInline(li, lines[i].replace(itemRe, ""));
+          list.appendChild(li);
+          i++;
+        }
+        rootEl.appendChild(list);
+        continue;
+      }
+      var buf = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^\s*[-*•]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      var p = el("p");
+      buf.forEach(function (line, idx) {
+        if (idx) p.appendChild(el("br"));
+        appendInline(p, line);
+      });
+      rootEl.appendChild(p);
+    }
+    if (!rootEl.childNodes.length) rootEl.appendChild(el("p", null, text || ""));
   }
 
   function scrollLatest() {
@@ -131,7 +238,6 @@
     });
   }
 
-  // Pin the open panel to the visible viewport (above the iOS keyboard).
   function fitPanelToViewport() {
     if (!open || !isMobile()) {
       panel.style.top = panel.style.left = panel.style.right = panel.style.bottom = "";
@@ -143,7 +249,6 @@
     var left = vv ? vv.offsetLeft : 0;
     var height = vv ? vv.height : window.innerHeight;
     var width = vv ? vv.width : window.innerWidth;
-    // Full-bleed when the keyboard has shrunk the viewport; small inset otherwise.
     var keyboardOpen = vv && vv.height < window.innerHeight * 0.8;
     var inset = keyboardOpen ? 0 : 8;
     panel.style.position = "fixed";
@@ -198,7 +303,6 @@
     window.scrollTo(0, lockScrollY);
   }
 
-  // ---- conversation memory (sessionStorage so the chat follows you around the site) ----
   function loadHistory() {
     try {
       var raw = JSON.parse(sessionStorage.getItem(LS_HIST) || "[]");
@@ -211,6 +315,10 @@
     try { sessionStorage.setItem(LS_HIST, JSON.stringify((h || []).slice(-6))); } catch (e) {}
   }
   var history = loadHistory();
+
+  function historyForAsk() {
+    return history.map(function (m) { return { role: m.role, content: m.content }; });
+  }
 
   function noteFor(d) {
     if (d.sources && d.sources.length) return "From our guides · " + d.confidence + " confidence";
@@ -232,7 +340,15 @@
     if (!history.length) { renderWelcome(); return; }
     history.forEach(function (m) {
       if (m.role === "user") addUser(m.content, true);
-      else addBot({ ok: true, answer: m.content, models_mentioned: [], confidence: "", in_data: true }, true);
+      else addBot({
+        ok: true,
+        answer: m.content,
+        models_mentioned: m.models_mentioned || [],
+        sources: m.sources || [],
+        confidence: m.confidence || "",
+        in_data: m.in_data !== false,
+        data_updated: m.data_updated
+      }, true);
     });
   }
 
@@ -243,11 +359,13 @@
     if (!skipScroll) scrollLatest();
   }
 
-  function addTyping() {
+  function addTyping(label) {
+    clearTyping();
     var row = el("div", "ra-row ra-bot ra-typing");
     row.id = "radar-ask-typing";
     var b = el("div", "ra-bubble");
-    b.innerHTML = '<span></span><span></span><span></span>';
+    if (label) b.appendChild(el("span", "ra-retry", label));
+    else b.innerHTML = "<span></span><span></span><span></span>";
     row.appendChild(b);
     msgs.appendChild(row);
     scrollLatest();
@@ -256,6 +374,31 @@
   function clearTyping() {
     var t = document.getElementById("radar-ask-typing");
     if (t) t.remove();
+  }
+
+  function addBuyButtons(parent, ids) {
+    if (!ids || !ids.length || !window.RadarAsk.cheapestBuy) return;
+    var wrap = el("div", "ra-buys");
+    ids.forEach(function (id) {
+      var buy = window.RadarAsk.cheapestBuy(id);
+      if (!buy) return;
+      var a = el("a", "btn buy ra-buy", buy.label);
+      a.href = buy.href;
+      a.target = "_blank";
+      a.rel = buy.affiliate ? "sponsored nofollow noopener" : "nofollow noopener";
+      a.setAttribute("data-shop", buy.seller);
+      a.setAttribute("data-model", buy.model);
+      a.setAttribute("data-aff", buy.affiliate ? "1" : "0");
+      if (buy.affiliate) {
+        var mark = el("span", "aff");
+        mark.title = "Affiliate link";
+        mark.appendChild(el("span", null, "*"));
+        a.appendChild(document.createTextNode(" "));
+        a.appendChild(mark);
+      }
+      wrap.appendChild(a);
+    });
+    if (wrap.childNodes.length) parent.appendChild(wrap);
   }
 
   function addBot(d, skipScroll) {
@@ -269,7 +412,9 @@
       if (!skipScroll) scrollLatest();
       return;
     }
-    b.appendChild(el("p", null, d.answer));
+    var md = el("div", "ra-md");
+    renderMarkdown(d.answer, md);
+    b.appendChild(md);
     if (d.models_mentioned && d.models_mentioned.length) {
       var links = el("p", "ra-links");
       d.models_mentioned.forEach(function (id, i) {
@@ -280,26 +425,43 @@
         links.appendChild(a);
       });
       b.appendChild(links);
+      addBuyButtons(b, d.models_mentioned);
     }
-    // RAG citations: the guide(s) the answer came from (the Worker only returns guides it really retrieved).
     if (d.sources && d.sources.length) {
       var src = el("p", "ra-links ra-sources");
       src.appendChild(document.createTextNode("Source: "));
       d.sources.forEach(function (s, i) {
         if (i) src.appendChild(document.createTextNode(" · "));
         var a = document.createElement("a");
-        if (/^\/[a-z0-9\/-]*$/.test(s.url || "")) a.href = s.url;   // site paths only
+        if (/^\/[a-z0-9\/-]*$/.test(s.url || "")) a.href = s.url;
         a.textContent = s.title;
         src.appendChild(a);
       });
       b.appendChild(src);
     }
-    if (!skipScroll && (d.confidence || d.in_data === false)) {
+    if (d.confidence || d.in_data === false) {
       b.appendChild(el("p", "ra-note", noteFor(d)));
     }
     row.appendChild(b);
     msgs.appendChild(row);
     if (!skipScroll) scrollLatest();
+  }
+
+  function setBusy(on) {
+    busy = !!on;
+    sendBtn.disabled = false;
+    sendBtn.textContent = on ? "Stop" : "Ask";
+    sendBtn.setAttribute("aria-label", on ? "Stop" : "Send");
+  }
+
+  function clearTimers() {
+    if (timeoutId) { clearTimeout(timeoutId); timeoutId = null; }
+  }
+
+  function abortAsk() {
+    if (abortCtl) {
+      try { abortCtl.abort(); } catch (e) {}
+    }
   }
 
   function openPanel(prefill, autoSend) {
@@ -324,7 +486,11 @@
       fitPanelToViewport();
       scrollLatest();
     }, 30);
-    if (autoSend && prefill) submitQ(prefill);
+    if (autoSend && prefill) {
+      var go = function () { submitQ(prefill); };
+      if (paintWait) paintWait.then(go, go);
+      else go();
+    }
   }
 
   function closePanel() {
@@ -334,7 +500,7 @@
     bubble.setAttribute("aria-expanded", "false");
     root.classList.remove("ra-open");
     stopViewportWatch();
-    fitPanelToViewport(); // clears inline styles
+    fitPanelToViewport();
     queueDodge();
     unlockBody();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -348,30 +514,58 @@
       addBot({ ok: false, error: "Keep it under " + window.RadarAsk.MAX + " characters." });
       return;
     }
-    busy = true;
-    sendBtn.disabled = true;
+    setBusy(true);
     input.value = "";
     addUser(q);
     addTyping();
-    // Send prior turns so follow-ups like "why is it expensive?" still know which miner.
-    window.RadarAsk.ask(q, history.slice()).then(function (d) {
+    abortCtl = typeof AbortController === "function" ? new AbortController() : null;
+    timedOut = false;
+    timeoutId = setTimeout(function () { timedOut = true; abortAsk(); }, ASK_TIMEOUT_MS);
+    var ready = window.RadarAsk.loadRadar ? window.RadarAsk.loadRadar() : Promise.resolve();
+    ready.then(function () {
+      return window.RadarAsk.ask(q, historyForAsk(), abortCtl && abortCtl.signal, {
+        pageModel: window.RadarAsk.pageModel ? window.RadarAsk.pageModel() : "",
+        onRetry: function () { addTyping("Retrying…"); }
+      });
+    }).then(function (d) {
+      clearTimers();
+      if (!d || d.aborted) {
+        clearTyping();
+        addBot({ ok: false, error: timedOut ? "Ask took too long. Try again." : "Stopped." });
+        return;
+      }
       addBot(d);
       if (d && d.ok) {
-        history.push({ role: "user", content: q });
-        history.push({ role: "assistant", content: d.answer });
+        history.push({
+          role: "user", content: q
+        });
+        history.push({
+          role: "assistant",
+          content: d.answer,
+          models_mentioned: d.models_mentioned || [],
+          sources: d.sources || [],
+          confidence: d.confidence || "",
+          in_data: d.in_data,
+          data_updated: d.data_updated
+        });
         if (history.length > 6) history = history.slice(-6);
         saveHistory(history);
       }
     }).then(function () {
-      busy = false;
-      sendBtn.disabled = false;
+      abortCtl = null;
+      setBusy(false);
       input.focus();
       fitPanelToViewport();
       scrollLatest();
+    }, function () {
+      clearTimers();
+      abortCtl = null;
+      setBusy(false);
     });
   }
 
   function clearChat() {
+    abortAsk();
     history = [];
     saveHistory(history);
     msgs.textContent = "";
@@ -380,7 +574,6 @@
     input.focus();
   }
 
-  // ---- chips ----
   var chipIdx = 0;
   var chipTimer = null;
   var chipsAnimated = false;
@@ -389,7 +582,6 @@
   function renderChip() {
     chipsEl.textContent = "";
     var wrap = el("div", "ra-chip-wrap");
-    // Fade in only the first time — later cycles stay fully opaque (no mid-animation washout).
     if (!chipsAnimated && !reduceMotion) { wrap.classList.add("ra-chip-anim"); chipsAnimated = true; }
     var q = allChips[chipIdx % allChips.length];
     var btn = el("button", "ra-chip", q);
@@ -397,7 +589,7 @@
     btn.title = q;
     btn.addEventListener("click", function () {
       dismissChips();
-      openPanel();
+      openPanel(q, true);
     });
     wrap.appendChild(btn);
     var x = el("button", "ra-chip-x", "×");
@@ -409,14 +601,12 @@
     chipsEl.hidden = false;
   }
 
-  // On phones, pages with a shop button (miner pages) skip the suggestion chip: the buy button matters more.
   function ctaIsClear() {
     if (!isMobile()) return true;
+    if (isHome()) return true;
     return !document.querySelector(".model-deal a.btn, .cta a.btn, .model-deal .btn");
   }
 
-  // Never sit on top of a primary button. The Ask button (and its chip) steps aside (fades out, not clickable) while
-  // any button on the page is under it, and comes back once you scroll past.
   var PRIMARY = "main a.btn, main button.btn, main .cta a, .dotd a.btn, #signup input, #signup select, #signup button";
   var dodgeQueued = false;
   function overlaps(a, b) {
@@ -425,6 +615,21 @@
   function dodge() {
     dodgeQueued = false;
     if (open) { root.classList.remove("ra-dodge"); return; }
+    // Homepage: keep the Ask button visible on first paint. Hide only the chip if it would cover a control.
+    if (isHome()) {
+      root.classList.remove("ra-dodge");
+      if (!chipsEl.hidden) {
+        var chipBox = chipsEl.getBoundingClientRect();
+        var hideChip = false, elsHome = document.querySelectorAll("main a.btn, main button.btn, .dotd a.btn");
+        for (var j = 0; j < elsHome.length && !hideChip; j++) {
+          if (root.contains(elsHome[j])) continue;
+          var cr = elsHome[j].getBoundingClientRect();
+          if (cr.width && cr.height && cr.bottom > 0 && cr.top < window.innerHeight && overlaps(chipBox, cr)) hideChip = true;
+        }
+        if (hideChip) chipsEl.hidden = true;
+      }
+      return;
+    }
     var box = bubble.getBoundingClientRect();
     if (!chipsEl.hidden) {
       var c = chipsEl.getBoundingClientRect();
@@ -467,16 +672,15 @@
     }, CHIP_CYCLE_MS);
   }
 
-  // ---- events ----
   bubble.addEventListener("click", function () { openPanel(); });
   closeBtn.addEventListener("click", closePanel);
   newBtn.addEventListener("click", clearChat);
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (busy) { abortAsk(); return; }
     submitQ(input.value);
   });
   input.addEventListener("keydown", function (e) {
-    // Enter sends the question; Shift+Enter inserts a newline. Ignore IME composition.
     if (e.isComposing || e.keyCode === 229) return;
     if (e.key !== "Enter" || e.shiftKey) return;
     e.preventDefault();
@@ -485,32 +689,33 @@
   });
   input.addEventListener("focus", function () {
     if (!open) return;
-    // iOS opens the keyboard after focus — re-fit once it settles.
     setTimeout(onViewportChange, 100);
     setTimeout(onViewportChange, 350);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && open) { e.preventDefault(); closePanel(); }
   });
-  // Click outside panel closes it (not the bubble)
   document.addEventListener("mousedown", function (e) {
     if (!open) return;
     if (root.contains(e.target)) return;
     closePanel();
   });
-  // Stop the page behind from scrolling/dragging while the panel is open on phones.
   document.addEventListener("touchmove", function (e) {
     if (!open || !isMobile()) return;
     if (msgs.contains(e.target)) return;
     e.preventDefault();
   }, { passive: false });
 
-  // Restore this tab's chat (or show the welcome tip) the first time the panel opens.
   var painted = false;
+  var paintWait = null;
   function ensurePainted() {
-    if (painted) return;
+    if (paintWait) return paintWait;
     painted = true;
-    renderHistory();
+    // Wait for live data.js so restored history can redraw miner links and Buy buttons.
+    paintWait = (window.RadarAsk.loadRadar ? window.RadarAsk.loadRadar() : Promise.resolve()).then(function () {
+      renderHistory();
+    }, function () { renderHistory(); });
+    return paintWait;
   }
   var _openPanel = openPanel;
   openPanel = function (prefill, autoSend) {
@@ -518,5 +723,6 @@
     _openPanel(prefill, autoSend);
   };
 
+  if (window.RadarAsk.loadRadar) window.RadarAsk.loadRadar();
   setTimeout(startChips, reduceMotion ? 400 : CHIP_DELAY_MS);
 })();

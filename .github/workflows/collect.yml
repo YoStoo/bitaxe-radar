@@ -1,7 +1,7 @@
 name: collect-and-deploy
 on:
   schedule: [{cron: "17 */6 * * *"}]
-  push: {branches: [main], paths: ["site/**", "collector/**", "build_site.py", "newlows.py", "earnings.py", "newsletter.py", "data/newsletter/**", "scripts/indexnow.py", "templates/**", "deal_agent/**", ".github/workflows/**"]}
+  push: {branches: [main], paths: ["site/**", "collector/**", "build_site.py", "newlows.py", "earnings.py", "newsletter.py", "data/newsletter/**", "data/news.json", "scripts/indexnow.py", "scripts/fetch_news.py", "shop_info.py", "news_pages.py", "catalog_ux.py", "templates/**", "deal_agent/**", ".github/workflows/**"]}
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -37,6 +37,14 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python3 -m deal_agent
+      # Mining news: at most one new recap per day from public RSS + Claude. No key, a dead feed, or no
+      # fresh story keeps the existing posts and never blocks the deploy.
+      - name: mining-news
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 scripts/fetch_news.py
       - run: curl -sf --max-time 20 https://bitaxeradar.com/sitemap.xml -o /tmp/old_sitemap.xml || true
       - run: python3 build_site.py
       - id: inow

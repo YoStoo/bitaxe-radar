@@ -65,7 +65,7 @@ npx wrangler deploy                      # prints https://bitaxe-radar-alerts.<y
 Test: `curl https://<PUBLIC_BASE host>/health` -> `ok`.
 
 ### Optional rate limit
-`wrangler.toml` binds `RATE_LIMITER` (5 requests / 60 s per IP per Cloudflare location). Requires Wrangler >= 4.36. If your Wrangler complains, delete that block; the Worker skips the check when the binding is absent.
+`wrangler.toml` binds `RATE_LIMITER` (5 requests / 60 s per IP per Cloudflare location) for signups, and `ASK_RATE_LIMITER` (15 requests / 60 s) for `/ask`. Requires Wrangler >= 4.36. If your Wrangler complains, delete that block; the Worker skips the check when the binding is absent.
 
 ## 4. Point the site at the Worker
 Edit the three constants at the top of `site/app.js`:

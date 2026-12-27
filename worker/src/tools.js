@@ -22,7 +22,7 @@ export const TOOLS = [
     name: "search_miners",
     description: "Find and rank miners from the live Bitaxe Radar price data. Use for cheapest / most expensive / " +
       "best value / most efficient / most powerful questions, budgets, and brand filters. Returns a short ranked list " +
-      "with each miner's cheapest in-stock price. Prices are approximate USD.",
+      "with each miner's cheapest in-stock price, psu_included summary, and estimated earnings vs power cost. Prices are approximate USD.",
     strict: true,
     input_schema: {
       type: "object",
@@ -41,8 +41,9 @@ export const TOOLS = [
   },
   {
     name: "get_miner",
-    description: "Full details for ONE miner: specs, every shop listing with price and stock, and a short note. " +
-      "Use when the visitor asks about a specific miner (price, where to buy, why it costs what it does).",
+    description: "Full details for ONE miner: specs, every shop listing with price, stock, and psu_included " +
+      "(yes/no/unknown), estimated daily/monthly earnings and power cost, and a short note. " +
+      "Use when the visitor asks about a specific miner (price, where to buy, power supply, earnings, ROI).",
     strict: true,
     input_schema: {
       type: "object",
@@ -76,6 +77,46 @@ const usableOffers = (latest, id) => (latest.offers || [])
   .sort((a, b) => a.price_usd_approx - b.price_usd_approx);
 const shopName = (latest, s) => latest.sellers?.[s]?.name || s;
 
+// Repo-verified "supply is in the box" listings that titles/config notes do not spell out.
+const PSU_IN_BOX = new Set(["solosatoshi|avalon-nano-3s"]);
+const PSU_NO = /miner-only|no power supply|without (?:a )?power supply|power supply not included|psu not included/i;
+const PSU_YES_TITLE = /(?:\bw\/|\bwith|\+)\s*power supply|power supply miner|\+\s*power supply/i;
+const PSU_YES_CFG = /power supply included|power supply \+ stand(?: in the box| included)?|power supply and cable in the box|power supply is included|psu included|\d+\s*w power supply is included/i;
+
+// yes / no / unknown. Region labels such as "Power Supply: North America" are plug options, never proof of inclusion.
+export function psuIncludedStatus(offer) {
+  if (!offer || typeof offer !== "object") return "unknown";
+  if (PSU_IN_BOX.has(`${offer.seller}|${offer.model}`)) return "yes";
+  const title = String(offer.title || "");
+  const cfg = String(offer.config || "");
+  if (PSU_NO.test(title) || PSU_NO.test(cfg)) return "no";
+  if (PSU_YES_TITLE.test(title) || PSU_YES_CFG.test(cfg)) return "yes";
+  return "unknown";
+}
+
+export function minerPsuIncluded(latest, id) {
+  const offers = (latest.offers || []).filter((o) => o.model === id);
+  const live = offers.filter((o) => o.in_stock && !o.stale);
+  const src = live.length ? live : offers;
+  const statuses = [...new Set(src.map(psuIncludedStatus))];
+  if (!statuses.length) return "unknown";
+  if (statuses.length === 1) return statuses[0];
+  return "varies";
+}
+
+function earnFields(latest, id) {
+  const m = latest.models[id] || {};
+  if (typeof m.earn_usd_day !== "number" || typeof m.power_usd_day !== "number") return {};
+  return {
+    earn_usd_day: m.earn_usd_day,
+    earn_usd_month: m.earn_usd_month ?? null,
+    power_usd_day: m.power_usd_day,
+    power_usd_month: m.power_usd_month ?? null,
+    power_rate_usd_kwh: m.power_rate ?? latest.power_rate ?? 0.15,
+    earn_note: "Pool estimate before electricity; power cost at the stated $/kWh, 24/7. Estimates, not guaranteed income.",
+  };
+}
+
 // One compact row per miner: what search and compare return.
 export function minerRow(latest, id) {
   const m = latest.models[id];
@@ -89,6 +130,8 @@ export function minerRow(latest, id) {
     cheapest_usd: price, at_shop: best ? shopName(latest, best.seller) : null,
     usd_per_th: price != null && th ? round(price / th, 1) : null,
     in_stock_listings: usable.length,
+    psu_included: minerPsuIncluded(latest, id),
+    ...earnFields(latest, id),
   };
 }
 
@@ -176,7 +219,8 @@ function getMiner(latest, a) {
     .map((o) => {
       const shop = latest.sellers?.[o.seller] || {};
       return { shop: shopName(latest, o.seller), usd: round(o.price_usd_approx), in_stock: !!o.in_stock && !o.stale,
-        config: o.config || null, ship_note: o.ship_note || shop.shipping_note || null,
+        config: o.config || null, psu_included: psuIncludedStatus(o),
+        ship_note: o.ship_note || shop.shipping_note || null,
         ships_from: shop.ships || null };
     });
   // No URLs on purpose: the site adds links itself, and URLs in tool results tempt Claude to paste them.

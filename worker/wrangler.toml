@@ -33,12 +33,20 @@ namespace_id = "1003"
   limit = 30
   period = 60
 
+# Ask chat. Separate from signup's 5/min so a visitor can retry a question without burning the signup budget.
+[[ratelimits]]
+name = "ASK_RATE_LIMITER"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 15
+  period = 60
+
 # Read-only MCP (POST /mcp). Higher than the signup limiter: one client sends several small
 # tool calls, and none of them call the paid Claude API. The code skips this when the binding is absent.
-# Namespace 1005 so it does not share the shop-click limiter (1003).
+# Namespace 1006 so it does not share the Ask limiter (1004) or the shop-click limiter (1003).
 [[ratelimits]]
 name = "MCP_RATE_LIMITER"
-namespace_id = "1005"
+namespace_id = "1006"
   [ratelimits.simple]
   limit = 60
   period = 60
