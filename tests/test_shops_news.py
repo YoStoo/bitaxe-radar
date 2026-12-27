@@ -86,9 +86,14 @@ class NewsPages(unittest.TestCase):
 
     def test_news_index_and_article(self):
         index = read("/news/")
-        self.assertIn("<h1>Bitcoin mining news</h1>", index)
+        self.assertIn("<h1>News</h1>", index)
+        self.assertNotIn("Home mining desk", index)
         self.assertIn('class="news-grid"', index)
-        self.assertIn('class="news-tile news-tile-featured"', index)
+        self.assertIn('data-cols="4"', index)
+        self.assertIn('data-news-view="4"', index)
+        self.assertIn('data-news-view="3"', index)
+        self.assertIn('data-news-view="1"', index)
+        self.assertNotIn("news-tile-featured", index)
         self.assertNotIn("original wording", index)
         self.assertNotIn("not a copy of the article", index)
         posts = sorted(NEWS["posts"], key=lambda p: p["date"], reverse=True)
@@ -105,6 +110,8 @@ class NewsPages(unittest.TestCase):
         for p in posts:
             self.assertIn(f'href="/news/{p["slug"]}/"', index)
             self.assertIn(p["source_url"], index)
+            self.assertIn(f'/img/news/{p["slug"]}.jpg', index)
+            self.assertTrue((SITE / "img" / "news" / f'{p["slug"]}.jpg').is_file())
             self.assertNotIn("This recap is original wording", index)
         article = read(f"/news/{post['slug']}/")
         self.assertIn(post["title"], article)
@@ -113,6 +120,7 @@ class NewsPages(unittest.TestCase):
         self.assertNotIn("original wording", article)
         self.assertNotIn("not a copy of that article", article)
         self.assertIn('class="news-article-cover"', article)
+        self.assertIn(f'/img/news/{post["slug"]}.jpg', article)
         words = len(" ".join(post["body"]).split())
         self.assertGreaterEqual(words, 280)
         self.assertLessEqual(words, 480)

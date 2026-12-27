@@ -5680,7 +5680,8 @@ def build_news_pages():
     layout("/news/", "Bitcoin mining news for home miners | Bitaxe Radar",
            "Short, plain-English recaps of Bitcoin mining and home-mining news, with links to the original sources.",
            body, crumbs=[("Home", "/"), ("News", "/news/")],
-           lastmod=posts[0]["date"] if posts else None)
+           lastmod=posts[0]["date"] if posts else None,
+           scripts=NEWS.NEWS_VIEW_JS)
 
 
 def main():

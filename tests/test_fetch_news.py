@@ -198,6 +198,15 @@ class NewsCovers(unittest.TestCase):
         self.assertIn("Dec 27, 2026", tile)
         self.assertNotIn("original wording", tile)
 
+    def test_custom_cover_photo_wins_over_fallback(self):
+        import news_pages as NEWS
+        post = {"slug": "difficulty-drops-2026-first-down-year", "headline": "Difficulty falls",
+                "title": "Bitcoin difficulty drops", "summary": "A cut.", "body": ["Difficulty fell."]}
+        html = NEWS.cover_html(post)
+        self.assertIn("/img/news/difficulty-drops-2026-first-down-year.jpg", html)
+        self.assertIn("news-cover-custom", html)
+        self.assertNotIn("<svg", html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 NEWS_PATH = ROOT / "data" / "news.json"
 IMG_DIR = ROOT / "site" / "img" / "models"
+NEWS_IMG_DIR = ROOT / "site" / "img" / "news"
+NEWS_IMG_EXTS = (".jpg", ".jpeg", ".webp", ".png")
 
 # Product photos already in the repo. Specific models first, then brand / category fallbacks.
 PRODUCT_COVERS = (
@@ -162,13 +164,45 @@ def art_kind(post):
     return "radar"
 
 
+def custom_cover_path(post):
+    """Return a site URL for a custom cover, or None.
+
+    Uses post['image'] when it names a file in site/img/news/, otherwise
+    auto-detects site/img/news/<slug>.jpg|.jpeg|.webp|.png.
+    """
+    names = []
+    raw = str(post.get("image") or "").strip()
+    if raw:
+        names.append(Path(raw).name)
+    slug = str(post.get("slug") or "").strip()
+    if slug:
+        names.extend(f"{slug}{ext}" for ext in NEWS_IMG_EXTS)
+    seen = set()
+    for name in names:
+        if not name or name in seen or name.startswith("."):
+            continue
+        seen.add(name)
+        path = NEWS_IMG_DIR / name
+        if path.is_file() and path.parent.resolve() == NEWS_IMG_DIR.resolve():
+            return f"/img/news/{name}"
+    return None
+
+
 def cover_html(post, *, eager=False):
-    """Copyright-safe cover: repo product photo, or original SVG editorial art."""
+    """Custom generated photo first, then a repo product photo, then SVG art."""
+    load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
+    custom = custom_cover_path(post)
+    if custom:
+        alt = post.get("title") or post.get("headline") or "News cover"
+        return (
+            f'<div class="news-cover news-cover-custom">'
+            f'<img src="{_esc(custom)}" width="1280" height="720" alt="{_esc(alt)}" {load}>'
+            f"</div>"
+        )
     product = match_product(post)
     if product:
         stem, alt = product
         w, h = PHOTO_SIZE.get(stem, (800, 800))
-        load = 'fetchpriority="high" decoding="async"' if eager else 'loading="lazy" decoding="async"'
         return (
             f'<div class="news-cover news-cover-photo">'
             f'<img src="/img/models/{stem}.webp" width="{w}" height="{h}" alt="{_esc(alt)}" {load}>'
@@ -178,7 +212,7 @@ def cover_html(post, *, eager=False):
     return f'<div class="news-cover news-cover-art" data-art="{kind}">{_svg_art(kind, post.get("slug") or "news")}</div>'
 
 
-def tile_html(post, *, featured=False, index=0):
+def tile_html(post, *, index=0):
     slug = post["slug"]
     href = f"/news/{_esc(slug)}/"
     title = post.get("title") or post["headline"]
@@ -186,7 +220,6 @@ def tile_html(post, *, featured=False, index=0):
     src_url = post.get("source_url") or ""
     date = post.get("date") or ""
     topic = topic_for(post)
-    feat = " news-tile-featured" if featured else ""
     src_link = ""
     if src_url:
         src_link = (
@@ -194,9 +227,9 @@ def tile_html(post, *, featured=False, index=0):
             f"Read at {_esc(source)} →</a>"
         )
     return (
-        f'<article class="news-tile{feat}" style="--i:{index}">'
+        f'<article class="news-tile" style="--i:{index}">'
         f'<a class="news-tile-main" href="{href}">'
-        f"{cover_html(post, eager=featured)}"
+        f"{cover_html(post, eager=index < 4)}"
         f'<div class="news-tile-body">'
         f'<p class="news-tile-meta"><span class="news-topic">{_esc(topic)}</span>'
         f'<time datetime="{_esc(date)}">{_esc(pretty_date(date))}</time></p>'
@@ -208,18 +241,47 @@ def tile_html(post, *, featured=False, index=0):
     )
 
 
+def view_switcher_html():
+    return (
+        '<div class="viewtog news-viewtog" role="group" aria-label="News view">'
+        '<button type="button" data-news-view="4" aria-pressed="true" class="on">4</button>'
+        '<button type="button" data-news-view="3" aria-pressed="false">3</button>'
+        '<button type="button" data-news-view="1" aria-pressed="false">1</button>'
+        "</div>"
+    )
+
+
+NEWS_VIEW_JS = """<script>
+(function(){
+var grid=document.getElementById('news-grid');if(!grid)return;
+var KEY='radar-news-view';
+function norm(v){return v==='3'||v==='1'?v:'4';}
+function setView(v){v=norm(v);try{localStorage.setItem(KEY,v);}catch(e){}
+ grid.setAttribute('data-cols',v);
+ [].forEach.call(document.querySelectorAll('[data-news-view]'),function(b){
+  var on=b.getAttribute('data-news-view')===v;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);});}
+var saved='4';try{saved=localStorage.getItem(KEY)||'4';}catch(e){}
+setView(saved);
+[].forEach.call(document.querySelectorAll('[data-news-view]'),function(b){
+ b.addEventListener('click',function(){setView(b.getAttribute('data-news-view'));});});
+})();
+</script>
+"""
+
+
 def index_body(posts):
     if not posts:
         grid = '<p class="news-empty">No news posts yet.</p>'
+        switcher = ""
     else:
-        tiles = [tile_html(posts[0], featured=True, index=0)]
-        tiles.extend(tile_html(p, index=i) for i, p in enumerate(posts[1:], start=1))
-        grid = f'<div class="news-grid">{"".join(tiles)}</div>'
+        tiles = "".join(tile_html(p, index=i) for i, p in enumerate(posts))
+        grid = f'<div class="news-grid" id="news-grid" data-cols="4">{tiles}</div>'
+        switcher = view_switcher_html()
     return f"""<article class="news-hub">
 <header class="hero news-hub-hero">
-<p class="news-kicker"><span class="news-pill">NEWS</span> Home mining desk</p>
-<h1>Bitcoin mining news</h1>
+<h1>News</h1>
 <p class="lede">Short recaps of Bitcoin and home-mining stories, with the original source on every tile.</p>
+{switcher}
 </header>
 {grid}
 </article>"""
