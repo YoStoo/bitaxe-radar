@@ -17,9 +17,12 @@
 //   POST /ask                {"question": "..."} -> Claude answer from live site data (see src/ask.js)
 //   POST /click              outbound shop click {shop, model?, page, affiliate} (see src/clicks.js)
 //   GET  /clicks?days=7|30   owner click totals; Authorization: Bearer CLICKS_TOKEN
+//   POST /feedback           visitor feedback {helpful, page, comment?} (see src/feedback.js)
+//   GET  /feedback           owner feedback list; Authorization: Bearer CLICKS_TOKEN
 
 import { handleAsk } from "./ask.js";
 import { handleClickPost, handleClicksGet } from "./clicks.js";
+import { handleFeedbackPost, handleFeedbackGet } from "./feedback.js";
 // SQLite (sql.js) for the get_price_history tool. Loaded lazily: it imports a .wasm file, which only the
 // Worker bundler understands. A static import would break the Node unit tests that import this file.
 // Bug 3: this line once read `async (bytes) => ...openDb(bytes)` and silently dropped the 2nd argument (the SQL
@@ -311,6 +314,12 @@ export default {
         return await handleClickPost(request, env, json, corsHeaders);
       }
       if (url.pathname === "/clicks" && request.method === "GET") return await handleClicksGet(request, env, json);
+      if (url.pathname === "/feedback" && request.method === "POST") {
+        const origin = request.headers.get("Origin");
+        if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "Origin not allowed." }, 403, request);
+        return await handleFeedbackPost(request, env, json, corsHeaders);
+      }
+      if (url.pathname === "/feedback" && request.method === "GET") return await handleFeedbackGet(request, env, json);
       if (url.pathname === "/confirm" && request.method === "GET") return await handleConfirm(url, env);
       if (url.pathname === "/nl/confirm" && request.method === "GET") return await handleNewsletterConfirm(url, env);
       if (url.pathname === "/nl/unsubscribe" && (request.method === "GET" || request.method === "POST")) return await handleNewsletterUnsubscribe(url, env);

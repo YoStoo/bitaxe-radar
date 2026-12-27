@@ -173,11 +173,17 @@ function getMiner(latest, a) {
   const id = hit.id, m = latest.models[id];
   const listings = (latest.offers || []).filter((o) => o.model === id)
     .sort((x, y) => (y.in_stock && !y.stale) - (x.in_stock && !x.stale) || (x.price_usd_approx ?? Infinity) - (y.price_usd_approx ?? Infinity))
-    .map((o) => ({ shop: shopName(latest, o.seller), usd: round(o.price_usd_approx), in_stock: !!o.in_stock && !o.stale,
-      config: o.config || null, ship_note: o.ship_note || null }));
+    .map((o) => {
+      const shop = latest.sellers?.[o.seller] || {};
+      return { shop: shopName(latest, o.seller), usd: round(o.price_usd_approx), in_stock: !!o.in_stock && !o.stale,
+        config: o.config || null, ship_note: o.ship_note || shop.shipping_note || null,
+        ships_from: shop.ships || null };
+    });
   // No URLs on purpose: the site adds links itself, and URLs in tool results tempt Claude to paste them.
   return { data_updated: latest.generated_at, ...minerRow(latest, id), chip: m.chip || null, kind: m.kind || null,
-    heat_watts: m.heat_watts ?? null, note: m.note || null, listings };
+    heat_watts: m.heat_watts ?? null, note: m.note || null,
+    outlet: m.outlet_label || null, noise: m.noise || null, psu: m.psu || null, setup: m.setup || null,
+    listings };
 }
 
 function compareMiners(latest, a) {

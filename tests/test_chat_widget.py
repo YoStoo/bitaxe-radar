@@ -75,7 +75,9 @@ class ChatWidget(unittest.TestCase):
         # Widget may use innerHTML for its own static chrome; answers use textContent via el(..., text).
         self.assertIn("textContent", widget)
         self.assertIn("models_mentioned", widget)
-        self.assertIn("radarAskChipsDismissed", widget)
+        self.assertIn("radarAskTeaserDismissed", widget)
+        self.assertIn("sessionStorage", widget)
+        self.assertIn("Not sure which miner to buy? Ask here.", widget)
         self.assertIn("modelName", api)
         self.assertIn("modelName", widget)
         self.assertIn("prefers-reduced-motion", widget)

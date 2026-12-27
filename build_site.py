@@ -86,6 +86,7 @@ ANALYTICS = (f"<script defer src=\"https://static.cloudflareinsights.com/beacon.
 # Floating Ask chat bubble on every page (POST /ask Worker). Also powers the /ask/ page form via ask-api.js.
 ASK_URL = WORKER_URL.rsplit("/", 1)[0] + "/ask"
 CLICK_SCRIPT = '<script src="/clicks.js" defer></script>\n'
+FEEDBACK_SCRIPT = '<script src="/feedback.js" defer></script>\n'
 # Apply a saved light theme before first paint so returning visitors never flash dark.
 THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
               'document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}'
@@ -725,6 +726,47 @@ def shipping_html(sid):
     return '<div class="ship">' + "".join(bits) + "</div>"
 
 
+def before_buy_strip(mid):
+    """One thin strip of verified setup facts under the model-page price table."""
+    axeos = {b[0] for b in AXEOS_BOARDS} if "AXEOS_BOARDS" in globals() else set()
+    psu = UX.psu_note(mid, PSU_SPECS if "PSU_SPECS" in globals() else {}, MODELS.get(mid), short=True)
+    setup = UX.setup_note(mid, axeos)
+    chips = [
+        ("Outlet", UX.outlet_label(MODELS[mid])),
+        ("Noise", (NOISE[mid][1] if mid in NOISE else "Noise not published")),
+        ("PSU", psu),
+        ("Setup", setup),
+    ]
+    items = "".join(f'<span class="bb-chip"><small>{esc(k)}</small>{esc(v)}</span>' for k, v in chips)
+    return f'<div class="before-buy" aria-label="Before you buy"><b>Before you buy</b>{items}</div>'
+
+
+def about_shops_note(offers):
+    """Collapsible verified shop facts for the shops on this price table. No invented policies."""
+    sids = []
+    for o in offers:
+        if o["seller"] not in sids:
+            sids.append(o["seller"])
+    if not sids:
+        return ""
+    items = []
+    for sid in sids:
+        facts = SELLER_FACTS.get(sid, {})
+        bits = [UX.shipping_note(sid)]
+        if facts.get("ships"):
+            bits.append("Ships from " + facts["ships"])
+        else:
+            bits.append("Ships-from place not stated on the shop's pages")
+        if facts.get("warranty"):
+            bits.append("Warranty: " + facts["warranty"])
+        if facts.get("returns"):
+            bits.append("Returns: " + facts["returns"])
+        items.append(f'<li><strong>{esc(sname(sid))}</strong>: {esc(". ".join(bits))}.</li>')
+    return ('<details class="about-shops"><summary>About these shops</summary>'
+            '<p>Only facts we already verified from each shop\'s own pages. If a warranty or return window is missing, we could not find it stated.</p>'
+            f'<ul>{"".join(items)}</ul></details>')
+
+
 def outlet_chip(mid):
     m = MODELS[mid]
     kind = UX.outlet_kind(m)
@@ -1099,7 +1141,7 @@ def layout(path, title, desc, body, *, crumbs=None, jsonld=(), noindex=False, la
 </head>
 <body{body_attrs}>
 {chrome}
-{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
+{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{FEEDBACK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{calc_scripts() if "data-calc=" in body else ""}{MOTION_SCRIPT if ("pchart" in body or "data-reveal" in body) else ""}{ANALYTICS}
 </body>
 </html>
 """
@@ -1124,7 +1166,7 @@ def cfg_text(o):
     return t + (f" · {o['ship_note']}" if o.get("ship_note") else "")
 
 
-def offers_table(offers, *, show_model=False, best_id=None):
+def offers_table(offers, *, show_model=False, best_id=None, slim=False):
     rows = []
     for o in offers:
         cur = money(o["price"], o["currency"])
@@ -1137,9 +1179,17 @@ def offers_table(offers, *, show_model=False, best_id=None):
         stale = '<div class="stale">may be out of date</div>' if o.get("stale") else ""
         first = (f'<td class="model-cell"><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>' if show_model else "")
         ship = shipping_html(o["seller"])
-        rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}</td>'
-                    f'<td class="num price-cell">{cur}{approx}{cmp_at}{ship}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
-                    f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+        if slim:
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{ship}</td>'
+                        f'<td class="num price-cell">{cur}{approx}{cmp_at}</td>'
+                        f'<td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+        else:
+            rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}</td>'
+                        f'<td class="num price-cell">{cur}{approx}{cmp_at}{ship}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
+                        f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+    if slim:
+        head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th><span class="sr">Buy</span></th>'
+        return f'<div class="tablewrap"><table class="offers slim"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
     head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th>Stock</th><th>Details</th><th>Checked</th><th><span class="sr">Buy</span></th>'
     return f'<div class="tablewrap"><table class="offers"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
 
@@ -1447,7 +1497,7 @@ def build_model_page(mid):
     if best and low and low["id"] != best["id"] and not in_stock(low):
         avail_note = (f'<p class="avail">Listed cheaper at {esc(sname(low["seller"]))} ({money(usd(low))}), but it\'s {esc(STATUS[low["stock_status"]].lower())}.</p>')
 
-    offers_html = offers_table(sort_offers(st["offers"]), best_id=best["id"] if best else None)
+    offers_html = offers_table(sort_offers(st["offers"]), best_id=best["id"] if best else None, slim=True)
 
     per_th = st["per_th"]
     rows = [("Hashrate", f"≈ {m['hashrate_ths']:g} TH/s (seller-stated)"),
@@ -1531,6 +1581,8 @@ def build_model_page(mid):
 {earn_box(mid)}{solo_win_html(mid) if mid in SOLO_SET else ''}
 <section aria-labelledby="h-offers"><h2 id="h-offers">Prices by shop</h2>
 {offers_html}
+{before_buy_strip(mid)}
+{about_shops_note(st["offers"])}
 <p class="hint">Before shipping and tax. Each row shows a shipping note and, when the shop stated it, where that shop ships from. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
 {SPONSOR_SLOT}
 <section aria-labelledby="h-hist"><h2 id="h-hist">Price history</h2>{hist_html}</section>
@@ -4362,7 +4414,7 @@ def build_home():
            .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
            .replace("<!--FOOTER-->", footer_html())
            .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
-           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
+           .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + FEEDBACK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
     assert "<!--" not in out, "unfilled placeholder in home template"
     (SITE / "index.html").write_text(out)
     PAGES.append(dict(path="/", lastmod=sitemap_lastmod.resolve(SITEMAP_STATE, "/", out, BUILD_DAY)))
@@ -5030,6 +5082,36 @@ def build_evals():
            scripts='<script src="/evals.js" defer></script>\n')
 
 
+def enrich_ask_data():
+    """Add verified shop and setup facts to data.js so Ask can answer origin, outlet, PSU, and noise questions."""
+    path = SITE / "data.js"
+    raw = path.read_text()
+    payload = json.loads(raw[len("window.RADAR = "):].rstrip().rstrip(";"))
+    latest = payload["latest"]
+    axeos = {b[0] for b in AXEOS_BOARDS}
+    for sid, s in latest.get("sellers", {}).items():
+        facts = SELLER_FACTS.get(sid, {})
+        s["ships"] = facts.get("ships")
+        s["shipping_note"] = UX.shipping_note(sid)
+        s["warranty"] = facts.get("warranty")
+        s["returns"] = facts.get("returns")
+        region = SELLERS.get(sid, {}).get("region")
+        if region:
+            s["region"] = region
+    for mid, m in latest.get("models", {}).items():
+        m["outlet"] = UX.outlet_kind(m)
+        m["outlet_label"] = UX.outlet_label(m)
+        if mid in NOISE:
+            m["noise_db"] = NOISE[mid][0]
+            m["noise"] = NOISE[mid][1]
+        else:
+            m["noise"] = "Noise not published"
+        m["psu"] = UX.psu_note(mid, PSU_SPECS, m)
+        m["setup"] = UX.setup_note(mid, axeos)
+    path.write_text("window.RADAR = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print("enriched site/data.js with shop and setup facts")
+
+
 def main():
     BEST.update(best_defs())      # before any page that shows the best-for chips
     for mid in TRACKED:
@@ -5092,6 +5174,7 @@ def main():
     build_faq()
     build_home()
     write_sitemap()
+    enrich_ask_data()
     print(f"built {len(PAGES)} indexable pages in sitemap.xml; {len(TRACKED)} model pages ({len(NOINDEX_MODELS & set(TRACKED))} noindex)")
 
 

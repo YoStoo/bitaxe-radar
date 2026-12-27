@@ -143,6 +143,23 @@ class GlossaryAndHowWeCalculate(unittest.TestCase):
         self.assertIn("https://bitaxeradar.com/glossary/", sitemap)
         self.assertIn("/glossary/", (SITE / "llms.txt").read_text())
 
+    def test_slim_price_table_before_you_buy_and_about_shops(self):
+        h = read("/models/bitaxe-gamma/")
+        self.assertIn('class="offers slim"', h)
+        table = h.split('class="offers slim"', 1)[1].split("</table>", 1)[0]
+        self.assertNotIn(">Stock<", table)
+        self.assertNotIn(">Details<", table)
+        self.assertIn("Ships from Houston, Texas", table)
+        self.assertIn("Before you buy", h)
+        self.assertIn("120V wall outlet", h)
+        self.assertIn("Wi-Fi web UI setup", h)
+        self.assertIn("About these shops", h)
+        self.assertIn("Ships from Houston, Texas", h.split("About these shops", 1)[1])
+        data = (SITE / "data.js").read_text()
+        self.assertIn('"ships":"Houston, Texas"', data)
+        self.assertIn('"outlet_label":"120V wall outlet"', data)
+        self.assertIn("/feedback.js", read("/"))
+
     def test_how_we_calculate_on_model_and_calculators(self):
         for path in ("/models/bitaxe-gamma/", "/models/avalon-q/", "/solo-odds/", "/faq/", "/heat-calculator/"):
             h = read(path)

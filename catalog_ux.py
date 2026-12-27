@@ -91,6 +91,33 @@ def family_for(mid):
     return None, []
 
 
+def psu_note(mid, psu_specs, model=None, short=False):
+    """Verified PSU line, or the honest unknown fallback."""
+    spec = (psu_specs or {}).get(mid)
+    if spec:
+        inp, conn, supply, extra = spec
+        if short:
+            return f"{inp}, {conn}"
+        bits = [x for x in (inp, conn, supply) if x]
+        text = ", ".join(bits)
+        if extra:
+            text += ". " + extra
+        return text
+    note = ((model or {}).get("note") or "")
+    low = note.lower()
+    if "power supply" in low or "psu" in low or "usb-c" in low:
+        return note if not short else "See listing for power supply"
+    return "Check shop listing for PSU"
+
+
+def setup_note(mid, axeos_ids=()):
+    if mid == "heatbit-bitwater":
+        return "Follow the maker's water-heater install steps"
+    if mid in axeos_ids or mid.startswith(("bitaxe-", "nerdaxe-", "nerdq", "nerdoctaxe", "nmqaxe")):
+        return "Wi-Fi web UI setup"
+    return "Wi-Fi setup, then paste your Bitcoin address"
+
+
 def live_siblings(mid, live_ids):
     name, members = family_for(mid)
     live = [m for m in members if m in live_ids]
