@@ -55,9 +55,9 @@ class AffiliateAsterisk(unittest.TestCase):
 
     def test_css_contrast_for_star_on_each_button_style(self):
         css = (SITE / "style.css").read_text()
-        self.assertIn(".aff{color:var(--accent)", css)
+        self.assertIn(".aff{color:var(--accent-text)", css)
         self.assertIn(".btn .aff{color:var(--accent-ink)}", css)
-        self.assertIn(".btn.ghost .aff{color:var(--accent)}", css)
+        self.assertIn(".btn.ghost .aff{color:var(--accent-text)}", css)
 
     def test_disclosure_line_above_price_lists(self):
         for path in ("/models/bitaxe-gamma/", "/", "/deals/", "/in-stock/", "/compare/",
