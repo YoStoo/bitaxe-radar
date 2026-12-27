@@ -88,8 +88,8 @@ class CalcPages(unittest.TestCase):
         for p in ["/miners/", "/solo-miners/", "/pool-miners/", "/heater-miners/", "/best/quiet/", "/models/bitaxe-gamma/", "/models/avalon-q/",
                   "/guides/is-home-mining-worth-it/"]:
             h = self.read(p)
-            self.assertIn('<form class="ratebox"', h, p)
-            self.assertIn(" hidden>", h.split('<form class="ratebox"')[1][:30], p)     # hidden until JS runs
+            self.assertRegex(h, r'<form class="ratebox[^"]*"', p)
+            self.assertIn(" hidden>", h.split('<form class="ratebox')[1][:50], p)     # hidden until JS runs
             self.assertIn('src="/calc.js"', h, p)
             self.assertIn("window.RADAR_NET=", h, p)
             if p.startswith(("/models/", "/guides/")):     # the pool-vs-power net only appears on model pages and guides

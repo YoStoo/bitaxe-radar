@@ -285,7 +285,7 @@ class SiteTests(unittest.TestCase):
         # every card price comes from the data (no invented numbers): each shown price matches a current in-stock offer
         data = json.loads((SITE / "data.js").read_text()[len("window.RADAR = "):-2])
         live = {f"{o['price_usd_approx']:,.2f}" for o in data["latest"]["offers"] if o["in_stock"] and o.get("price_usd_approx") is not None}
-        for price in re.findall(r'<div class="pop-price"><b>(?:≈ )?\$([\d,]+\.\d{2})</b>', home):
+        for price in re.findall(r'<b class="from-price">(?:≈ )?\$([\d,]+\.\d{2})</b>', home):
             self.assertIn(price, live)
 
 

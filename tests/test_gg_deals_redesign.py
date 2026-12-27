@@ -42,13 +42,15 @@ class HomepageRedesign(unittest.TestCase):
         self.assertNotIn('class="browse-tiles"', self.home)
         self.assertNotIn('class="best-row"', self.home)
         cards = re.findall(r'<article class="card pop-card"', self.home)
-        self.assertGreaterEqual(len(cards), 6)
-        self.assertLessEqual(len(cards), 8)
+        self.assertGreaterEqual(len(cards), 10)
+        self.assertLessEqual(len(cards), 15)
         block = self.home.split('id="popular"', 1)[1].split("</section>", 1)[0]
         self.assertIn("#1", block)
-        self.assertIn("Compare", block)
-        self.assertIn("Buy", block)
-        self.assertIn("In stock", block)
+        self.assertIn("SEE ALL", block)
+        self.assertIn("From:", block)
+        self.assertIn('href="/miners/"', block)
+        self.assertNotIn(">Compare</a>", block)
+        self.assertNotIn(">Buy", block)
 
     def test_quick_pills_keep_the_existing_destinations(self):
         for href in ("/#popular", "/deals/", "/best/quiet/", "/heater-miners/", "/solo-miners/",

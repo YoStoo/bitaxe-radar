@@ -21,9 +21,9 @@ def home_cards():
 class TopThree(unittest.TestCase):
     def test_home_shows_popular_miners(self):
         cards = re.findall(r'<article class="card', home_cards())
-        self.assertGreaterEqual(len(cards), 6)
-        self.assertLessEqual(len(cards), 8)
-        self.assertIn('class="pop-grid"', home_cards())
+        self.assertGreaterEqual(len(cards), 10)
+        self.assertLessEqual(len(cards), 15)
+        self.assertIn('class="pop-track"', home_cards())
 
     def test_popular_starts_with_the_default_tracked_order(self):
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
@@ -84,7 +84,7 @@ class Photos(unittest.TestCase):
     def test_home_cards_use_photos_not_drawings(self):
         first = home_cards().split("</article>")[0]
         self.assertIn("<img ", first)
-        self.assertNotIn("<svg", first.split('class="pop-img"')[1].split("</a>")[0])
+        self.assertNotIn("<svg", first.split('class="pop-art')[1].split("</div>")[0])
 
     def test_new_photos_have_sources_listed(self):
         doc = (ROOT / "docs" / "IMAGE_SOURCES.md").read_text()
