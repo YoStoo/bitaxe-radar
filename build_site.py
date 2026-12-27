@@ -4611,18 +4611,26 @@ def home_quick_pills():
 
 def verified_discount_pct(mid, o):
     """Largest verified % off vs a seller was-price or the 14-day typical. None if neither applies."""
+    deal = verified_deal(mid, o)
+    return deal["pct"] if deal else None
+
+
+def verified_deal(mid, o):
+    """Verified % off and the real reference price behind it. None if neither list nor typical applies."""
     if not o or usd(o) is None:
         return None
-    pcts = []
-    if o.get("compare_at") and o["price"] and o["compare_at"] > o["price"]:
-        pcts.append((1 - o["price"] / o["compare_at"]) * 100)
-    typical = model_typical_usd(mid)
     now = usd(o)
+    cands = []
+    if o.get("compare_at") and o["price"] and o["compare_at"] > o["price"]:
+        pct = (1 - o["price"] / o["compare_at"]) * 100
+        was = o["compare_at"] * (now / o["price"])
+        cands.append({"pct": pct, "ref": was, "kind": "list"})
+    typical = model_typical_usd(mid)
     if typical and now is not None and typical > 0:
         drop = (typical - now) / typical * 100
         if drop >= 3:
-            pcts.append(drop)
-    return max(pcts) if pcts else None
+            cands.append({"pct": drop, "ref": typical, "kind": "typical"})
+    return max(cands, key=lambda c: c["pct"]) if cands else None
 
 
 def from_price_html(mid, o):
@@ -4662,27 +4670,114 @@ def deal_strip_html(rec):
             f'</section>')
 
 
-def home_price_drops_html():
-    drops = [(o, old, new, t) for o, old, new, t in price_changes(7) if new < old - 0.005]
-    if not drops:
-        return ""
-    items, seen = [], set()
-    for o, old, new, t in drops:
-        if o["model"] in seen or o["model"] not in LIVE_TRACKED:
+HOME_CAT_ICONS = {
+    "solo": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><path d="M12 10.5h6M12 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    "pool": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h6M15.2 9.4 9.8 11.2M15.2 14.6 9.8 12.8" stroke="currentColor" stroke-width="1.6"/></svg>',
+    "heat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 14c0 3 1.8 5 4 5s4-2 4-5c0-3-4-4.2-4-8 3 2.2 6 4.6 6 8a6 6 0 1 1-12 0c0-2.2 1.2-3.8 2-5 .4 1.8 0 3.2 0 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    "quiet": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.5c.8.8.8 4.2 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 8c1.6 1.6 1.6 6.4 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+}
+
+
+def home_best_deals(limit=5):
+    """Best in-stock deals: biggest verified % off, then best-value standouts if fewer than `limit`."""
+    discounted, standouts = [], []
+    for mid in LIVE_TRACKED:
+        offer = pick_price(mid)
+        if not offer or usd(offer) is None:
             continue
-        seen.add(o["model"])
-        items.append(
-            f'<li><a href="/models/{o["model"]}/"><b>{esc(SHORT[o["model"]])}</b></a> '
-            f'<span class="drop-now">{money(new, o["currency"])}</span> '
-            f'<s>{money(old, o["currency"])}</s> at {esc(sname(o["seller"]))} · {esc(fmt_day(t))}</li>'
-        )
-        if len(items) >= 6:
-            break
-    if not items:
+        now = usd(offer)
+        th = MODELS[mid]["hashrate_ths"]
+        deal = verified_deal(mid, offer)
+        low, _, _ = model_price_low(mid)
+        rec = dict(mid=mid, offer=offer, price=now, deal=deal, per_th=(now / th) if th else None,
+                   at_low=(low is not None and now <= low + 0.02))
+        (discounted if deal else standouts).append(rec)
+    discounted.sort(key=lambda r: (-r["deal"]["pct"], r["price"], SHORT[r["mid"]]))
+    picks = discounted[:limit]
+    if len(picks) < limit:
+        used = {r["mid"] for r in picks}
+        rest = [r for r in standouts if r["mid"] not in used]
+        rest.sort(key=lambda r: (r["per_th"] if r["per_th"] is not None else 1e9, r["price"]))
+        for rec in rest:
+            rec = dict(rec)
+            if rec["at_low"]:
+                rec["value_badge"] = "Lowest price"
+            elif rec["per_th"] is not None:
+                rec["value_badge"] = f"${rec['per_th']:.0f}/TH"
+            else:
+                rec["value_badge"] = "In stock"
+            picks.append(rec)
+            if len(picks) >= limit:
+                break
+    return picks
+
+
+def home_best_deals_html(deals=None):
+    """Style 2 ranked deal-feed rows for the homepage."""
+    deals = home_best_deals() if deals is None else deals
+    if not deals:
         return ""
-    return ('<section class="price-drops" aria-labelledby="h-drops"><div class="sec-head">'
-            '<h2 id="h-drops">Price drops</h2><a href="/deals/">All deals →</a></div>'
-            f'<ul>{"".join(items)}</ul></section>')
+    rows = []
+    for i, rec in enumerate(deals, 1):
+        mid, offer = rec["mid"], rec["offer"]
+        was = f'<s class="deal-was">{money(rec["deal"]["ref"])}</s>' if rec.get("deal") else ""
+        badge = (f'<span class="deal-off">-{rec["deal"]["pct"]:.0f}%</span>' if rec.get("deal")
+                 else f'<span class="value-badge">{esc(rec.get("value_badge") or "In stock")}</span>')
+        specs = f'{MODELS[mid]["hashrate_ths"]:g} TH/s · {MODELS[mid]["watts"]:g} W'
+        eu = offer.get("currency") != "USD"
+        price = f'{"≈ " if eu else ""}{money(rec["price"])}'
+        rows.append(
+            f'<article class="deal-feed-row">'
+            f'<span class="deal-rank">{i}</span>'
+            f'<a class="deal-thumb" href="/models/{mid}/">{model_img(mid)}</a>'
+            f'<div class="deal-copy"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
+            f'<p class="deal-specs">{esc(specs)}</p>'
+            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p></div>'
+            f'<div class="deal-pricebox">{was}<b class="deal-now">{price}</b>{badge}</div>'
+            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}'
+            f"</article>"
+        )
+    return ('<section id="best-deals" class="best-deals feed-deals" aria-labelledby="h-deals">'
+            '<div class="pop-head"><div class="pop-title"><h2 id="h-deals">Best Deals</h2>'
+            '<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>'
+            f'<div class="deal-feed">{"".join(rows)}</div></section>')
+
+
+def home_category_stats():
+    """Live in-stock count and starting price for the four homepage category tiles."""
+    def collect(pred):
+        rows = []
+        for mid in LIVE_TRACKED:
+            if not pred(mid):
+                continue
+            offer = pick_price(mid)
+            if offer and usd(offer) is not None:
+                rows.append(usd(offer))
+        return len(rows), (min(rows) if rows else None)
+
+    quiet = lambda m: m in NOISE and UX.noise_class(NOISE[m][0]) in ("whisper", "quiet")
+    return [
+        ("solo", "Solo Miners", "/miners/?type=solo", "Open-source boards · USB or 120V", *collect(lambda m: m in SOLO_SET)),
+        ("pool", "Pool Miners", "/miners/?type=pool", "App setup · higher hashrate", *collect(lambda m: m in POOL_SET)),
+        ("heat", "Home Heaters", "/miners/?type=heat", "Heater mode · room-scale watts", *collect(lambda m: m in HEAT_SET)),
+        ("quiet", "Quiet / Bedroom", "/miners/?noise=bedroom", "Stated 45 dB or quieter", *collect(quiet)),
+    ]
+
+
+def home_browse_category_html():
+    tiles = []
+    for key, title, href, specs, count, start in home_category_stats():
+        price = f"From {money(start)}" if start is not None else "See prices"
+        tiles.append(
+            f'<a class="cat-tile cat-{key}" href="{esc(href)}">'
+            f'<span class="cat-ico">{HOME_CAT_ICONS[key]}</span>'
+            f'<span class="cat-tile-copy"><b>{esc(title)}</b>'
+            f'<small>{esc(specs)}</small>'
+            f'<span class="cat-meta">{count} in stock · {esc(price)}</span></span></a>'
+        )
+    return ('<section id="browse-category" class="browse-category feed-cats" aria-labelledby="h-cats">'
+            '<div class="pop-head"><div class="pop-title"><h2 id="h-cats">Browse by Category</h2></div></div>'
+            f'<div class="cat-tiles">{"".join(tiles)}</div></section>')
 
 
 def build_home():
@@ -4707,7 +4802,8 @@ def build_home():
     deal_mid = DEAL.get("miner_id") if deal_fresh and DEAL else None
     dotd = deal_strip_html(DEAL) if deal_fresh else ""
     deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
-    home_aff = aff_note_for([pick_price(m) for m in picks] + [deal_offer])
+    deals = home_best_deals()
+    home_aff = aff_note_for([pick_price(m) for m in picks] + [deal_offer] + [d["offer"] for d in deals])
     older = [m for m in TRACKED if m in NOINDEX_MODELS]
     older_html = ('<p class="older">Older models: ' + " · ".join(
         f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
@@ -4721,10 +4817,7 @@ def build_home():
     </div>
     <div class="pop-viewport"><div class="pop-track" id="pop-track">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div></div>
     {older_html}
-  </section>""" + home_aff + dotd + home_price_drops_html() + (
-        '<p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a> · '
-        '<a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/deals/">Today\'s deals</a> · '
-        '<a href="/price-per-th/">Price per TH/s</a> · <a href="/how-we-track/">How we track</a></p>')
+  </section>""" + home_aff + dotd + home_best_deals_html(deals) + home_browse_category_html()
     out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html())
            .replace("<!--HOME-FRESH-->", fresh)
            .replace("<!--PILLS-->", home_quick_pills())
@@ -4801,7 +4894,7 @@ FILTERS = [("type", "Type", [("", "All"), ("solo", "Solo"), ("pool", "Pool"), ("
            ("price", "Price", [("", "Any"), ("0-100", "Under $100"), ("100-300", "$100–300"), ("300-1000", "$300–1,000"), ("1000-", "$1,000+")]),
            ("power", "Power", [("", "Any"), ("0-100", "Under 100 W"), ("100-500", "100–500 W"), ("500-", "500 W+")]),
            ("outlet", "Which outlet do you have?", [("", "All"), ("120", "Standard 120V wall outlet"), ("240", "240V dedicated circuit")]),
-           ("noise", "Noise level", [("", "Any"), ("whisper", "Whisper"), ("quiet", "Quiet"), ("loud", "Loud")])]
+           ("noise", "Noise level", [("", "Any"), ("whisper", "Whisper"), ("quiet", "Quiet"), ("bedroom", "Quiet / Bedroom"), ("loud", "Loud")])]
 
 MINERS_JS = """<script>
 (function(){
@@ -4816,7 +4909,8 @@ tg.addEventListener('click',function(){openF(!f.classList.contains('fopen'));});
 if(q.get('type')||q.get('price')||q.get('power')||q.get('outlet')||q.get('noise')||q.get('max')||location.hash==='#rate')openF(true);
 function rng(v,x){if(!v)return true;if(x==='')return false;var p=v.split('-');x=+x;return x>=+p[0]&&(p[1]===''||x<+p[1]);}
 function val(k){var el=f.querySelector('[name="'+k+'"]:checked');return el?el.value:'';}
-function match(d,t,pr,pw,out,nz,mx,st){return (!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!out||d.outlet===out)&&(!nz||d.noise===nz)&&(mx===''||(d.price!==''&&+d.price<=+mx))&&(!st||d.stock==='2');}
+function noiseOk(nz,cls){if(!nz)return true;if(nz==='bedroom')return cls==='whisper'||cls==='quiet';return cls===nz;}
+function match(d,t,pr,pw,out,nz,mx,st){return (!t||d.type.split(' ').indexOf(t)>-1)&&rng(pr,d.price)&&rng(pw,d.w)&&(!out||d.outlet===out)&&noiseOk(nz,d.noise)&&(mx===''||(d.price!==''&&+d.price<=+mx))&&(!st||d.stock==='2');}
 function cmp(so){return function(a,b){var A=a.dataset,B=b.dataset;
   if(so==='th')return (+B.th)-(+A.th);
   if(so==='quiet'){var da=A.db===''?1e9:+A.db,db=B.db===''?1e9:+B.db;return da-db||(+A.w)-(+B.w);}

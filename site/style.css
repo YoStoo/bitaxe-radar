@@ -1391,14 +1391,51 @@ html[data-theme="light"] .pop-rank{background:rgba(20,32,51,.78)}
 .dotd.dotd-slim{max-width:none;margin:8px 0 14px;padding:0 12px;min-height:48px;max-height:64px;display:flex;align-items:center;border-width:1px;border-radius:10px;text-align:left}
 .dotd.dotd-slim a{color:var(--text);text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dotd.dotd-slim a:hover{color:var(--accent-text)}
-.price-drops{margin:8px 0 18px}
-.price-drops ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.price-drops li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:13.5px}
-.price-drops .drop-now{font-weight:800}
+.best-deals,.browse-category{margin:8px 0 22px}
+.deal-feed{display:grid;gap:8px}
+.deal-feed-row{display:grid;grid-template-columns:28px 72px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.deal-feed-row:hover{border-color:var(--hover-line)}
+.deal-rank{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800}
+.deal-thumb{display:flex;align-items:center;justify-content:center;width:72px;height:64px;border-radius:8px;background:var(--bg2)}
+.deal-thumb img,.deal-thumb svg{max-width:64px;max-height:56px;width:auto;height:auto;object-fit:contain}
+.deal-copy h3{margin:0;font-size:15.5px}
+.deal-copy h3 a{color:var(--text);text-decoration:none}
+.deal-copy h3 a:hover{color:var(--accent-text)}
+.deal-specs,.deal-shop{margin:0;color:var(--muted);font-size:12.5px}
+.deal-pricebox{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;min-width:168px}
+.deal-was{color:var(--muted);font-size:13px}
+.deal-now{font-size:20px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.deal-off{display:inline-flex;align-items:center;padding:3px 7px;border-radius:4px;background:#16a34a;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em}
+html[data-theme="light"] .deal-off{background:#15803d}
+.value-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;background:var(--good-bg);color:var(--good);font-size:11px;font-weight:800}
+.deal-buy{min-width:76px}
+.cat-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat-tile{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;text-decoration:none;color:var(--text)}
+.cat-tile:hover{border-color:var(--hover-line);border-left-color:var(--accent)}
+.cat-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--panel);color:var(--accent-text);flex:0 0 40px}
+.cat-ico svg{width:22px;height:22px}
+.cat-tile-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cat-tile b{font-size:14.5px}
+.cat-tile small,.cat-meta{color:var(--muted);font-size:12px}
+.cat-pool{border-left-color:#8fb0ff}
+.cat-pool .cat-ico{color:#8fb0ff}
+.cat-heat{border-left-color:#fb923c}
+.cat-heat .cat-ico{color:#fb923c}
+.cat-quiet{border-left-color:#34d399}
+.cat-quiet .cat-ico{color:#34d399}
+html[data-theme="light"] .cat-pool{border-left-color:#1d4ed8}
+html[data-theme="light"] .cat-pool .cat-ico{color:#1d4ed8}
+html[data-theme="light"] .cat-heat{border-left-color:#c2410c}
+html[data-theme="light"] .cat-heat .cat-ico{color:#c2410c}
+html[data-theme="light"] .cat-quiet{border-left-color:#0f8a5f}
+html[data-theme="light"] .cat-quiet .cat-ico{color:#0f8a5f}
 #alerts.signup-bottom{margin:28px 0 12px}
 #alerts,#h-alerts{scroll-margin-top:88px}
 @media (max-width:1100px){
   .pop-card{flex-basis:calc((100% - 24px) / 3)}
+  .cat-tiles{grid-template-columns:repeat(2,1fr)}
+  .deal-feed-row{grid-template-columns:28px 64px minmax(0,1fr) auto}
+  .deal-buy{grid-column:3 / -1;justify-self:start}
 }
 @media (max-width:700px){
   .home-strip{padding:10px 0 6px}
@@ -1411,6 +1448,10 @@ html[data-theme="light"] .pop-rank{background:rgba(20,32,51,.78)}
   .pop-body h3{font-size:13.5px}
   .from-price{font-size:16px}
   .dotd.dotd-slim a{white-space:normal}
+  .cat-tiles{grid-template-columns:1fr 1fr}
+  .deal-feed-row{grid-template-columns:64px minmax(0,1fr);gap:8px}
+  .deal-rank{display:none}
+  .deal-pricebox,.deal-buy{grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){.pop-track{scroll-behavior:auto}}
 
