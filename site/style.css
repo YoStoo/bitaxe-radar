@@ -543,6 +543,15 @@ body.ra-ask-lock{position:fixed;left:0;right:0;width:100%}
 .ra-links{font-size:12.5px!important;margin-top:4px!important}
 .ra-links a{color:var(--blue)}
 .ra-note{color:var(--muted)!important;font-size:12px!important;margin-top:6px!important}
+.ra-md p{margin:0 0 6px}.ra-md p:last-child{margin:0}
+.ra-md ul,.ra-md ol{margin:4px 0 6px 1.1em;padding:0}
+.ra-md li{margin:2px 0}
+.ra-md strong{font-weight:750}
+.ra-md code{font-size:12.5px}
+.ra-md-link{color:var(--blue)}
+.ra-buys,.ask-buys{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ra-buy,.ask-buy{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 10px;border-radius:10px;font:700 12.5px/1.25 var(--font);text-decoration:none;white-space:normal}
+.ra-retry{font-size:13px;color:var(--muted);font-weight:650}
 .ra-typing .ra-bubble{display:inline-flex;gap:5px;align-items:center;padding:12px 14px}
 .ra-typing span{width:7px;height:7px;border-radius:50%;background:var(--faint);animation:ra-dot 1s infinite ease-in-out}
 .ra-typing span:nth-child(2){animation-delay:.15s}.ra-typing span:nth-child(3){animation-delay:.3s}
@@ -801,6 +810,7 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .ask-dots{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}
 .ask-dots span{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.4}
 .ask-models{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.ask-buys{margin-top:10px}
 .ask-page .ask-model{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--blue);text-decoration:none;font:700 13px/1.2 var(--font)}
 .ask-page .ask-model:hover{border-color:var(--ring);background:var(--panel2)}
 .ask-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}
@@ -1017,7 +1027,20 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 #radar-ask-root{transition:opacity .18s ease,transform .18s ease}
 #radar-ask-root.ra-dodge{opacity:0;transform:translateY(14px)}
 #radar-ask-root.ra-dodge > *{pointer-events:none}
-@media (max-width:520px){body:not(.ask-app){padding-bottom:76px}}
+/* Homepage: keep Ask + the question chip on the first screen, clear of the signup fields. */
+body:has(.home-hero) #radar-ask-root{flex-direction:row;align-items:center;justify-content:flex-end;gap:8px}
+body:has(.home-hero) #radar-ask-chips{order:1;max-width:min(340px,calc(100vw - 120px))}
+body:has(.home-hero) #radar-ask-bubble{order:2}
+@media (max-width:520px){
+  body:not(.ask-app){padding-bottom:76px}
+  /* Homepage phones: keep a compact Ask button on screen at first paint, above the email field. */
+  body:has(.home-hero){padding-bottom:210px}
+  body:has(.home-hero) #radar-ask-root{bottom:196px;left:10px;right:10px}
+  body:has(.home-hero) #radar-ask-bubble{min-height:44px;padding:0 12px 0 8px}
+  body:has(.home-hero) #radar-ask-chips{max-width:none;flex:1}
+  body:has(.home-hero) #radar-ask-root button.ra-chip{white-space:nowrap;display:block;-webkit-line-clamp:unset;padding:8px 10px}
+}
+}
 
 /* ---- UX fixes: price history you can read at a glance (always drawn, never hidden behind an animation) ---- */
 .pc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}

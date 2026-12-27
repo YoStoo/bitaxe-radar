@@ -2,20 +2,23 @@
 // Each test scripts what the fake Claude says on each call, then checks what our agent loop did.
 import assert from "node:assert/strict";
 import { ALL_TOOLS, handleAsk, groundedInTools, runAgentLoop, buildToolRequest, contextModePrompt, RESPOND_TOOL, _resetMemoryCounts, MAX_TOOL_ROUNDS, DEFAULT_MAX_TOKENS, SYSTEM_PROMPT, ANSWER_SCHEMA } from "../src/ask.js";
-import { TOOLS, validateToolInput, runTool, resolveMiner, MAX_SEARCH_LIMIT } from "../src/tools.js";
+import { TOOLS, validateToolInput, runTool, resolveMiner, MAX_SEARCH_LIMIT, psuIncludedStatus, minerPsuIncluded } from "../src/tools.js";
 
 const LATEST = {
   generated_at: "2026-11-09T06:28:45Z",
   models: {
-    "bitaxe-gamma": { name: "Bitaxe Gamma (601/602)", chip: "BM1370", hashrate_ths: 1.2, watts: 18 },
+    "bitaxe-gamma": { name: "Bitaxe Gamma (601/602)", chip: "BM1370", hashrate_ths: 1.2, watts: 18,
+      earn_usd_day: 0.02, earn_usd_month: 0.82, power_usd_day: 0.065, power_usd_month: 1.98, power_rate: 0.15 },
     "bitaxe-gamma-duo": { name: "Bitaxe Gamma Duo (650)", chip: "BM1370", hashrate_ths: 2.4, watts: 36 },
     "nerdqaxe-pp": { name: "NerdQaxe++ (4.8 TH/s)", chip: "BM1370", hashrate_ths: 4.8, watts: 72 },
     "avalon-q": { name: "Canaan Avalon Q (90 TH/s)", maker: "Canaan", hashrate_ths: 90, watts: 1674, note: "Seller-stated 90 TH/s" },
   },
   sellers: { shopa: { name: "Shop A" }, shopb: { name: "Shop B" } },
   offers: [
-    { model: "bitaxe-gamma", seller: "shopa", in_stock: true, stale: false, price_usd_approx: 129.99, url: "https://a.example/g" },
-    { model: "bitaxe-gamma", seller: "shopb", in_stock: true, stale: false, price_usd_approx: 67 },
+    { model: "bitaxe-gamma", seller: "shopa", in_stock: true, stale: false, price_usd_approx: 129.99, url: "https://a.example/g",
+      title: "Bitaxe Gamma Lottery Miner + Power Supply", config: "power supply included per product title" },
+    { model: "bitaxe-gamma", seller: "shopb", in_stock: true, stale: false, price_usd_approx: 67,
+      title: "Bitaxe Gamma Bitcoin Solo Miner (602 Model)", config: "Stand: None, Power Supply: North America" },
     { model: "bitaxe-gamma-duo", seller: "shopa", in_stock: true, stale: false, price_usd_approx: 199 },
     { model: "nerdqaxe-pp", seller: "shopa", in_stock: true, stale: false, price_usd_approx: 340 },
     { model: "nerdqaxe-pp", seller: "shopb", in_stock: false, stale: false, price_usd_approx: 300 },
@@ -98,6 +101,17 @@ t = run("get_miner", { miner: "NerdQaxe++" });
 assert.equal(t.out.listings.length, 2);
 assert.equal(t.out.listings[0].in_stock, true);                   // in-stock listings first
 assert.doesNotMatch(t.result.content, /https?:/);                 // no URLs handed to Claude
+t = run("get_miner", { miner: "bitaxe-gamma" });
+assert.equal(t.out.earn_usd_day, 0.02);
+assert.equal(t.out.power_usd_day, 0.065);
+assert.equal(t.out.psu_included, "varies");
+assert.equal(t.out.listings.find((x) => x.usd === 67).psu_included, "unknown");
+assert.equal(t.out.listings.find((x) => x.usd === 129.99).psu_included, "yes");
+assert.equal(psuIncludedStatus({ seller: "solosatoshi", model: "bitaxe-gamma", title: "Bitaxe Gamma Bitcoin Solo Miner (602 Model)", config: "Power Supply: North America" }), "unknown");
+assert.equal(psuIncludedStatus({ seller: "bitcoinmerch", model: "bitaxe-gamma", title: "Bitaxe Gamma Lottery Miner + Power Supply Up to 1.5TH/s", config: "power supply included per product title" }), "yes");
+assert.equal(psuIncludedStatus({ seller: "x", model: "y", title: "Miner", config: "Miner-only Standard version" }), "no");
+assert.equal(psuIncludedStatus({ seller: "solosatoshi", model: "avalon-nano-3s", title: "Avalon Nano 3S", config: "Color: White" }), "yes");
+assert.equal(minerPsuIncluded(LATEST, "bitaxe-gamma"), "varies");
 t = run("get_miner", { miner: "gamma" });
 assert.equal(t.result.is_error, true);                            // ambiguous -> error with suggestions
 assert.ok(t.out.did_you_mean.length >= 2);

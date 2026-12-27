@@ -198,6 +198,36 @@ assert.match(SYSTEM_PROMPT, /2-4 short sentences/i);
 assert.match(SYSTEM_PROMPT, /70 words/i);
 assert.match(ANSWER_SCHEMA.properties.answer.description, /2-4 short sentences/i);
 assert.match(ANSWER_SCHEMA.properties.answer.description, /70 words/i);
+assert.match(SYSTEM_PROMPT, /Power Supply:\s*North America/);
+assert.match(SYSTEM_PROMPT, /NOT proof/);
+assert.match(SYSTEM_PROMPT, /psu_included/);
+assert.match(SYSTEM_PROMPT, /\$0\.02\/day/);
+assert.match(SYSTEM_PROMPT, /fraction of a cent/);
+assert.match(SYSTEM_PROMPT, /never put URLs or page paths/i);
 
+// 12. dedicated Ask limiter: 15/min binding, signup RATE_LIMITER is ignored on /ask
+_resetMemoryCounts();
+claudeReply = claudeSays(GOOD); claudeCalls = [];
+let askLimited = 0;
+const askLimitEnv = {
+  ...env,
+  ASK_DAILY_LIMIT: "100",
+  RATE_LIMITER: { limit: async () => { throw new Error("signup limiter must not run for /ask"); } },
+  ASK_RATE_LIMITER: { limit: async ({ key }) => { askLimited++; assert.match(key, /^ask:/); return { success: askLimited < 3 }; } },
+};
+assert.equal((await read(ask("q-a", askLimitEnv))).status, 200);
+assert.equal((await read(ask("q-b", askLimitEnv))).status, 200);
+r = await read(ask("q-c", askLimitEnv));
+assert.equal(r.status, 429);
+assert.match(r.body.error, /Too many questions/);
+assert.equal(askLimited, 3);
+
+// 13. miner page context is forwarded into the Claude question
+_resetMemoryCounts();
+claudeReply = claudeSays(GOOD); claudeCalls = [];
+r = await read(handleAsk(new Request("https://w.example/ask", { method: "POST", body: JSON.stringify({ question: "Is this a good first miner?", page_model: "bitaxe-gamma" }) }), { ...env, ASK_DAILY_LIMIT: "100" }, json, { systemPrompt: PROMPT }));
+assert.equal(r.status, 200);
+assert.match(JSON.stringify(claudeCalls.at(-1).body.messages), /bitaxe-gamma/);
+assert.match(JSON.stringify(claudeCalls.at(-1).body.messages), /currently on the/);
 
 console.log("ask tests: all passed");

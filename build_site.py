@@ -1075,7 +1075,7 @@ def ask_widget_scripts():
             names[mid] = SHORT[mid]
         elif mid in MODELS:
             names[mid] = re.sub(r"\s*\(.*\)\s*$", "", MODELS[mid]["name"]).strip() or mid
-    cfg = {"url": ASK_URL, "names": names}
+    cfg = {"url": ASK_URL, "names": names, "affiliate": AFFILIATE}
     return (f'<script>window.RADAR_ASK={json.dumps(cfg, separators=(",", ":"))};</script>\n'
             '<script src="/ask-api.js" defer></script>\n'
             '<script src="/chat-widget.js" defer></script>\n')
@@ -3478,6 +3478,24 @@ def psu_included(o):
     return bool(PSU_YES.search(cfg))
 
 
+PSU_NO_ASK = re.compile(r"miner-only|no power supply|without (?:a )?power supply|power supply not included|psu not included", re.I)
+PSU_YES_TITLE_ASK = re.compile(r"(?:\bw/|\bwith|\+)\s*power supply|power supply miner|\+\s*power supply", re.I)
+PSU_YES_CFG_ASK = re.compile(r"power supply included|power supply \+ stand(?: in the box| included)?|power supply and cable in the box|power supply is included|psu included|\d+\s*w power supply is included", re.I)
+
+
+def psu_included_status(o):
+    """Ask-facing PSU inclusion: yes / no / unknown. Region labels are never treated as proof."""
+    if (o.get("seller"), o.get("model")) in PSU_IN_BOX:
+        return "yes"
+    title = o.get("title") or ""
+    cfg = o.get("config") or ""
+    if PSU_NO_ASK.search(title) or PSU_NO_ASK.search(cfg):
+        return "no"
+    if PSU_YES_TITLE_ASK.search(title) or PSU_YES_CFG_ASK.search(cfg):
+        return "yes"
+    return "unknown"
+
+
 def psu_models():
     return [m for m in PSU_SPECS if m in TRACKED]
 
@@ -5091,6 +5109,19 @@ def enrich_ask_data():
             m["noise"] = "Noise not published"
         m["psu"] = UX.psu_note(mid, PSU_SPECS, m)
         m["setup"] = UX.setup_note(mid, axeos)
+        if NET and NET_OK and m.get("hashrate_ths") and m.get("watts"):
+            pe = E.pool_estimate(m["hashrate_ths"], NET)
+            watts = mine_watts(mid)
+            m["earn_usd_day"] = pe["usd_day_shown"]
+            m["earn_usd_month"] = pe["usd_month_shown"]
+            m["power_usd_day"] = round(watts / 1000 * 24 * E.POWER_RATE, 3)
+            m["power_usd_month"] = E.power_shown(watts)
+            m["power_rate"] = E.POWER_RATE
+    for o in latest.get("offers", []):
+        o["psu_included"] = psu_included_status(o)
+    if NET and NET_OK:
+        latest["power_rate"] = E.POWER_RATE
+        latest["earn_updated"] = NET.get("fetched_at")
     path.write_text("window.RADAR = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("enriched site/data.js with shop and setup facts")
 
