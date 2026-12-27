@@ -50,7 +50,10 @@ class ReviewFixes(unittest.TestCase):
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
         self.assertGreaterEqual(len(mids), 10)
         self.assertEqual(len(mids), len(set(mids)))
-        self.assertEqual(mids[0], "bitaxe-gamma")
+        self.assertNotIn("Sold out", home_cards())
+        latest = json.loads((ROOT / "data" / "latest.json").read_text())
+        in_stock = {o["model"] for o in latest["offers"] if o.get("stock_status") == "in_stock"}
+        self.assertTrue(all(mid in in_stock for mid in mids))
 
     def test_hero_counts_come_from_data(self):
         latest = json.loads((ROOT / "data" / "latest.json").read_text())

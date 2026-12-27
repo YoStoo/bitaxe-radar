@@ -91,8 +91,9 @@ class BuyButtons(unittest.TestCase):
             h = read(path)
             if path == "/":
                 self.assertIn("Most Popular Miners", h)
-                self.assertIn('href="/models/bitaxe-gamma/"', h)
+                self.assertRegex(h, r'href="/models/[a-z0-9-]+/"')
                 self.assertIn("From:", h)
+                self.assertNotIn("Sold out", h.split('id="popular"', 1)[1].split("</section>", 1)[0])
                 continue
             buys = re.findall(r'<a class="btn buy" href="([^"]+)" target="_blank" rel="([^"]+)"[^>]*>View at ([^<]+), \$[\d,.]+ ↗(?: <span class="aff"[^>]*>.*?</span></span>)?</a>', h)
             self.assertTrue(buys, path)

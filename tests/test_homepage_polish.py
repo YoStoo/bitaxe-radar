@@ -25,11 +25,15 @@ class TopThree(unittest.TestCase):
         self.assertLessEqual(len(cards), 15)
         self.assertIn('class="pop-track"', home_cards())
 
-    def test_popular_starts_with_the_default_tracked_order(self):
+    def test_popular_cards_are_in_stock_and_ranked(self):
         mids = re.findall(r'<h3><a href="/models/([^/]+)/', home_cards())
-        self.assertEqual(mids[0], "bitaxe-gamma")
-        self.assertIn("nerdqaxe-pp", mids)
+        self.assertTrue(mids)
         self.assertIn("#1", home_cards())
+        self.assertNotIn("Sold out", home_cards())
+        latest = json.loads((ROOT / "data" / "latest.json").read_text())
+        in_stock = {o["model"] for o in latest["offers"] if o.get("stock_status") == "in_stock"}
+        for mid in mids:
+            self.assertIn(mid, in_stock, mid)
 
     def test_hero_numbers_count_up_from_the_real_value(self):
         for n, txt in re.findall(r'<strong data-count="(\d+)">(\d+)</strong>', read("/")):
