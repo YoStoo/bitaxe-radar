@@ -23,24 +23,14 @@ def chrome_pages():
 
 
 class RadarUnclipped(unittest.TestCase):
-    def test_hero_radar_markup_is_present(self):
+    def test_homepage_uses_a_compact_strip_instead_of_the_tall_radar_hero(self):
         home = read("/")
-        self.assertIn('class="radar-bg"', home)
-        self.assertIn('viewBox="0 0 200 200"', home)
-        self.assertIn('class="radar-sweep"', home)
-
-    def test_hero_css_keeps_the_full_circle_inside_the_hero(self):
+        self.assertIn('class="home-strip"', home)
+        self.assertNotIn('class="home-hero"', home)
+        self.assertNotIn('class="radar-bg"', home)
         css = (SITE / "style.css").read_text()
-        hero = re.search(r"\.home-hero\{[^}]+\}", css).group(0)
-        radar = re.search(r"\.home-hero \.radar-bg\{[^}]+\}", css).group(0)
-        self.assertIn("overflow:visible", hero)
-        self.assertNotIn("overflow:hidden", hero)
-        self.assertIn("min-height:352px", hero)
-        self.assertNotRegex(radar, r"right:-")
-        self.assertNotRegex(radar, r"top:-")
-        self.assertNotIn("right:-120px", css)
-        self.assertNotIn("top:-40px", css)
-        self.assertIn("width:128px;height:128px;right:0;top:8px", css)
+        self.assertIn(".home-strip{", css)
+        self.assertIn(".pop-grid{", css)
 
 
 class ThemeToggle(unittest.TestCase):

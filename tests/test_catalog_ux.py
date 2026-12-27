@@ -147,8 +147,9 @@ class GlossaryAndHowWeCalculate(unittest.TestCase):
         h = read("/models/bitaxe-gamma/")
         self.assertIn('class="offers slim"', h)
         table = h.split('class="offers slim"', 1)[1].split("</table>", 1)[0]
-        self.assertNotIn(">Stock<", table)
+        self.assertIn(">Stock<", table)
         self.assertNotIn(">Details<", table)
+        self.assertIn("In stock", table)
         self.assertIn("Ships from Houston, Texas", table)
         self.assertIn("Before you buy", h)
         self.assertIn("120V wall outlet", h)

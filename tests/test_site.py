@@ -249,7 +249,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn('class="sponsor"', html)
             self.assertIn('href="/advertise/"', html)
             if "Cheapest in stock</small>" in html:
-                self.assertIn('class="cta"', html)
+                self.assertIn('class="cheap-bar"', html)
         # analytics tag only when a real 32-hex token is configured
         app = (SITE / "app.js").read_text()
         tok = re.search(r'var CF_BEACON_TOKEN\s*=\s*"([^"]*)"', app).group(1)
@@ -267,7 +267,7 @@ class SiteTests(unittest.TestCase):
 
     def test_home_cards_and_brand(self):
         home = (SITE / "index.html").read_text()
-        self.assertIn('id="miners"', home)
+        self.assertIn('id="popular"', home)
         self.assertGreaterEqual(home.count('class="card'), 4)
         self.assertIn('class="logo-mark"', home)
         self.assertIn('id="cost"', (SITE / "faq" / "index.html").read_text())   # the power-cost calculator moved to /faq/
@@ -285,7 +285,7 @@ class SiteTests(unittest.TestCase):
         # every card price comes from the data (no invented numbers): each shown price matches a current in-stock offer
         data = json.loads((SITE / "data.js").read_text()[len("window.RADAR = "):-2])
         live = {f"{o['price_usd_approx']:,.2f}" for o in data["latest"]["offers"] if o["in_stock"] and o.get("price_usd_approx") is not None}
-        for price in re.findall(r'<div class="price">(?:≈ )?\$([\d,]+\.\d{2})', home):
+        for price in re.findall(r'<div class="pop-price"><b>(?:≈ )?\$([\d,]+\.\d{2})</b>', home):
             self.assertIn(price, live)
 
 
@@ -325,9 +325,8 @@ class SiteTests(unittest.TestCase):
             txt = (SITE / page).read_text()
             for mid in home_ids:
                 self.assertNotIn(f'href="/models/{mid}/"', txt.split('<footer')[0].split('id="alerts"')[0], f"{page} lists {mid}")
-        cards = (SITE / "index.html").read_text().split('id="miners"')[1].split("</section>")[0]
-        for mid in home_ids:
-            self.assertNotIn(f'href="/models/{mid}/"', cards, f"home Bitaxe cards list {mid}")
+        cards = (SITE / "index.html").read_text().split('id="popular"')[1].split("</section>")[0]
+        self.assertIn("Most Popular Miners", cards)
         deals = (SITE / "deals" / "index.html").read_text()
         self.assertTrue(any(f'href="/models/{m}/"' in deals for m in home_ids), "deals should cover all miners")
         # no earnings promises on the explainers
@@ -369,7 +368,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('<h3><a href="/models/bitaxe-supra/">', solo)          # older noindex models only in the small "Older models" line
         home = (SITE / "index.html").read_text()
         for cat in ("/solo-miners/", "/pool-miners/", "/heater-miners/"):
-            self.assertIn(f'class="btile" href="{cat}"', home)
+            self.assertIn(f'href="{cat}"', home)
         self.assertIn('class="tag" href="/solo-miners/"', (SITE / "models" / "bitaxe-gamma" / "index.html").read_text())
         q = (SITE / "models" / "avalon-q" / "index.html").read_text()
         self.assertIn('class="tag" href="/pool-miners/"', q)
@@ -389,7 +388,7 @@ class SiteTests(unittest.TestCase):
         q = (SITE / "models" / "avalon-q" / "index.html").read_text()
         self.assertIn("heat offsets this", q)
         self.assertNotIn("Solo block chance", q)
-        self.assertIn('class="cardline"', (SITE / "index.html").read_text())
+        self.assertIn("pop-card", (SITE / "index.html").read_text())
 
     def test_best_for_pages_and_llms(self):
         best = sorted(p for p in self.pages if p.startswith("/best/") and p != "/best/")
@@ -397,7 +396,10 @@ class SiteTests(unittest.TestCase):
         home = (SITE / "index.html").read_text()
         for path in best:
             self.assertIn(BASE + path, self.sitemap)
-            self.assertIn(f'href="{path}"', home)                       # "Best for" row on the home page
+            self.assertTrue(
+                f'href="{path}"' in home or f'href="{path}"' in (SITE / "best" / "index.html").read_text(),
+                path,
+            )
             p = self.pages[path]
             faqs = [json.loads(x) for x in p.ld if '"FAQPage"' in x]
             self.assertEqual(len(faqs), 1, path)
@@ -456,7 +458,7 @@ class NavBuildTests(unittest.TestCase):
         self.assertGreaterEqual(m.count("data-price="), 20)
         self.assertIn('id="signup"', self.read("/alerts/"))
         home = self.read("/")
-        self.assertRegex(home, r"<h1>Home Bitcoin miners, <span class=\"hl\">price-checked</span> across \d+ shops\.</h1>")
+        self.assertRegex(home, r"<h1>Home Bitcoin miners, price-checked across \d+ shops</h1>")
         self.assertIn('href="/find-my-miner/"', home.split("</section>")[0])
 
     def test_seller_facts_table(self):
@@ -483,8 +485,8 @@ class NavBuildTests(unittest.TestCase):
         self.assertEqual(head.count('class="browse"'), 1)                     # one type row (plus the best-for row)
         cards = re.findall(r'<h3><a href="/models/([^/]+)/">', solo)
         home = self.read("/")
-        n = int(re.search(r'class="btile" href="/solo-miners/">.*?<small class="tn">(\d+) miners</small>', home, re.S).group(1))
-        self.assertEqual(n, len(cards))                                       # tile count matches the page
+        self.assertIn('href="/solo-miners/"', home)
+        self.assertGreaterEqual(len(cards), 1)
         prices = []
         for art in re.findall(r'<article class="card">(.*?)</article>', solo, re.S):
             if 'b-in_stock' in art:

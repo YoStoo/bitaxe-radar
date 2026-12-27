@@ -546,7 +546,9 @@ class SitePages(unittest.TestCase):
         today = cli.deal_date(latest["generated_at"])
         want = render.is_fresh(rec, today)
         for page in ("index.html", "deals/index.html"):
-            self.assertEqual('class="dotd"' in (ROOT / "site" / page).read_text(), want, page)
+            html = (ROOT / "site" / page).read_text()
+            found = "dotd-slim" in html or 'class="dotd"' in html
+            self.assertEqual(found, want, page)
 
     def test_deal_card_uses_the_affiliate_link_logic(self):
         dotd = ROOT / "data" / "deal_of_the_day.json"

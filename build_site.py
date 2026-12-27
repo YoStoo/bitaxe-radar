@@ -298,7 +298,8 @@ SPONSOR_SLOT = ('<aside class="sponsor" aria-label="Sponsor spot"><small>Sponsor
 
 
 def badge(status):
-    return f'<span class="badge b-{esc(status)}">{esc(STATUS.get(status, status))}</span>'
+    label = "Sold out" if status == "out_of_stock" else STATUS.get(status, status)
+    return f'<span class="badge b-{esc(status)}">{esc(label)}</span>'
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1146,12 +1147,25 @@ def cfg_text(o):
     return t + (f" · {o['ship_note']}" if o.get("ship_note") else "")
 
 
+def was_price_html(o):
+    """Struck-through seller 'was' price and % off, only when the shop listed a higher compare-at."""
+    if not (o.get("compare_at") and o["compare_at"] > o["price"]):
+        return ""
+    pct = (1 - o["price"] / o["compare_at"]) * 100
+    return (f'<div class="was-line"><s>{money(o["compare_at"], o["currency"])}</s>'
+            f' <span class="pct-off">{pct:.0f}% off</span></div>')
+
+
 def offers_table(offers, *, show_model=False, best_id=None, slim=False):
     rows = []
+    logged_lo = None
+    if slim and offers:
+        logged_lo, _, _ = model_price_low(offers[0]["model"])
     for o in offers:
         cur = money(o["price"], o["currency"])
         approx = f'<div class="cfg">≈ {money(usd(o))}</div>' if o["currency"] != "USD" and usd(o) is not None else ""
-        cmp_at = f'<div class="cfg">seller-listed was {money(o["compare_at"], o["currency"])}</div>' if o.get("compare_at") and o["compare_at"] > o["price"] else ""
+        cmp_at = was_price_html(o) if slim else (
+            f'<div class="cfg">seller-listed was {money(o["compare_at"], o["currency"])}</div>' if o.get("compare_at") and o["compare_at"] > o["price"] else "")
         cfg = esc(cfg_text(o))
         is_best = best_id and o["id"] == best_id
         best = ' class="best"' if is_best else ""
@@ -1161,16 +1175,20 @@ def offers_table(offers, *, show_model=False, best_id=None, slim=False):
         ship = shipping_html(o["seller"])
         info = SHOPS.shop_info_link(o["seller"])
         info_html = f'<div class="shop-info-row">{info}</div>' if info else ""
+        low_tag = ""
+        if slim and in_stock(o) and logged_lo is not None and usd(o) is not None and usd(o) <= logged_lo + 0.01:
+            low_tag = '<div class="low-tag">Lowest we\'ve logged</div>'
         if slim:
             rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{info_html}{ship}</td>'
-                        f'<td class="num price-cell">{cur}{approx}{cmp_at}</td>'
-                        f'<td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
+                        f'<td class="num price-cell">{cur}{approx}{cmp_at}{low_tag}</td>'
+                        f'<td class="status-cell">{badge(o["stock_status"])}</td>'
+                        f'<td class="buy-cell">{offer_link(o, "Buy ↗" if is_best else "Buy ↗", cls="btn" if is_best else "btn ghost")}</td></tr>')
         else:
             rows.append(f'<tr{best}>{first}<td class="seller-cell">{seller_a(o["seller"])}{tagb}{stale}{info_html}</td>'
                         f'<td class="num price-cell">{cur}{approx}{cmp_at}{ship}</td><td class="status-cell">{badge(o["stock_status"])}</td><td class="cfg">{cfg}</td>'
                         f'<td class="cfg checked-cell">{tag_time(o["checked_at"])}</td><td class="buy-cell">{offer_link(o, cls="btn" if is_best else "btn ghost")}</td></tr>')
     if slim:
-        head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th><span class="sr">Buy</span></th>'
+        head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th>Stock</th><th><span class="sr">Buy</span></th>'
         return f'<div class="tablewrap"><table class="offers slim"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
     head = ("<th>Model</th>" if show_model else "") + '<th>Shop</th><th class="num">Price</th><th>Stock</th><th>Details</th><th>Checked</th><th><span class="sr">Buy</span></th>'
     return f'<div class="tablewrap"><table class="offers"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
@@ -1550,23 +1568,28 @@ def build_model_page(mid):
     faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{a if raw else esc(a)}</p></details>" for q, a, raw in faq)
 
     check_html = "".join(f"<li>{esc(c)}</li>" for c in cp["check"])
+    cheap_bar = cheapest_in_stock_bar(mid, st, best)
     body = f"""<article>
-<header class="hero"><h1>{esc(short)}</h1>
-<p class="lede">{head}</p>
+<header class="model-head">
+<div class="model-head-copy">
+<h1>{esc(short)}</h1>
 {variant_switcher(mid)}
 <p class="meta">≈{m['hashrate_ths']:g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])} · checked {tag_time(st['checked'])}</p>
-<p class="chips">{outlet_chip(mid)}{noise_chip(mid)}</p>{cat_tags(mid)}</header>
+<p class="chips">{outlet_chip(mid)}{noise_chip(mid)}</p>{cat_tags(mid)}
+</div>
+<figure class="model-photo compact{"" if mid in MODEL_IMG else " placeholder"}">{model_img(mid, lazy=False)}</figure>
+</header>
 {aff_note_for(st["offers"])}
-<div class="model-top"><figure class="model-photo{"" if mid in MODEL_IMG else " placeholder"}">{model_img(mid, lazy=False)}</figure>
-<div class="model-deal">{best_cta(st) or preorder_cta(st) or '<div class="cta"><div><small>Sold out right now</small><p class="hint">Set a price alert below and we\'ll email you when it\'s back.</p></div></div>'}
-{avail_note}</div></div>
-{earn_box(mid)}{solo_win_html(mid) if mid in SOLO_SET else ''}
-<section aria-labelledby="h-offers"><h2 id="h-offers">Prices by shop</h2>
+<section class="compare-shops" aria-labelledby="h-offers"><h2 id="h-offers">Compare prices by shop</h2>
+{cheap_bar}
+{avail_note}
 {offers_html}
 {before_buy_strip(mid)}
 <p class="hint">Before shipping and tax. Each row shows a shipping note and, when the shop stated it, where that shop ships from. Shop info opens that shop's page. Euro and Canadian-dollar prices are converted to US dollars as an estimate. Updated every 6 hours.</p></section>
 {SPONSOR_SLOT}
-<section aria-labelledby="h-hist"><h2 id="h-hist">Price history</h2>{hist_html}</section>
+<section class="hist-pair" aria-labelledby="h-hist"><div class="hist-main"><h2 id="h-hist">Price history</h2>{hist_html}</div>
+{historical_lows_box(mid)}</section>
+{earn_box(mid)}{solo_win_html(mid) if mid in SOLO_SET else ''}
 {signup_html(mid)}
 <section aria-labelledby="h-about"><h2 id="h-about">Good to know</h2>
 <details><summary>About the {esc(short)}</summary><p>{esc(cp['intro'])}</p><p><strong>Best for:</strong> {esc(cp['who'])}</p></details>
@@ -4078,6 +4101,90 @@ def model_price_low(mid):
     return lo, lo_t, first
 
 
+def logged_in_stock_low(mid, since=None):
+    """(usd, iso_time, seller) for the lowest in-stock price we logged, or None. Never invents a point."""
+    best = None
+    for o in STATS[mid]["offers"]:
+        rate = (usd(o) / o["price"]) if usd(o) and o["price"] else None
+        if not rate:
+            continue
+        for pt in hist_pts(o["id"]):
+            if since is not None and parse_t(pt["t"]) < since:
+                continue
+            if pt.get("in_stock") and pt.get("price"):
+                v = pt["price"] * rate
+                if best is None or v < best[0] - 0.005:
+                    best = (v, pt["t"], o["seller"])
+    return best
+
+
+def model_typical_usd(mid, days=14):
+    """Median of daily cheapest in-stock USD prices over the previous `days` days. None if history is thin."""
+    by_day = {}
+    cutoff = GEN - timedelta(days=days)
+    today = GEN.date()
+    for o in STATS[mid]["offers"]:
+        rate = (usd(o) / o["price"]) if usd(o) and o["price"] else None
+        if not rate:
+            continue
+        for pt in hist_pts(o["id"]):
+            t = parse_t(pt["t"])
+            if t < cutoff or t.date() == today:
+                continue
+            if pt.get("in_stock") and pt.get("price"):
+                day = t.date()
+                v = pt["price"] * rate
+                if day not in by_day or v < by_day[day]:
+                    by_day[day] = v
+    if len(by_day) < 2:
+        return None
+    vals = sorted(by_day.values())
+    n = len(vals)
+    return vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2
+
+
+def cheapest_in_stock_bar(mid, st, best):
+    """Highlight the cheapest in-stock offer at the top of the compare table."""
+    alert = '<a class="btn ghost sm" href="#alerts">Set price alert</a>'
+    if best:
+        eu = best["currency"] != "USD"
+        price = ("≈ " if eu else "") + money(usd(best))
+        buy = offer_link(best, "Buy ↗", cls="btn")
+        return (f'<div class="cheap-bar"><div class="cheap-copy"><small>Cheapest in stock</small>'
+                f'<p><b>{price}</b> at {esc(sname(best["seller"]))}</p></div>'
+                f'<div class="cheap-actions">{buy}{alert}</div></div>')
+    pre = [o for o in st["offers"] if o["stock_status"] in ("preorder", "backorder") and usd(o) is not None]
+    if pre:
+        o = min(pre, key=usd)
+        return (f'<div class="cheap-bar soldout"><div class="cheap-copy"><small>{esc(STATUS[o["stock_status"]])} only</small>'
+                f'<p><b>{money(usd(o))}</b> at {esc(sname(o["seller"]))}</p></div>'
+                f'<div class="cheap-actions">{offer_link(o, "Buy ↗", cls="btn")}{alert}</div></div>')
+    low = st["low_any"]
+    listed = f' Lowest listed: {money(usd(low))} at {esc(sname(low["seller"]))}.' if low else ""
+    return (f'<div class="cheap-bar soldout"><div class="cheap-copy"><small>Sold out right now</small>'
+            f'<p>None of the shops we check have it in stock.{listed}</p></div>'
+            f'<div class="cheap-actions">{alert}</div></div>')
+
+
+def historical_lows_box(mid):
+    """All-time / 30-day / current lows from logged history only."""
+    def cell(label, rec):
+        if not rec:
+            return f'<div class="hlow"><small>{esc(label)}</small><b>No in-stock low logged</b></div>'
+        price, t, seller = rec
+        return (f'<div class="hlow"><small>{esc(label)}</small><b>{money(price)}</b>'
+                f'<span>at {esc(sname(seller))} · {esc(fmt_day(t))}</span></div>')
+    all_time = logged_in_stock_low(mid)
+    d30 = logged_in_stock_low(mid, since=GEN - timedelta(days=30))
+    best = STATS[mid]["best"]
+    current = (usd(best), STATS[mid]["checked"], best["seller"]) if best and usd(best) is not None else None
+    return ('<aside class="hist-lows" aria-labelledby="h-lows"><h2 id="h-lows">Historical lows</h2>'
+            + cell("All-time low we've logged", all_time)
+            + cell("30-day low", d30)
+            + cell("Current lowest", current)
+            + '<p class="hint">From prices we logged at the shops we check. Nothing here is estimated.</p></aside>')
+
+
 def price_check(mid):
     """(css class, short verdict) comparing today's cheapest in-stock price with the lowest we've logged."""
     b = STATS[mid]["best"]
@@ -4336,31 +4443,126 @@ def build_faq():
            scripts='<script src="/data.js"></script>\n<script src="/app.js"></script>\n')
 
 
-def hero_pick():
-    """Phones: a real miner, price and shop button on the first screen. The cheapest in-stock listing of any current
-    model (US shops first, so the button doesn't land a US visitor on an EU shop)."""
-    cands = [m for m in LIVE_TRACKED if STATS[m]["best"]]
-    if not cands:
+POPULAR_DEFAULT = [
+    "bitaxe-gamma", "avalon-nano-3s", "nerdqaxe-pp", "hammer-bc04",
+    "bitaxe-gamma-hex", "nerdoctaxe", "bitaxe-gamma-duo", "bitaxe-gt-801",
+]
+
+
+def shops_stocking(mid):
+    return len({o["seller"] for o in STATS[mid]["in_stock"]})
+
+
+def popular_miners(limit=8):
+    """Default popular order, then fill by how many shops have each miner in stock."""
+    out = [m for m in POPULAR_DEFAULT if m in LIVE_TRACKED]
+    rest = sorted(
+        [m for m in LIVE_TRACKED if m not in out],
+        key=lambda m: (-shops_stocking(m), -STATS[m]["sellers"], SHORT[m]),
+    )
+    for m in rest:
+        if len(out) >= limit:
+            break
+        out.append(m)
+    return out[:limit]
+
+
+def home_quick_pills():
+    under = "/best/under-100/" if "under-100" in BEST else "/best/beginners/"
+    pills = [
+        ("/#popular", "Popular"),
+        ("/deals/", "Best deals"),
+        ("/best/quiet/", "Quiet / Bedroom"),
+        ("/heater-miners/", "Home Heaters"),
+        ("/solo-miners/", "Solo"),
+        ("/pool-miners/", "Pool"),
+        (under, "Under $100"),
+        ("/miners/", "All miners"),
+    ]
+    links = "".join(f'<a href="{href}">{esc(label)}</a>' for href, label in pills)
+    return f'<nav class="quick-pills" aria-label="Quick filters">{links}</nav>'
+
+
+def popular_card(mid, rank, deal_mid=None):
+    st = STATS[mid]
+    b = pick_price(mid)
+    deal_pill = '<span class="deal-pill">Deal of the day</span>' if deal_mid and mid == deal_mid else ""
+    badges = []
+    was = ""
+    if b:
+        eu = b["currency"] != "USD"
+        price = f'{"≈ " if eu else ""}{money(usd(b))}'
+        shop = esc(sname(b["seller"]))
+        status = badge("in_stock") if in_stock(b) else badge(b["stock_status"])
+        lo, _, first = model_price_low(mid)
+        if in_stock(b) and lo is not None and first is not None and usd(b) <= lo + 0.01 and (GEN - parse_t(first)).days >= 2:
+            badges.append('<span class="low-tag">Lowest we\'ve logged</span>')
+        typical = model_typical_usd(mid)
+        if typical and usd(b) is not None and typical > 0:
+            drop = (typical - usd(b)) / typical * 100
+            if drop >= 3:
+                badges.append(f'<span class="under-tag">{drop:.0f}% under typical</span>')
+        was = was_price_html(b)
+        buy = offer_link(b, "Buy ↗", cls="btn sm buy")
+    else:
+        low = st["low_any"]
+        price = "Sold out"
+        shop = f'Last listed at {esc(sname(low["seller"]))}' if low else ""
+        status = badge("out_of_stock")
+        buy = f'<a class="btn ghost sm" href="/models/{mid}/">See prices</a>'
+    return (f'<article class="card pop-card">{deal_pill}<span class="pop-rank">#{rank}</span>'
+            f'<a class="pop-img" href="/models/{mid}/" tabindex="-1" aria-hidden="true">{model_img(mid)}</a>'
+            f'<div class="pop-body"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
+            f'<div class="pop-price"><b>{price}</b> <span>{"at " + shop if b else shop}</span></div>'
+            f'<div class="pop-meta">{status}{"".join(badges)}</div>{was}</div>'
+            f'<div class="pop-actions"><a class="btn ghost sm" href="/models/{mid}/">Compare</a>{buy}</div></article>')
+
+
+def deal_strip_html(rec):
+    """Slim one-line deal of the day for the homepage. Full card stays on /deals/."""
+    if not rec or not DOTD.is_real(rec):
         return ""
-    def o_of(m):
-        return STATS[m]["best_usd"] or STATS[m]["best"]
-    mid = min(cands, key=lambda m: (o_of(m)["currency"] != "USD", usd(o_of(m))))
-    o = o_of(mid)
-    aff = aff_param(o["seller"])
-    rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
-    price = ("≈" if o["currency"] != "USD" else "") + chart_money(usd(o))
-    return (f'<div class="hero-pick"><a class="hp-img" href="/models/{mid}/" tabindex="-1" aria-hidden="true">{model_img(mid, lazy=False)}</a>'
-            f'<div class="hp-txt"><small>Cheapest in stock today</small><a class="hp-name" href="/models/{mid}/">{esc(SHORT[mid])}</a>'
-            f'<span class="hp-price"><b>{price}</b> at {esc(sname(o["seller"]))}</span></div>'
-            f'<div class="hp-buy"><a class="btn sm" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], mid)}>View ↗{aff_mark(aff)}</a>'
-            '</div></div>')
+    mid = rec.get("miner_id")
+    name = SHORT.get(mid, rec.get("miner_name") or "Miner")
+    price = DOTD.money(rec["price_usd"])
+    shop = rec.get("retailer_name") or ""
+    drop = rec.get("drop_pct")
+    drop_bit = f" · {drop:g}% under typical" if drop is not None else ""
+    href = f"/models/{mid}/" if mid else "/deals/daily/"
+    return (f'<section class="dotd dotd-slim" aria-label="Deal of the day">'
+            f'<a href="{esc(href)}">Deal of the day: {esc(name)} {esc(price)} at {esc(shop)}{esc(drop_bit)} →</a>'
+            f'</section>')
+
+
+def home_price_drops_html():
+    drops = [(o, old, new, t) for o, old, new, t in price_changes(7) if new < old - 0.005]
+    if not drops:
+        return ""
+    items, seen = [], set()
+    for o, old, new, t in drops:
+        if o["model"] in seen or o["model"] not in LIVE_TRACKED:
+            continue
+        seen.add(o["model"])
+        items.append(
+            f'<li><a href="/models/{o["model"]}/"><b>{esc(SHORT[o["model"]])}</b></a> '
+            f'<span class="drop-now">{money(new, o["currency"])}</span> '
+            f'<s>{money(old, o["currency"])}</s> at {esc(sname(o["seller"]))} · {esc(fmt_day(t))}</li>'
+        )
+        if len(items) >= 6:
+            break
+    if not items:
+        return ""
+    return ('<section class="price-drops" aria-labelledby="h-drops"><div class="sec-head">'
+            '<h2 id="h-drops">Price drops</h2><a href="/deals/">All deals →</a></div>'
+            f'<ul>{"".join(items)}</ul></section>')
 
 
 def build_home():
     tpl = (ROOT / "templates" / "home.html").read_text().replace("<!--N-SHOPS-->", str(N_SHOPS)).replace("<!--N-MODELS-->", str(N_MODELS))
     t = re.search(r"<title>(.*?)</title>", tpl, re.S).group(1)
     d = re.search(r'<meta name="description" content="(.*?)">', tpl, re.S).group(1)
-    items = [(SHORT[m], f"/models/{m}/") for m in home_picks()]
+    picks = popular_miners()
+    items = [(SHORT[m], f"/models/{m}/") for m in picks]
     head = f"""<link rel="canonical" href="{BASE}/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta property="og:site_name" content="Bitaxe Radar"><meta property="og:type" content="website">
@@ -4370,31 +4572,30 @@ def build_home():
 {jsonld_tag({"@context": "https://schema.org", "@graph": [
     {"@type": "Organization", "@id": BASE + "/#org", "name": "Bitaxe Radar", "url": BASE + "/", "email": CONTACT},
     {"@type": "WebSite", "@id": BASE + "/#site", "name": "Bitaxe Radar", "url": BASE + "/", "publisher": {"@id": BASE + "/#org"}}]})}
-{jsonld_tag(itemlist("Bitaxe-class miners tracked by Bitaxe Radar", items))}"""
-    ins = COUNTED_IN_STOCK
-    chips = (f'<ul class="chips"><li class="live"><strong data-count="{len(ins)}">{len(ins)}</strong> listings in stock</li>'
-             f'<li><strong data-count="{N_MODELS}">{N_MODELS}</strong> miners tracked</li><li><strong data-count="{N_SHOPS}">{N_SHOPS}</strong> shops checked</li>'
-             f'<li>Updated <time id="freshness" datetime="{esc(latest["generated_at"])}">{esc(fmt_time(latest["generated_at"]))}</time></li></ul>')
-    picks = home_picks()
-    best_value = min(picks, key=lambda m: usd(pick_price(m)) / MODELS[m]["hashrate_ths"], default=None)
+{jsonld_tag(itemlist("Popular home Bitcoin miners tracked by Bitaxe Radar", items))}"""
+    fresh = (f'<p class="home-fresh">Updated <time id="freshness" datetime="{esc(latest["generated_at"])}">'
+             f'{esc(fmt_time(latest["generated_at"]))}</time></p>')
+    deal_fresh = DOTD.is_fresh(DEAL, today_et().isoformat())
+    deal_mid = DEAL.get("miner_id") if deal_fresh and DEAL else None
+    dotd = deal_strip_html(DEAL) if deal_fresh else ""
+    deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
+    home_aff = aff_note_for([pick_price(m) for m in picks] + [deal_offer])
     older = [m for m in TRACKED if m in NOINDEX_MODELS]
     older_html = ('<p class="older">Older models: ' + " · ".join(
         f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
-    dotd = deal_of_the_day_html(DEAL, compact=True) if DOTD.is_fresh(DEAL, today_et().isoformat()) else ""
-    hero_offer = next((STATS[m]["best_usd"] or STATS[m]["best"] for m in LIVE_TRACKED if STATS[m]["best"]), None)
-    deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
-    home_aff = aff_note_for([pick_price(m) for m in picks] + [hero_offer, deal_offer])
-    cards = home_aff + dotd + f"""<section id="miners" aria-labelledby="h-miners" data-reveal>
-    <div class="sec-head"><h2 id="h-miners">Today's best prices</h2><a href="/in-stock/">Everything in stock →</a></div>
-    <p class="hint">The {plural(len(picks), "miner")} with the most hashrate per dollar right now, one per size. In stock, US shops first.</p>
-    <div class="cards cards-top">{"".join(home_card(m, best_value) for m in picks)}</div>
+    cards = f"""<section id="popular" class="popular" aria-labelledby="h-popular">
+    <div class="sec-head"><h2 id="h-popular">Most Popular Miners</h2><a href="/miners/">All miners →</a></div>
+    <div class="pop-grid">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div>
     {older_html}
-    <p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a> · <a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/deals/">Today's deals</a> · <a href="/price-per-th/">Price per TH/s</a> · <a href="/how-we-track/">How we track</a></p>
-  </section>"""
-    sellers_line = ('<p>Shops we check: ' + " · ".join(seller_a(sid) for sid in SELLERS if sid in BUILT_SELLERS) + "</p>\n  ")
-    out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html()).replace("<!--RADAR-BG-->", RADAR_BG)
-           .replace("<!--HERO-CHIPS-->", hero_pick() + "\n    " + chips).replace("<!--BROWSE-->", browse_tiles().replace('class="browse-tiles"', 'class="browse-tiles" data-reveal', 1) + "\n" + best_pills())
-           .replace("<!--CARDS-->", cards).replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-top" data-reveal', 1))
+  </section>""" + home_aff + dotd + home_price_drops_html() + (
+        '<p class="older">Want one that heats a room too? <a href="/heater-miners/">See heater miners →</a> · '
+        '<a href="/guides/solar-bitcoin-mining/">Can solar power a Bitcoin miner?</a> · <a href="/deals/">Today\'s deals</a> · '
+        '<a href="/price-per-th/">Price per TH/s</a> · <a href="/how-we-track/">How we track</a></p>')
+    out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html())
+           .replace("<!--HOME-FRESH-->", fresh)
+           .replace("<!--PILLS-->", home_quick_pills())
+           .replace("<!--CARDS-->", cards)
+           .replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-bottom"', 1))
            .replace("<!--FOOTER-->", footer_html())
            .replace('<script src="/app.js"></script>', '<script src="/app.js"></script>\n' + SIGNUP_SCRIPTS + '\n' + SIGNUP_PROMPT_SCRIPT + '<script src="/motion.js" defer></script>')
            .replace("</body>", ask_widget_scripts() + CLICK_SCRIPT + FEEDBACK_SCRIPT + THEME_SCRIPT + ANALYTICS + "</body>"))
