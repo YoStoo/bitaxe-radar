@@ -291,7 +291,7 @@
 
   function badgeFor(d) {
     if (d.sources && d.sources.length) return { cls: "ask-badge ask-guides", text: "From our guides" };
-    if (d.in_data === false) return { cls: "ask-badge ask-out", text: "Not in our data" };
+    if (d.in_data === false) return null;
     return { cls: "ask-badge", text: "From our data" };
   }
 
@@ -299,10 +299,7 @@
     if (d.sources && d.sources.length) {
       return "From our guides · confidence: " + d.confidence + ". AI answers can be wrong; check the guide.";
     }
-    if (d.in_data === false) {
-      return "Our data didn't cover this · confidence: " + d.confidence +
-        " · data updated " + new Date(d.data_updated).toLocaleString() + ". AI answers can be wrong; check the miner page.";
-    }
+    if (d.in_data === false) return "";
     if (d.confidence === "low") {
       return "Low confidence — double-check the miner page · data updated " +
         new Date(d.data_updated).toLocaleString() + ".";
@@ -391,7 +388,7 @@
     var meta = el("div", "ask-meta");
     if (d) {
       var b = badgeFor(d);
-      meta.appendChild(el("span", b.cls, b.text));
+      if (b) meta.appendChild(el("span", b.cls, b.text));
     }
     (sources || []).forEach(function (s) {
       var a = el("a", "ask-badge ask-source", s.title);

@@ -103,6 +103,10 @@ class ChatWidget(unittest.TestCase):
         self.assertIn("modelName", api)
         self.assertIn("modelName", widget)
         self.assertIn("prefers-reduced-motion", widget)
+        self.assertNotIn("General knowledge", widget)
+        self.assertNotIn("not from our price data", widget)
+        self.assertIn("From our price data", widget)
+        self.assertIn("From our guides", widget)
 
     def test_radar_ask_includes_names(self):
         cfg = radar_ask_cfg((SITE / "index.html").read_text())

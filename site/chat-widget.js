@@ -322,9 +322,10 @@
 
   function noteFor(d) {
     if (d.sources && d.sources.length) return "From our guides · " + d.confidence + " confidence";
-    if (d.in_data === false) return "General knowledge — not from our price data.";
+    if (d.in_data === false) return "";
     if (d.confidence === "low") return "Low confidence — double-check the miner page.";
-    return "From our price data · " + d.confidence + " confidence";
+    if (d.confidence) return "From our price data · " + d.confidence + " confidence";
+    return "";
   }
 
   function renderWelcome() {
@@ -439,9 +440,8 @@
       });
       b.appendChild(src);
     }
-    if (d.confidence || d.in_data === false) {
-      b.appendChild(el("p", "ra-note", noteFor(d)));
-    }
+    var note = noteFor(d);
+    if (note) b.appendChild(el("p", "ra-note", note));
     row.appendChild(b);
     msgs.appendChild(row);
     if (!skipScroll) scrollLatest();
