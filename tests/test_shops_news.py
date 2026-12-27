@@ -93,6 +93,11 @@ class NewsPages(unittest.TestCase):
         self.assertIn('data-news-view="4"', index)
         self.assertIn('data-news-view="3"', index)
         self.assertIn('data-news-view="1"', index)
+        self.assertIn('aria-label="Four-column grid"', index)
+        self.assertIn('aria-label="Three-column grid"', index)
+        self.assertIn('aria-label="List view"', index)
+        self.assertIn('title="Four-column grid"', index)
+        self.assertNotRegex(index, r'data-news-view="4"[^>]*>4<')
         self.assertNotIn("news-tile-featured", index)
         self.assertNotIn("original wording", index)
         self.assertNotIn("not a copy of the article", index)
@@ -141,6 +146,23 @@ class NewsPages(unittest.TestCase):
         self.assertRegex(news, r'<a href="/news/"[^>]*aria-current="page"')
         article = read(f"/news/{NEWS['posts'][0]['slug']}/")
         self.assertRegex(article, r'<a href="/news/"[^>]*aria-current="page"')
+
+    def test_news_style_previews(self):
+        posts = NEWS["posts"]
+        for n, marker in ((1, "news-style-1"), (2, "news-style-2"), (3, "news-style-3")):
+            html = (SITE / f"news-preview-{n}.html").read_text()
+            self.assertIn("<h1>News</h1>", html)
+            self.assertIn(marker, html)
+            self.assertIn('aria-label="Four-column grid"', html)
+            self.assertIn('href="/news/" aria-current="page"', html)
+            self.assertIn('content="noindex,follow"', html)
+            for post in posts:
+                self.assertIn(f'/img/news/{post["slug"]}.jpg', html)
+        style2 = (SITE / "news-preview-2.html").read_text()
+        self.assertIn('data-topic-filter="All"', style2)
+        self.assertIn('data-topic-filter="Difficulty"', style2)
+        self.assertIn('class="news-cover-pill"', style2)
+        self.assertIn("news-tile-hairline", style2)
 
     def test_news_in_footer_and_sitemap(self):
         foot = read("/").split("<footer")[1]

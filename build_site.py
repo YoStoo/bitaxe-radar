@@ -5682,6 +5682,53 @@ def build_news_pages():
            body, crumbs=[("Home", "/"), ("News", "/news/")],
            lastmod=posts[0]["date"] if posts else None,
            scripts=NEWS.NEWS_VIEW_JS)
+    build_news_previews(posts)
+
+
+def write_standalone_page(filename, title, desc, body, *, scripts="", extra_head=""):
+    """Write a noindex HTML file at site/<filename>, using the same chrome as other pages."""
+    page = f"""<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{THEME_BOOT}<meta name="theme-color" content="#0b1222">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{BASE}/news/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="stylesheet" href="/style.css">
+{extra_head}</head>
+<body>
+{header_html("/news/")}
+<main class="wrap" id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/news/">News</a> › <span aria-current="page">Preview</span></nav>
+{body}
+</main>
+{footer_html()}
+{ask_widget_scripts()}{scripts}{CLICK_SCRIPT}{FEEDBACK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{ANALYTICS}
+</body>
+</html>
+"""
+    (SITE / filename).write_text(page)
+
+
+def build_news_previews(posts=None):
+    posts = NEWS.load_news() if posts is None else posts
+    specs = (
+        (1, "News preview: Clean Glass Grid | Bitaxe Radar", NEWS.NEWS_VIEW_JS),
+        (2, "News preview: Editorial Magazine | Bitaxe Radar", NEWS.NEWS_VIEW_JS + NEWS.NEWS_FILTER_JS),
+        (3, "News preview: Modern Dark Media Hub | Bitaxe Radar", NEWS.NEWS_VIEW_JS),
+    )
+    for n, title, scripts in specs:
+        write_standalone_page(
+            f"news-preview-{n}.html",
+            title,
+            "Preview layout for Bitaxe Radar mining news, with cover photos and a compact view switcher.",
+            NEWS.preview_body(posts, n),
+            scripts=scripts,
+        )
 
 
 def main():

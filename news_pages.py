@@ -241,14 +241,56 @@ def tile_html(post, *, index=0):
     )
 
 
+VIEW_ICONS = {
+    "4": (
+        '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+        '<rect x="1.4" y="2.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="6.1" y="2.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="10.8" y="2.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="15.5" y="2.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="1.4" y="11.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="6.1" y="11.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="10.8" y="11.2" width="3.4" height="6.6" rx="0.8"/>'
+        '<rect x="15.5" y="11.2" width="3.4" height="6.6" rx="0.8"/>'
+        "</svg>"
+    ),
+    "3": (
+        '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+        '<rect x="1.6" y="2.2" width="4.6" height="6.6" rx="0.8"/>'
+        '<rect x="7.7" y="2.2" width="4.6" height="6.6" rx="0.8"/>'
+        '<rect x="13.8" y="2.2" width="4.6" height="6.6" rx="0.8"/>'
+        '<rect x="1.6" y="11.2" width="4.6" height="6.6" rx="0.8"/>'
+        '<rect x="7.7" y="11.2" width="4.6" height="6.6" rx="0.8"/>'
+        '<rect x="13.8" y="11.2" width="4.6" height="6.6" rx="0.8"/>'
+        "</svg>"
+    ),
+    "1": (
+        '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+        '<rect x="1.6" y="2.4" width="5.2" height="4.2" rx="0.8"/>'
+        '<rect x="8.2" y="3.1" width="10.2" height="1.3" rx="0.6"/>'
+        '<rect x="8.2" y="5.3" width="7.4" height="1.3" rx="0.6"/>'
+        '<rect x="1.6" y="7.9" width="5.2" height="4.2" rx="0.8"/>'
+        '<rect x="8.2" y="8.6" width="10.2" height="1.3" rx="0.6"/>'
+        '<rect x="8.2" y="10.8" width="7.4" height="1.3" rx="0.6"/>'
+        '<rect x="1.6" y="13.4" width="5.2" height="4.2" rx="0.8"/>'
+        '<rect x="8.2" y="14.1" width="10.2" height="1.3" rx="0.6"/>'
+        '<rect x="8.2" y="16.3" width="7.4" height="1.3" rx="0.6"/>'
+        "</svg>"
+    ),
+}
+VIEW_LABELS = {"4": "Four-column grid", "3": "Three-column grid", "1": "List view"}
+
+
 def view_switcher_html():
-    return (
-        '<div class="viewtog news-viewtog" role="group" aria-label="News view">'
-        '<button type="button" data-news-view="4" aria-pressed="true" class="on">4</button>'
-        '<button type="button" data-news-view="3" aria-pressed="false">3</button>'
-        '<button type="button" data-news-view="1" aria-pressed="false">1</button>'
-        "</div>"
-    )
+    buttons = []
+    for key in ("4", "3", "1"):
+        on = key == "4"
+        label = VIEW_LABELS[key]
+        buttons.append(
+            f'<button type="button" data-news-view="{key}" aria-pressed="{"true" if on else "false"}" '
+            f'aria-label="{label}" title="{label}" class="{"on" if on else ""}">{VIEW_ICONS[key]}</button>'
+        )
+    return f'<div class="viewtog news-viewtog" role="group" aria-label="News view">{"".join(buttons)}</div>'
 
 
 NEWS_VIEW_JS = """<script>
@@ -277,11 +319,15 @@ def index_body(posts):
         tiles = "".join(tile_html(p, index=i) for i, p in enumerate(posts))
         grid = f'<div class="news-grid" id="news-grid" data-cols="4">{tiles}</div>'
         switcher = view_switcher_html()
-    return f"""<article class="news-hub">
+    return f"""<article class="news-hub news-style-1">
 <header class="hero news-hub-hero">
+<div class="news-hub-bar">
+<div class="news-hub-copy">
 <h1>News</h1>
 <p class="lede">Short recaps of Bitcoin and home-mining stories, with the original source on every tile.</p>
+</div>
 {switcher}
+</div>
 </header>
 {grid}
 </article>"""
@@ -289,6 +335,111 @@ def index_body(posts):
 
 def article_cover(post):
     return f'<div class="news-article-cover">{cover_html(post, eager=True)}</div>'
+
+
+def preview_tile_html(post, *, index=0, style=1):
+    slug = post["slug"]
+    href = f"/news/{_esc(slug)}/"
+    title = post.get("title") or post["headline"]
+    source = post.get("source_name") or "the source"
+    src_url = post.get("source_url") or ""
+    date = post.get("date") or ""
+    topic = topic_for(post)
+    src_link = ""
+    if src_url:
+        arrow = "→" if style != 2 else ""
+        src_link = (
+            f'<a class="news-src-link" href="{_esc(src_url)}" rel="nofollow noopener" target="_blank">'
+            f"Read at {_esc(source)} {arrow}</a>"
+        )
+    cover = cover_html(post, eager=index < 4)
+    if style == 2:
+        cover = cover.replace(
+            '<div class="news-cover news-cover-custom">',
+            f'<div class="news-cover news-cover-custom"><span class="news-cover-pill">{_esc(topic)}</span>',
+            1,
+        )
+        meta = f'<p class="news-tile-meta"><time datetime="{_esc(date)}">{_esc(pretty_date(date))}</time></p>'
+        foot = (
+            f'<p class="news-tile-src news-tile-hairline"><span>{_esc(source)}</span>'
+            f'{src_link}<span class="news-src-arrow" aria-hidden="true">→</span></p>'
+        )
+    elif style == 3:
+        meta = (
+            f'<p class="news-tile-meta"><span class="news-topic">{_esc(topic)}</span>'
+            f'<time datetime="{_esc(date)}">{_esc(pretty_date(date))}</time></p>'
+        )
+        foot = f'<p class="news-tile-src"><span>{_esc(source)}</span>{src_link}</p>'
+    else:
+        meta = (
+            f'<p class="news-tile-meta"><span class="news-topic">{_esc(topic)}</span>'
+            f'<time datetime="{_esc(date)}">{_esc(pretty_date(date))}</time></p>'
+        )
+        foot = f'<p class="news-tile-src"><span>{_esc(source)}</span>{src_link}</p>'
+    return (
+        f'<article class="news-tile" style="--i:{index}" data-topic="{_esc(topic)}">'
+        f'<a class="news-tile-main" href="{href}">'
+        f"{cover}"
+        f'<div class="news-tile-body">{meta}'
+        f"<h2>{_esc(title)}</h2>"
+        f'<p class="news-tile-recap">{_esc(post.get("summary") or "")}</p>'
+        f"</div></a>"
+        f"{foot}"
+        f"</article>"
+    )
+
+
+NEWS_FILTER_JS = """<script>
+(function(){
+var pills=[].slice.call(document.querySelectorAll('[data-topic-filter]'));
+var tiles=[].slice.call(document.querySelectorAll('.news-tile[data-topic]'));
+if(!pills.length)return;
+function setFilter(topic){
+ pills.forEach(function(b){var on=b.getAttribute('data-topic-filter')===topic;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('on',on);});
+ tiles.forEach(function(t){t.hidden=topic!=='All'&&t.getAttribute('data-topic')!==topic;});
+}
+pills.forEach(function(b){b.addEventListener('click',function(){setFilter(b.getAttribute('data-topic-filter'));});});
+})();
+</script>
+"""
+
+
+def preview_body(posts, style):
+    tiles = "".join(preview_tile_html(p, index=i, style=style) for i, p in enumerate(posts))
+    grid = f'<div class="news-grid" id="news-grid" data-cols="4">{tiles}</div>'
+    switcher = view_switcher_html()
+    lede = "Short recaps of Bitcoin and home-mining stories, with the original source on every tile."
+    if style == 2:
+        filters = "".join(
+            f'<button type="button" data-topic-filter="{name}" aria-pressed="{"true" if name == "All" else "false"}" '
+            f'class="{"on" if name == "All" else ""}">{name}</button>'
+            for name in ("All", "Difficulty", "Regulation", "Security")
+        )
+        toolbar = (
+            f'<div class="news-hub-bar news-hub-bar-split">'
+            f'<div class="news-filters" role="group" aria-label="Filter news by topic">{filters}</div>'
+            f"{switcher}</div>"
+        )
+        return f"""<article class="news-hub news-style-2">
+<header class="hero news-hub-hero">
+<h1>News</h1>
+<p class="lede">{lede}</p>
+{toolbar}
+</header>
+{grid}
+</article>"""
+    return f"""<article class="news-hub news-style-{style}">
+<header class="hero news-hub-hero">
+<div class="news-hub-bar">
+<div class="news-hub-copy">
+<h1>News</h1>
+<p class="lede">{lede}</p>
+</div>
+{switcher}
+</div>
+</header>
+{grid}
+</article>"""
 
 
 def _svg_art(kind, slug):
