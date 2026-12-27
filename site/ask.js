@@ -364,6 +364,29 @@
         models.appendChild(a);
       });
       body.appendChild(models);
+      if (window.RadarAsk.cheapestBuy) {
+        var buys = el("div", "ask-buys");
+        links.forEach(function (id) {
+          var buy = window.RadarAsk.cheapestBuy(id);
+          if (!buy) return;
+          var a = el("a", "btn buy ask-buy", buy.label);
+          a.href = buy.href;
+          a.target = "_blank";
+          a.rel = buy.affiliate ? "sponsored nofollow noopener" : "nofollow noopener";
+          a.setAttribute("data-shop", buy.seller);
+          a.setAttribute("data-model", buy.model);
+          a.setAttribute("data-aff", buy.affiliate ? "1" : "0");
+          if (buy.affiliate) {
+            var mark = el("span", "aff");
+            mark.title = "Affiliate link";
+            mark.appendChild(el("span", null, "*"));
+            a.appendChild(document.createTextNode(" "));
+            a.appendChild(mark);
+          }
+          buys.appendChild(a);
+        });
+        if (buys.childNodes.length) body.appendChild(buys);
+      }
     }
     var meta = el("div", "ask-meta");
     if (d) {
@@ -422,9 +445,27 @@
     setBusy(true);
     showThinking();
     abortCtl = typeof AbortController === "function" ? new AbortController() : null;
-    window.RadarAsk.ask(q, history, abortCtl && abortCtl.signal).then(function (d) {
+    var timedOut = false;
+    var timeoutId = setTimeout(function () {
+      timedOut = true;
+      if (abortCtl) try { abortCtl.abort(); } catch (e) {}
+    }, 28000);
+    var ready = window.RadarAsk.loadRadar ? window.RadarAsk.loadRadar() : Promise.resolve();
+    ready.then(function () {
+      return window.RadarAsk.ask(q, history, abortCtl && abortCtl.signal, {
+        onRetry: function () {
+          var t = document.getElementById("ask-thinking");
+          if (t) {
+            var sr = t.querySelector(".sr");
+            if (sr) sr.textContent = "Retrying…";
+          }
+        }
+      });
+    }).then(function (d) {
+      clearTimeout(timeoutId);
       if (!d || d.aborted) {
         clearThinking();
+        if (timedOut) showError("Ask took too long. Try again.");
         return;
       }
       if (!d.ok) return showError(d.error || "Something went wrong.");

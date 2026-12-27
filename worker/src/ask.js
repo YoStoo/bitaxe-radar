@@ -1,7 +1,7 @@
 // "Ask Bitaxe Radar" - answers miner questions with Claude, using ONLY the site's live price data.
 //
 // The whole trip, step by step (tool-calling version; see docs/TOOL_CALLING.md, docs/SQL.md, docs/RAG.md):
-//   1. Visitor sends   POST /ask   {"question": "...", "history": [...]?}
+//   1. Visitor sends   POST /ask   {"question": "...", "history": [...]?, "page_model": "bitaxe-gamma"?}
 //   2. We check the question (not empty, max 300 characters) and optional chat history.
 //   3. We check the daily cap (so a bot can't run up the Claude bill). One question = one slot.
 //   4. We download the site's live data (bitaxeradar.com/data.js). We do NOT paste it all into the prompt.
@@ -86,8 +86,28 @@ Name miners in plain words.
 Follow-ups: earlier turns in this chat are included.
 If the visitor says "it", "that one", or "the one you
 just told me about", use the miner you named before.
+If the visitor is on a miner page, "this", "it", or
+"this miner" means that page's model.
 Set in_data false only when the answer is not grounded
 in the miner data (or is a pure clarifying question).
+
+Power supply inclusion: each listing has psu_included
+= yes, no, or unknown, taken only from verified product
+titles or our repo config. Labels like "Power Supply:
+North America", "Power Supply: US", "Power Plug: USA",
+or "Adapter: US" are region/plug options, NOT proof
+that a power supply is included in the box. If
+psu_included is unknown, or listings disagree (varies),
+say inclusion is unknown or varies by listing and tell
+the visitor to check the shop page. Never guess.
+
+Earnings: when the miner data includes earn_usd_day, earn_usd_month,
+power_usd_day and power_usd_month, answer earnings or
+ROI questions with those dollar figures next to power
+cost. Example: about $0.02/day before electricity,
+while power costs about $0.065/day at $0.15/kWh. Never
+call a few cents "a fraction of a cent". These figures
+are estimates, not guaranteed income.
 
 Shop and setup facts: use ONLY the verified shop and
 miner setup facts appended below, or in the live data.
@@ -474,9 +494,9 @@ export async function handleAsk(request, env, json, deps = {}) {
   if (v.error) return json({ ok: false, error: v.error }, 400, request);
   const history = validateHistory(input?.history);
 
-  // Per-visitor speed limit (same limiter as signups), then the site-wide daily cap.
-  if (env.RATE_LIMITER) {
-    const { success } = await env.RATE_LIMITER.limit({ key: "ask:" + (request.headers.get("CF-Connecting-IP") || "unknown") });
+  // Dedicated Ask limiter (15/min). Signup keeps RATE_LIMITER at 5/min.
+  if (env.ASK_RATE_LIMITER) {
+    const { success } = await env.ASK_RATE_LIMITER.limit({ key: "ask:" + (request.headers.get("CF-Connecting-IP") || "unknown") });
     if (!success) return json({ ok: false, error: "Too many questions. Wait a minute and try again." }, 429, request);
   }
   if (!(await takeDailySlot(env))) return json({ ok: false, error: "Ask has hit today's limit. Try again tomorrow." }, 429, request);
@@ -485,15 +505,19 @@ export async function handleAsk(request, env, json, deps = {}) {
     const latest = await loadLatest(env);
     const model = env.ASK_MODEL || DEFAULT_MODEL;
     const knownIds = new Set(Object.keys(latest.models || {}));
+    const pageModel = typeof input?.page_model === "string" ? input.page_model.trim() : "";
+    const question = knownIds.has(pageModel)
+      ? `The visitor is currently on the ${latest.models[pageModel].name} miner page (id ${pageModel}). If they say "this", "it", or "this miner", they mean that model.\n\n${v.question}`
+      : v.question;
     const groundedPrompt = deps.systemPrompt ?? (systemPrompt + "\n\n" + verifiedFacts(latest));
     let result, toolsUsed = [], usage, calls = 1, raw = null;
     if (env.ASK_TOOLS === "off") {   // old way: paste every miner into the prompt, one call
-      const data = await callClaude(env, buildClaudeRequest(v.question, buildContext(latest), deps.systemPrompt ?? (contextModePrompt(SYSTEM_PROMPT) + "\n\n" + verifiedFacts(latest)), model, history));
+      const data = await callClaude(env, buildClaudeRequest(question, buildContext(latest), deps.systemPrompt ?? (contextModePrompt(SYSTEM_PROMPT) + "\n\n" + verifiedFacts(latest)), model, history));
       raw = data;
       usage = data?.usage;
       result = parseClaudeReply(data, knownIds);
     } else {
-      const loop = await runAgentLoop(env, { question: v.question, history, systemPrompt: groundedPrompt, latest, model, openDb: deps.openDb ?? null });
+      const loop = await runAgentLoop(env, { question, history, systemPrompt: groundedPrompt, latest, model, openDb: deps.openDb ?? null });
       raw = loop.data;
       ({ toolsUsed, usage, calls } = loop);
       // Normal path: the respond tool's input. Fallback: a plain JSON text reply (shouldn't happen with

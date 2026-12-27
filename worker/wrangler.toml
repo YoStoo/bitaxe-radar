@@ -33,6 +33,14 @@ namespace_id = "1003"
   limit = 30
   period = 60
 
+# Ask chat. Separate from signup's 5/min so a visitor can retry a question without burning the signup budget.
+[[ratelimits]]
+name = "ASK_RATE_LIMITER"
+namespace_id = "1004"
+  [ratelimits.simple]
+  limit = 15
+  period = 60
+
 # "Ask Bitaxe Radar" (POST /ask). Daily question cap; storage for the counter is the KV namespace below.
 # Create it once with `npx wrangler kv namespace create ASK_KV`, paste the id it prints, then uncomment.
 # Without it the Worker still runs, but the cap is only per Worker copy (weaker).
