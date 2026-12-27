@@ -1,0 +1,768 @@
+{
+  "updated_at": "2026-12-27T23:09:45Z",
+  "date_et": "2026-12-27",
+  "formula": {
+    "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
+    "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
+    "stocking": "10 points per tracked shop with the model in stock, plus 3 points per shop carrying it.",
+    "score": "best_selling + clicks + stocking"
+  },
+  "shops": {
+    "bitcoinmerch": {
+      "ok": true,
+      "method": "shopify-html-best-selling",
+      "products": 288,
+      "matched": 20,
+      "error": null
+    },
+    "futurebit": {
+      "ok": true,
+      "method": "shopify-html-best-selling",
+      "products": 12,
+      "matched": 1,
+      "error": null
+    },
+    "solosatoshi": {
+      "ok": true,
+      "method": "woo-store-api-popularity",
+      "products": 88,
+      "matched": 11,
+      "error": null
+    },
+    "altair": {
+      "ok": true,
+      "method": "woo-store-api-popularity",
+      "products": 146,
+      "matched": 10,
+      "error": null
+    },
+    "dtv": {
+      "ok": true,
+      "method": "woo-store-api-popularity",
+      "products": 5,
+      "matched": 1,
+      "error": null
+    },
+    "nmminer": {
+      "ok": true,
+      "method": "woo-store-api-popularity",
+      "products": 18,
+      "matched": 1,
+      "error": null
+    },
+    "dcentral": {
+      "ok": true,
+      "method": "woo-store-api-popularity",
+      "products": 500,
+      "matched": 3,
+      "error": null
+    },
+    "powermining": {
+      "ok": false,
+      "method": "skipped",
+      "products": 0,
+      "matched": 0,
+      "error": "collection page ignores sort_by=best-selling"
+    },
+    "heatbit": {
+      "ok": false,
+      "method": "skipped",
+      "products": 0,
+      "matched": 0,
+      "error": "no public store-wide best-selling collection"
+    },
+    "bitaxede": {
+      "ok": false,
+      "method": "skipped",
+      "products": 0,
+      "matched": 0,
+      "error": "not Shopify or WooCommerce"
+    },
+    "braiins": {
+      "ok": false,
+      "method": "skipped",
+      "products": 0,
+      "matched": 0,
+      "error": "not Shopify or WooCommerce"
+    }
+  },
+  "clicks": {
+    "ok": false,
+    "reason": "CLICKS_TOKEN not set",
+    "days": 30,
+    "total": 0
+  },
+  "ranked": [
+    "avalon-nano-3s",
+    "heatbit-bitair",
+    "bitaxe-gamma",
+    "avalon-mini-3",
+    "nerdqaxe-pp",
+    "avalon-q",
+    "bitaxe-gt-801",
+    "nerdoctaxe",
+    "bitaxe-supra",
+    "bitforge-nano",
+    "hammer-bc01",
+    "gekko-kbox-22",
+    "bitaxe-gamma-duo",
+    "hammer-thor-p2",
+    "futurebit-apollo-iii",
+    "nmqaxe-nexus",
+    "dcentral-stealthminer",
+    "gekko-terminus-a2x",
+    "bitaxe-gamma-hex",
+    "bitaxe-ultra",
+    "hammer-thor-x1",
+    "bitaxe-naja-duo",
+    "hammer-bc08",
+    "nerdaxe-gaia",
+    "bitaxe-touch",
+    "bitaxe-702",
+    "braiins-bmm-101",
+    "gekko-kbeast-50",
+    "nerdqx",
+    "bitcube",
+    "hammer-bc04",
+    "heatbit-bitwater",
+    "heatbit-canvas",
+    "heatbit-maxi",
+    "heatbit-trio",
+    "nerdaxe-gaia-copper-pro",
+    "nerdaxe-gamma"
+  ],
+  "models": {
+    "bitaxe-supra": {
+      "score": 49,
+      "best_selling": 33,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 8,
+          "mapped_rank": 3,
+          "points": 18
+        },
+        "solosatoshi": {
+          "catalog_rank": 15,
+          "mapped_rank": 6,
+          "points": 15
+        }
+      }
+    },
+    "bitaxe-ultra": {
+      "score": 30,
+      "best_selling": 17,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 13,
+          "mapped_rank": 4,
+          "points": 17
+        }
+      }
+    },
+    "bitaxe-gamma": {
+      "score": 82,
+      "best_selling": 40,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 42,
+      "shops_in_stock": 3,
+      "sellers": 4,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 2,
+          "mapped_rank": 1,
+          "points": 20
+        },
+        "solosatoshi": {
+          "catalog_rank": 1,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "bitaxe-gamma-duo": {
+      "score": 38,
+      "best_selling": 22,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 200,
+          "mapped_rank": 16,
+          "points": 5
+        },
+        "solosatoshi": {
+          "catalog_rank": 7,
+          "mapped_rank": 4,
+          "points": 17
+        }
+      }
+    },
+    "bitaxe-gt-801": {
+      "score": 57,
+      "best_selling": 28,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 43,
+          "mapped_rank": 7,
+          "points": 14
+        },
+        "solosatoshi": {
+          "catalog_rank": 16,
+          "mapped_rank": 7,
+          "points": 14
+        }
+      }
+    },
+    "nerdaxe-gamma": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "nerdaxe-gaia": {
+      "score": 28,
+      "best_selling": 2,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 219,
+          "mapped_rank": 19,
+          "points": 2
+        }
+      }
+    },
+    "nerdqaxe-pp": {
+      "score": 70,
+      "best_selling": 38,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 32,
+      "shops_in_stock": 2,
+      "sellers": 4,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 6,
+          "mapped_rank": 2,
+          "points": 19
+        },
+        "solosatoshi": {
+          "catalog_rank": 2,
+          "mapped_rank": 2,
+          "points": 19
+        }
+      }
+    },
+    "avalon-nano-3s": {
+      "score": 105,
+      "best_selling": 53,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 52,
+      "shops_in_stock": 4,
+      "sellers": 4,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 26,
+          "mapped_rank": 6,
+          "points": 15
+        },
+        "solosatoshi": {
+          "catalog_rank": 4,
+          "mapped_rank": 3,
+          "points": 18
+        },
+        "altair": {
+          "catalog_rank": 6,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "avalon-mini-3": {
+      "score": 76,
+      "best_selling": 47,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
+      "ranks": {
+        "solosatoshi": {
+          "catalog_rank": 49,
+          "mapped_rank": 11,
+          "points": 10
+        },
+        "altair": {
+          "catalog_rank": 43,
+          "mapped_rank": 3,
+          "points": 18
+        },
+        "dcentral": {
+          "catalog_rank": 495,
+          "mapped_rank": 2,
+          "points": 19
+        }
+      }
+    },
+    "avalon-q": {
+      "score": 58,
+      "best_selling": 32,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
+      "ranks": {
+        "solosatoshi": {
+          "catalog_rank": 19,
+          "mapped_rank": 8,
+          "points": 13
+        },
+        "altair": {
+          "catalog_rank": 14,
+          "mapped_rank": 2,
+          "points": 19
+        }
+      }
+    },
+    "heatbit-trio": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "heatbit-maxi": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "heatbit-canvas": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "braiins-bmm-101": {
+      "score": 13,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "hammer-bc04": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "bitaxe-gamma-hex": {
+      "score": 30,
+      "best_selling": 24,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 6,
+      "shops_in_stock": 0,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 114,
+          "mapped_rank": 9,
+          "points": 12
+        },
+        "solosatoshi": {
+          "catalog_rank": 25,
+          "mapped_rank": 9,
+          "points": 12
+        }
+      }
+    },
+    "bitaxe-naja-duo": {
+      "score": 29,
+      "best_selling": 23,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 6,
+      "shops_in_stock": 0,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 165,
+          "mapped_rank": 14,
+          "points": 7
+        },
+        "solosatoshi": {
+          "catalog_rank": 14,
+          "mapped_rank": 5,
+          "points": 16
+        }
+      }
+    },
+    "nerdoctaxe": {
+      "score": 52,
+      "best_selling": 36,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 20,
+          "mapped_rank": 5,
+          "points": 16
+        },
+        "dcentral": {
+          "catalog_rank": 222,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "bitforge-nano": {
+      "score": 47,
+      "best_selling": 21,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 236,
+          "mapped_rank": 20,
+          "points": 1
+        },
+        "dtv": {
+          "catalog_rank": 1,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "heatbit-bitair": {
+      "score": 86,
+      "best_selling": 34,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 52,
+      "shops_in_stock": 4,
+      "sellers": 4,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 127,
+          "mapped_rank": 10,
+          "points": 11
+        },
+        "solosatoshi": {
+          "catalog_rank": 48,
+          "mapped_rank": 10,
+          "points": 11
+        },
+        "altair": {
+          "catalog_rank": 89,
+          "mapped_rank": 9,
+          "points": 12
+        }
+      }
+    },
+    "futurebit-apollo-iii": {
+      "score": 33,
+      "best_selling": 20,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {
+        "futurebit": {
+          "catalog_rank": 6,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "hammer-thor-p2": {
+      "score": 36,
+      "best_selling": 20,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 217,
+          "mapped_rank": 18,
+          "points": 3
+        },
+        "altair": {
+          "catalog_rank": 47,
+          "mapped_rank": 4,
+          "points": 17
+        }
+      }
+    },
+    "hammer-bc08": {
+      "score": 29,
+      "best_selling": 16,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {
+        "altair": {
+          "catalog_rank": 67,
+          "mapped_rank": 5,
+          "points": 16
+        }
+      }
+    },
+    "gekko-kbox-22": {
+      "score": 40,
+      "best_selling": 24,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 150,
+          "mapped_rank": 12,
+          "points": 9
+        },
+        "altair": {
+          "catalog_rank": 79,
+          "mapped_rank": 6,
+          "points": 15
+        }
+      }
+    },
+    "dcentral-stealthminer": {
+      "score": 31,
+      "best_selling": 18,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {
+        "dcentral": {
+          "catalog_rank": 496,
+          "mapped_rank": 3,
+          "points": 18
+        }
+      }
+    },
+    "bitcube": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "heatbit-bitwater": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "nmqaxe-nexus": {
+      "score": 33,
+      "best_selling": 20,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {
+        "nmminer": {
+          "catalog_rank": 13,
+          "mapped_rank": 1,
+          "points": 20
+        }
+      }
+    },
+    "nerdqx": {
+      "score": 11,
+      "best_selling": 8,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 156,
+          "mapped_rank": 13,
+          "points": 8
+        }
+      }
+    },
+    "bitaxe-702": {
+      "score": 13,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "nerdaxe-gaia-copper-pro": {
+      "score": 3,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "gekko-kbeast-50": {
+      "score": 13,
+      "best_selling": 10,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 139,
+          "mapped_rank": 11,
+          "points": 10
+        }
+      }
+    },
+    "bitaxe-touch": {
+      "score": 16,
+      "best_selling": 13,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 3,
+      "shops_in_stock": 0,
+      "sellers": 1,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 51,
+          "mapped_rank": 8,
+          "points": 13
+        }
+      }
+    },
+    "hammer-thor-x1": {
+      "score": 30,
+      "best_selling": 14,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "altair": {
+          "catalog_rank": 81,
+          "mapped_rank": 7,
+          "points": 14
+        }
+      }
+    },
+    "hammer-bc01": {
+      "score": 45,
+      "best_selling": 19,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 167,
+          "mapped_rank": 15,
+          "points": 6
+        },
+        "altair": {
+          "catalog_rank": 84,
+          "mapped_rank": 8,
+          "points": 13
+        }
+      }
+    },
+    "gekko-terminus-a2x": {
+      "score": 31,
+      "best_selling": 15,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
+      "ranks": {
+        "bitcoinmerch": {
+          "catalog_rank": 215,
+          "mapped_rank": 17,
+          "points": 4
+        },
+        "altair": {
+          "catalog_rank": 107,
+          "mapped_rank": 10,
+          "points": 11
+        }
+      }
+    }
+  }
+}

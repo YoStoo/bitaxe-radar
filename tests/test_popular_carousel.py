@@ -41,7 +41,8 @@ class PopularCarousel(unittest.TestCase):
             self.assertNotIn(">Compare</a>", card)
             self.assertNotIn(">Buy", card)
             self.assertNotIn("In stock", card)
-        self.assertRegex(cards[0], r'<b class="from-price">(?:≈ )?\$[\d,]+\.\d{2}</b>|Sold out')
+        self.assertRegex(cards[0], r'<b class="from-price">(?:≈ )?\$[\d,]+\.\d{2}</b>')
+        self.assertNotIn("Sold out", self.block)
 
     def test_discount_pills_use_a_minus_percent_when_present(self):
         pills = re.findall(r'<span class="pct-pill">([^<]+)</span>', self.block)

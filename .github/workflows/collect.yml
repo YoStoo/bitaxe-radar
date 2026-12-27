@@ -1,7 +1,7 @@
 name: collect-and-deploy
 on:
   schedule: [{cron: "17 */6 * * *"}]
-  push: {branches: [main], paths: ["site/**", "collector/**", "build_site.py", "newlows.py", "earnings.py", "newsletter.py", "data/newsletter/**", "data/news.json", "scripts/indexnow.py", "scripts/fetch_news.py", "shop_info.py", "news_pages.py", "catalog_ux.py", "templates/**", "deal_agent/**", ".github/workflows/**"]}
+  push: {branches: [main], paths: ["site/**", "collector/**", "build_site.py", "newlows.py", "earnings.py", "newsletter.py", "data/newsletter/**", "data/news.json", "data/popularity.json", "scripts/indexnow.py", "scripts/fetch_news.py", "scripts/fetch_popularity.py", "shop_info.py", "news_pages.py", "catalog_ux.py", "templates/**", "deal_agent/**", ".github/workflows/**"]}
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -45,6 +45,14 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python3 scripts/fetch_news.py
+      # Popular miners ranking: once per US-Eastern day from shop best-selling lists, 30-day Buy clicks,
+      # and how many shops stock each model. A shop error or missing CLICKS_TOKEN never blocks the deploy.
+      - name: popularity-ranking
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          CLICKS_TOKEN: ${{ secrets.CLICKS_TOKEN }}
+        run: python3 scripts/fetch_popularity.py
       - run: curl -sf --max-time 20 https://bitaxeradar.com/sitemap.xml -o /tmp/old_sitemap.xml || true
       - run: python3 build_site.py
       - id: inow

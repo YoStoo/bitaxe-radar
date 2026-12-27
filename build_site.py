@@ -4557,18 +4557,40 @@ def shops_stocking(mid):
     return len({o["seller"] for o in STATS[mid]["in_stock"]})
 
 
-def popular_miners(limit=15):
-    """Default popular order, then fill by how many shops have each miner in stock."""
-    out = [m for m in POPULAR_DEFAULT if m in LIVE_TRACKED]
-    rest = sorted(
-        [m for m in LIVE_TRACKED if m not in out],
-        key=lambda m: (-shops_stocking(m), -STATS[m]["sellers"], SHORT[m]),
-    )
-    for m in rest:
-        if len(out) >= limit:
-            break
-        out.append(m)
-    return out[:limit]
+def load_popularity(path=None):
+    """Daily demand scores from data/popularity.json. Empty dict if missing or unreadable."""
+    path = Path(path) if path else (ROOT / "data" / "popularity.json")
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
+        return {}
+    return data
+
+
+def carousel_available(mid):
+    """Homepage carousel: in stock at a tracked shop, with a real USD from-price."""
+    offer = pick_price(mid)
+    return shops_stocking(mid) > 0 and offer is not None and usd(offer) is not None
+
+
+def demand_score(mid, popularity=None):
+    """Demand score from popularity.json, else stocking breadth + seller count."""
+    popularity = load_popularity() if popularity is None else popularity
+    rec = (popularity.get("models") or {}).get(mid) if popularity else None
+    if isinstance(rec, dict) and rec.get("score") is not None:
+        return rec["score"]
+    return shops_stocking(mid) * 10 + STATS[mid]["sellers"] * 3
+
+
+def popular_miners(limit=15, popularity=None):
+    """In-stock live models ranked by demand score. POPULAR_DEFAULT is only a tie-breaker."""
+    popularity = load_popularity() if popularity is None else popularity
+    default_pos = {m: i for i, m in enumerate(POPULAR_DEFAULT)}
+    cands = [m for m in LIVE_TRACKED if carousel_available(m)]
+    cands.sort(key=lambda m: (-demand_score(m, popularity), default_pos.get(m, 10_000), SHORT[m].lower()))
+    return cands[:limit]
 
 
 def home_quick_pills():
