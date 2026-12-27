@@ -76,7 +76,10 @@ class AskPage(unittest.TestCase):
         self.assertIn("From our data", self.js)
         self.assertIn("From our guides", self.js)
         self.assertIn("ask-badge", self.js)
-
+        self.assertNotIn("Not in our data", self.js)
+        self.assertNotIn("Our data didn't cover this", self.js)
+        self.assertNotIn("ask-out", self.js)
+        self.assertNotIn("ask-out", self.css)
 
     def test_enter_submits_question(self):
         # Enter sends; Shift+Enter keeps a newline. IME composition is ignored.
@@ -110,7 +113,6 @@ class AskPage(unittest.TestCase):
         self.assertIn("Copy", self.js)
         self.assertIn("abort", self.js)
         self.assertIn("history", self.js)
-        self.assertIn("Not in our data", self.js)
         self.assertIn("cheapestBuy", self.js)
         self.assertIn("Retrying", self.js)
         self.assertIn("28000", self.js)
