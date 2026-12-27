@@ -122,7 +122,8 @@ assert.equal((await viaWorker("https://evil.example")).status, 403);
 _resetMemoryCounts();
 claudeReply = claudeSays(GOOD); claudeCalls = [];
 assert.equal((await viaWorker("https://bitaxeradar.com")).status, 200);   // real SYSTEM_PROMPT is set
-assert.equal(claudeCalls.at(-1).body.system, SYSTEM_PROMPT);              // and it's what Claude receives
+assert.ok(claudeCalls.at(-1).body.system.startsWith(SYSTEM_PROMPT));     // rules first
+assert.match(claudeCalls.at(-1).body.system, /Verified shop facts/);     // plus live shop/setup facts
 assert.match(SYSTEM_PROMPT, /Never guess a price/);
 assert.match(SYSTEM_PROMPT, /in_data to false/);
 assert.match(SYSTEM_PROMPT, /never put URLs or page paths/i);

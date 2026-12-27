@@ -59,6 +59,8 @@ class ThemeToggle(unittest.TestCase):
         for path, html in chrome_pages():
             if 'class="theme-toggle"' not in html or 'src="/theme.js"' not in html:
                 missing.append(str(path.relative_to(SITE)))
+            if 'src="/feedback.js"' not in html and 'class="ask-app"' not in html:
+                missing.append(str(path.relative_to(SITE)) + " (no feedback)")
             if 'localStorage.getItem("radar-theme")' not in html:
                 missing.append(str(path.relative_to(SITE)) + " (no boot)")
         self.assertEqual(missing, [])
