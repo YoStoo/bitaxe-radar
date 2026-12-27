@@ -36,13 +36,35 @@ def _affiliates():
     return dict(re.findall(r'(\w+)\s*:\s*"([^"]+)"', m.group(1))) if m else {}
 
 
+def _affiliate_skip():
+    app = (ROOT / "site" / "app.js").read_text()
+    m = re.search(r"var AFFILIATE_SKIP\s*=\s*\[(.*?)\];", app, re.S)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+
 AFFILIATE = _affiliates()
+AFFILIATE_SKIP = _affiliate_skip()
+
+
+def aff_url_key(url):
+    """Normalize a shop URL for skip-list matching: drop query/fragment, trailing slash, and a trailing /aff/N."""
+    base = (url or "").split("#", 1)[0].split("?", 1)[0].rstrip("/")
+    return re.sub(r"/aff/\d+$", "", base)
+
+
+AFFILIATE_SKIP_KEYS = {aff_url_key(u) for u in AFFILIATE_SKIP}
+
+
+def skip_affiliate(url):
+    """True when this shop URL must stay a plain link (see AFFILIATE_SKIP in site/app.js)."""
+    return aff_url_key(url) in AFFILIATE_SKIP_KEYS
 
 
 def with_aff(url, code):
     """Add a shop's affiliate code to a URL. Codes ending in "/" are path style (Solo Satoshi: .../product/x/aff/8840/),
-    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...)."""
-    if not code:
+    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...).
+    URLs on AFFILIATE_SKIP stay unchanged."""
+    if not code or skip_affiliate(url):
         return url
     if code.endswith("/"):
         base, sep, rest = url.partition("?")

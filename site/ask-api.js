@@ -43,8 +43,23 @@
     return radarWait;
   }
 
+  function affUrlKey(url) {
+    var base = String(url || "").split("#")[0].split("?")[0].replace(/\/+$/, "");
+    if (/\/aff\/\d+$/.test(base)) base = base.replace(/\/aff\/\d+$/, "");
+    return base;
+  }
+
+  function skipAffiliate(url) {
+    var skip = (w.RADAR_ASK && w.RADAR_ASK.affiliateSkip) || w.AFFILIATE_SKIP || [];
+    var key = affUrlKey(url), i;
+    for (i = 0; i < skip.length; i++) {
+      if (affUrlKey(skip[i]) === key) return true;
+    }
+    return false;
+  }
+
   function withAff(url, code) {
-    if (!url || !code) return url;
+    if (!url || !code || skipAffiliate(url)) return url;
     if (code.charAt(code.length - 1) === "/") {
       var base = url, rest = "", frag = "";
       var q = url.indexOf("?");
@@ -78,13 +93,14 @@
     var affMap = (w.RADAR_ASK && w.RADAR_ASK.affiliate) || {};
     var code = affMap[best.seller] || "";
     var shop = (latest.sellers && latest.sellers[best.seller] && latest.sellers[best.seller].name) || best.seller;
+    var affiliate = !!code && !skipAffiliate(best.url);
     return {
-      href: withAff(best.url, code),
+      href: withAff(best.url, affiliate ? code : ""),
       shop: shop,
       seller: best.seller,
       model: id,
       price: best.price_usd_approx,
-      affiliate: !!code,
+      affiliate: affiliate,
       label: "Cheapest: " + fmtUsd(best.price_usd_approx) + " at " + shop + " →"
     };
   }
@@ -145,6 +161,6 @@
 
   w.RadarAsk = {
     ask: ask, MAX: MAX, modelName: modelName, pageModel: pageModel,
-    loadRadar: loadRadar, cheapestBuy: cheapestBuy, withAff: withAff
+    loadRadar: loadRadar, cheapestBuy: cheapestBuy, withAff: withAff, skipAffiliate: skipAffiliate
   };
 })(window);

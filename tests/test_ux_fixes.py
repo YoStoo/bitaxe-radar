@@ -99,9 +99,19 @@ class BuyButtons(unittest.TestCase):
             for href, rel, shop in buys:
                 self.assertIn("nofollow", rel)
                 sid = next(k for k, s in LATEST["sellers"].items() if s["name"] == unescape(shop))
-                if sid in AFF:
+                skip = {
+                    "https://altairtech.io",
+                    "https://altairtech.io/product/gekkoscience-kbox-bitcoin-miner",
+                    "https://altairtech.io/product/gekkoscience-terminus-a2x-bitcoin-miner",
+                    "https://altairtech.io/product/heatbit-bitair-bitcoin-miner-air-purifier",
+                }
+                key = href.split("?")[0].split("#")[0].rstrip("/").removesuffix("/aff/226")
+                if sid in AFF and key not in skip:
                     self.assertIn("sponsored", rel)
                     self.assertIn(AFF[sid].strip("/"), href)
+                elif key in skip:
+                    self.assertNotIn("/aff/226/", href)
+                    self.assertNotIn("sponsored", rel)
             self.assertIn("See all prices</a>", h)
 
 

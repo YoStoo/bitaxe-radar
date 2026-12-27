@@ -80,6 +80,8 @@ if _dump.exists():
 # ---------------------------------------------------------------------------------------------
 _app = (SITE / "app.js").read_text()
 AFFILIATE = dict(re.findall(r'(\w+)\s*:\s*"([^"]+)"', re.search(r"var AFFILIATE\s*=\s*\{(.*?)\};", _app, re.S).group(1)))
+_aff_skip = re.search(r"var AFFILIATE_SKIP\s*=\s*\[(.*?)\];", _app, re.S)
+AFFILIATE_SKIP = re.findall(r'"([^"]+)"', _aff_skip.group(1)) if _aff_skip else []
 WORKER_URL = re.search(r'var WORKER_URL\s*=\s*"([^"]+)"', _app).group(1)
 TURNSTILE_SITEKEY = re.search(r'var TURNSTILE_SITEKEY\s*=\s*"([^"]+)"', _app).group(1)
 SIGNUP_ENABLED = re.search(r"var SIGNUP_ENABLED\s*=\s*(true|false)", _app).group(1) == "true"
@@ -188,10 +190,30 @@ def aff_param(sid):
     return AFFILIATE.get(sid)
 
 
+def aff_url_key(url):
+    """Normalize a shop URL for skip-list matching: drop query/fragment, trailing slash, and a trailing /aff/N."""
+    base = (url or "").split("#", 1)[0].split("?", 1)[0].rstrip("/")
+    return re.sub(r"/aff/\d+$", "", base)
+
+
+AFFILIATE_SKIP_KEYS = {aff_url_key(u) for u in AFFILIATE_SKIP}
+
+
+def skip_affiliate(url):
+    """True when this shop URL must stay a plain link (see AFFILIATE_SKIP in site/app.js)."""
+    return aff_url_key(url) in AFFILIATE_SKIP_KEYS
+
+
+def is_affiliate_link(sid, url):
+    """Shop has an affiliate code and this URL is not on the skip list."""
+    return bool(aff_param(sid)) and not skip_affiliate(url)
+
+
 def with_aff(url, code):
     """Add a shop's affiliate code to a URL. Codes ending in "/" are path style (Solo Satoshi: .../product/x/aff/8840/),
-    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...)."""
-    if not code:
+    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...).
+    URLs on AFFILIATE_SKIP stay unchanged."""
+    if not code or skip_affiliate(url):
         return url
     if code.endswith("/"):
         base, sep, rest = url.partition("?")
@@ -210,9 +232,9 @@ def offer_href(o):
     return with_aff(o["url"], aff_param(o["seller"]))
 
 
-def click_attrs(sid, mid=None):
+def click_attrs(sid, mid=None, url=None):
     """data-* on outbound shop links so clicks.js can count the click without changing the href."""
-    aff = "1" if aff_param(sid) else "0"
+    aff = "1" if is_affiliate_link(sid, url) else "0"
     extra = f' data-model="{esc(mid)}"' if mid else ""
     return f' data-shop="{esc(sid)}"{extra} data-aff="{aff}"'
 
@@ -232,35 +254,37 @@ def aff_mark(aff):
 def aff_note_for(offers):
     """One quiet disclosure line, only when this list actually has an affiliate shop link."""
     rows = offers if isinstance(offers, (list, tuple)) else [offers]
-    return AFF_NOTE if any(o and aff_param(o["seller"] if isinstance(o, dict) else o) for o in rows) else ""
+    return AFF_NOTE if any(
+        o and is_affiliate_link(o["seller"], o.get("url")) if isinstance(o, dict) else aff_param(o)
+        for o in rows) else ""
 
 
 def store_link(sid):
     """Link to a shop's home page, with its affiliate code when it has one (same logic as product links)."""
     s = SELLERS[sid]
-    aff = aff_param(sid)
+    aff = is_affiliate_link(sid, s["url"])
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     href = offer_href(dict(seller=sid, url=s["url"]))
-    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank"{click_attrs(sid)}>{esc(s["url"].replace("https://", "").rstrip("/"))}'
+    return (f'<a href="{esc(href)}" rel="{rel}" target="_blank"{click_attrs(sid, url=s["url"])}>{esc(s["url"].replace("https://", "").rstrip("/"))}'
             f'{aff_mark(aff)}</a>')
 
 
 def offer_link(o, text=None, cls="btn"):
-    aff = aff_param(o["seller"])
+    aff = is_affiliate_link(o["seller"], o["url"])
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     t = text or f"View at {sname(o['seller'])} ↗"
-    return (f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], o.get("model"))}>'
+    return (f'<a class="{cls}" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], o.get("model"), o["url"])}>'
             f'{esc(t)}{aff_mark(aff)}</a>')
 
 
 def buy_row(mid, o):
     """Card buttons once a miner is picked: the main button goes straight to the cheapest in-stock shop (same affiliate
     link, rel and new tab as every shop button), with "See all prices" on our miner page as the secondary link."""
-    aff = aff_param(o["seller"])
+    aff = is_affiliate_link(o["seller"], o["url"])
     rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
     price = ("≈" if o["currency"] != "USD" else "") + chart_money(usd(o))
     label = f"View at {sname(o['seller'])}, {price} ↗"
-    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], mid)}>{esc(label)}{aff_mark(aff)}</a>'
+    return (f'<div class="buyrow"><a class="btn buy" href="{esc(offer_href(o))}" target="_blank" rel="{rel}"{click_attrs(o["seller"], mid, o["url"])}>{esc(label)}{aff_mark(aff)}</a>'
             f'<div class="sub"><a href="/models/{mid}/">See all prices</a></div></div>')
 
 
@@ -1076,7 +1100,7 @@ def ask_widget_scripts():
             names[mid] = SHORT[mid]
         elif mid in MODELS:
             names[mid] = re.sub(r"\s*\(.*\)\s*$", "", MODELS[mid]["name"]).strip() or mid
-    cfg = {"url": ASK_URL, "names": names, "affiliate": AFFILIATE}
+    cfg = {"url": ASK_URL, "names": names, "affiliate": AFFILIATE, "affiliateSkip": AFFILIATE_SKIP}
     return (f'<script>window.RADAR_ASK={json.dumps(cfg, separators=(",", ":"))};</script>\n'
             '<script src="/ask-api.js" defer></script>\n'
             '<script src="/chat-widget.js" defer></script>\n')
@@ -5132,7 +5156,7 @@ def compare_data():
              "stock": "in" if b else ("pre" if pre else "out"),
              "types": [lab for key, path, lab, h1, members, _ in CATS if mid in members]}
         if o:
-            aff = aff_param(o["seller"])
+            aff = is_affiliate_link(o["seller"], o["url"])
             d.update(p=round(usd(o), 2), eu=o["currency"] != "USD", shop=sname(o["seller"]), sid=o["seller"], href=offer_href(o),
                      rel="sponsored nofollow noopener" if aff else "nofollow noopener", aff=bool(aff))
             if b:

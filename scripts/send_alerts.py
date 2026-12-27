@@ -72,10 +72,33 @@ def load_affiliates(app_js):
     m = re.search(r"var\s+AFFILIATE\s*=\s*\{(.*?)\}\s*;", src, re.S)
     return dict(re.findall(r'["\']?([\w-]+)["\']?\s*:\s*"([^"]*)"', m.group(1))) if m else {}
 
+def load_affiliate_skip(app_js):
+    """Parse `var AFFILIATE_SKIP = [ "https://..." ];` from site/app.js."""
+    try:
+        src = Path(app_js).read_text()
+    except OSError:
+        src = ""
+    m = re.search(r"var\s+AFFILIATE_SKIP\s*=\s*\[(.*?)\]\s*;", src, re.S)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+AFFILIATE_SKIP = load_affiliate_skip(Path(__file__).resolve().parent.parent / "site" / "app.js")
+
+def aff_url_key(url):
+    """Normalize a shop URL for skip-list matching: drop query/fragment, trailing slash, and a trailing /aff/N."""
+    base = (url or "").split("#", 1)[0].split("?", 1)[0].rstrip("/")
+    return re.sub(r"/aff/\d+$", "", base)
+
+AFFILIATE_SKIP_KEYS = {aff_url_key(u) for u in AFFILIATE_SKIP}
+
+def skip_affiliate(url):
+    """True when this shop URL must stay a plain link (see AFFILIATE_SKIP in site/app.js)."""
+    return aff_url_key(url) in AFFILIATE_SKIP_KEYS
+
 def with_aff(url, code):
     """Add a shop's affiliate code to a URL. Codes ending in "/" are path style (Solo Satoshi: .../product/x/aff/8840/),
-    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...)."""
-    if not code:
+    appended to the path with exactly one slash, keeping any query string; anything else is a query param (?ref=...).
+    URLs on AFFILIATE_SKIP stay unchanged."""
+    if not code or skip_affiliate(url):
         return url
     if code.endswith("/"):
         base, sep, rest = url.partition("?")
@@ -91,7 +114,7 @@ def with_aff(url, code):
 
 def offer_link(o, aff):
     p = aff.get(o["seller"])
-    if not p:
+    if not p or skip_affiliate(o["url"]):
         return o["url"], False
     return with_aff(o["url"], p), True
 
