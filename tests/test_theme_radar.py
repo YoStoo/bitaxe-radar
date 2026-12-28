@@ -25,12 +25,12 @@ def chrome_pages():
 class RadarUnclipped(unittest.TestCase):
     def test_homepage_uses_a_compact_strip_instead_of_the_tall_radar_hero(self):
         home = read("/")
-        self.assertIn('class="home-strip"', home)
         self.assertNotIn('class="home-hero"', home)
         self.assertNotIn('class="radar-bg"', home)
+        self.assertNotIn('class="home-strip"', home)
         css = (SITE / "style.css").read_text()
-        self.assertIn(".home-strip{", css)
         self.assertIn(".pop-track{", css)
+        self.assertIn("body.home-market", css)
 
 
 class ThemeToggle(unittest.TestCase):

@@ -6,7 +6,6 @@ Run after the collector (the GitHub Actions workflow does: collect -> build_site
 Outputs
   site/data.js                      data for the interactive home page tables/chart (app.js)
   site/index.html                   home page = templates/home.html + pre-rendered summary, canonical, OG, JSON-LD
-  site/home-preview-1|2|3/          temporary homepage style previews (noindex; live homepage is unchanged)
   site/models/<id>/index.html       one pre-rendered page per tracked model
   site/compare/<a>-vs-<b>/          model-vs-model pages
   site/sellers/<id>/                one page per tracked seller
@@ -4595,22 +4594,6 @@ def popular_miners(limit=15, popularity=None):
     return cands[:limit]
 
 
-def home_quick_pills():
-    under = "/best/under-100/" if "under-100" in BEST else "/best/beginners/"
-    pills = [
-        ("/#popular", "Popular"),
-        ("/deals/", "Best deals"),
-        ("/best/quiet/", "Quiet / Bedroom"),
-        ("/heater-miners/", "Home Heaters"),
-        ("/solo-miners/", "Solo"),
-        ("/pool-miners/", "Pool"),
-        (under, "Under $100"),
-        ("/miners/", "All miners"),
-    ]
-    links = "".join(f'<a href="{href}">{esc(label)}</a>' for href, label in pills)
-    return f'<nav class="quick-pills" aria-label="Quick filters">{links}</nav>'
-
-
 def verified_discount_pct(mid, o):
     """Largest verified % off vs a seller was-price or the 14-day typical. None if neither applies."""
     deal = verified_deal(mid, o)
@@ -4673,9 +4656,24 @@ def deal_strip_html(rec):
 
 
 HOME_CAT_ICONS = {
-    "solo": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><path d="M12 10.5h6M12 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    "pool": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h6M15.2 9.4 9.8 11.2M15.2 14.6 9.8 12.8" stroke="currentColor" stroke-width="1.6"/></svg>',
-    "heat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 14c0 3 1.8 5 4 5s4-2 4-5c0-3-4-4.2-4-8 3 2.2 6 4.6 6 8a6 6 0 1 1-12 0c0-2.2 1.2-3.8 2-5 .4 1.8 0 3.2 0 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    "solo": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             '<path d="M17.6 3.6 18.3 5l1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+             "</svg>"),
+    "pool": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<circle cx="12" cy="5.4" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="5.6" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="18.4" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="12" cy="12.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M12 7.55v2.9M10.5 13.3 7.2 15.2M13.5 13.3l3.3 1.9M7.75 16.6h8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             "</svg>"),
+    "heat": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<rect x="4.2" y="10.2" width="15.6" height="9.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M8 10.2v9.2M12 10.2v9.2M16 10.2v9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M8.2 7.4c.7-1.1.7-2.2 0-3.3M12 7.4c.7-1.1.7-2.2 0-3.3M15.8 7.4c.7-1.1.7-2.2 0-3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             "</svg>"),
     "quiet": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.5c.8.8.8 4.2 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 8c1.6 1.6 1.6 6.4 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 }
 
@@ -4715,34 +4713,30 @@ def home_best_deals(limit=5):
 
 
 def home_best_deals_html(deals=None):
-    """Style 2 ranked deal-feed rows for the homepage."""
+    """Style 1 glass deal cards for the homepage."""
     deals = home_best_deals() if deals is None else deals
     if not deals:
         return ""
-    rows = []
-    for i, rec in enumerate(deals, 1):
+    cards = []
+    for rec in deals:
         mid, offer = rec["mid"], rec["offer"]
         was = f'<s class="deal-was">{money(rec["deal"]["ref"])}</s>' if rec.get("deal") else ""
         badge = (f'<span class="deal-off">-{rec["deal"]["pct"]:.0f}%</span>' if rec.get("deal")
                  else f'<span class="value-badge">{esc(rec.get("value_badge") or "In stock")}</span>')
-        specs = f'{MODELS[mid]["hashrate_ths"]:g} TH/s · {MODELS[mid]["watts"]:g} W'
         eu = offer.get("currency") != "USD"
         price = f'{"≈ " if eu else ""}{money(rec["price"])}'
-        rows.append(
-            f'<article class="deal-feed-row">'
-            f'<span class="deal-rank">{i}</span>'
-            f'<a class="deal-thumb" href="/models/{mid}/">{model_img(mid)}</a>'
-            f'<div class="deal-copy"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<p class="deal-specs">{esc(specs)}</p>'
-            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p></div>'
-            f'<div class="deal-pricebox">{was}<b class="deal-now">{price}</b>{badge}</div>'
-            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}'
-            f"</article>"
+        cards.append(
+            f'<article class="deal-card">'
+            f'<a class="deal-art" href="/models/{mid}/">{model_img(mid)}</a>'
+            f'<div class="deal-body"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
+            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p>'
+            f'<p class="deal-price">{was}<b class="deal-now">{price}</b>{badge}</p>'
+            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}</div></article>'
         )
-    return ('<section id="best-deals" class="best-deals feed-deals" aria-labelledby="h-deals">'
+    return ('<section id="best-deals" class="best-deals" aria-labelledby="h-deals">'
             '<div class="pop-head"><div class="pop-title"><h2 id="h-deals">Best Deals</h2>'
             '<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>'
-            f'<div class="deal-feed">{"".join(rows)}</div></section>')
+            f'<div class="deal-grid">{"".join(cards)}</div></section>')
 
 
 def home_category_stats():
@@ -4782,283 +4776,6 @@ def home_browse_category_html():
             f'<div class="cat-tiles">{"".join(tiles)}</div></section>')
 
 
-# Preview-only category icons. Quiet / Bedroom keeps the live soundwave; the other three are redrawn
-# to the same 1.8 stroke so Solo, Pool and Heaters read at a glance. Live homepage icons stay as they are.
-PREVIEW_CAT_ICONS = {
-    "solo": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
-             '<rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-             '<path d="M17.6 3.6 18.3 5l1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
-             "</svg>"),
-    "pool": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
-             '<circle cx="12" cy="5.4" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<circle cx="5.6" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<circle cx="18.4" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<circle cx="12" cy="12.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<path d="M12 7.55v2.9M10.5 13.3 7.2 15.2M13.5 13.3l3.3 1.9M7.75 16.6h8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-             "</svg>"),
-    "heat": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
-             '<rect x="4.2" y="10.2" width="15.6" height="9.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<path d="M8 10.2v9.2M12 10.2v9.2M16 10.2v9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
-             '<path d="M8.2 7.4c.7-1.1.7-2.2 0-3.3M12 7.4c.7-1.1.7-2.2 0-3.3M15.8 7.4c.7-1.1.7-2.2 0-3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-             "</svg>"),
-    "quiet": HOME_CAT_ICONS["quiet"],
-}
-
-
-def preview_switch_html(current):
-    links = []
-    for n, label in ((1, "Style 1"), (2, "Style 2"), (3, "Style 3")):
-        cur = ' aria-current="page"' if n == current else ""
-        links.append(f'<a href="/home-preview-{n}/"{cur}>{label}</a>')
-    return ('<nav class="hp-switch" aria-label="Homepage style previews">'
-            "<span>Preview</span>" + "".join(links) + "</nav>")
-
-
-def preview_popular_html(picks, deal_mid, heading="h2"):
-    tag = heading
-    return f"""<section id="popular" class="popular" aria-labelledby="h-popular">
-    <div class="pop-head">
-      <div class="pop-title"><{tag} id="h-popular">Most Popular Miners</{tag}><a class="see-all" href="/miners/">SEE ALL ▸</a></div>
-      <div class="pop-nav" role="group" aria-label="Popular miners carousel">
-        <button type="button" class="pop-btn" data-pop-prev aria-label="Previous popular miners">←</button>
-        <button type="button" class="pop-btn" data-pop-next aria-label="Next popular miners">→</button>
-      </div>
-    </div>
-    <div class="pop-viewport"><div class="pop-track" id="pop-track">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div></div>
-  </section>"""
-
-
-def preview_browse_category_html(variant="tiles"):
-    tiles = []
-    for key, title, href, specs, count, start in home_category_stats():
-        price = f"From {money(start)}" if start is not None else "See prices"
-        tiles.append(
-            f'<a class="cat-tile cat-{key}" href="{esc(href)}">'
-            f'<span class="cat-ico">{PREVIEW_CAT_ICONS[key]}</span>'
-            f'<span class="cat-tile-copy"><b>{esc(title)}</b>'
-            f'<small>{esc(specs)}</small>'
-            f'<span class="cat-meta">{count} in stock · {esc(price)}</span></span></a>'
-        )
-    wrap = "cat-tiles hp-cats" if variant == "tiles" else "hp-cat-cards"
-    return ('<section id="browse-category" class="browse-category feed-cats" aria-labelledby="h-cats">'
-            '<div class="pop-head"><div class="pop-title"><h2 id="h-cats">Browse by Category</h2></div></div>'
-            f'<div class="{wrap}">{"".join(tiles)}</div></section>')
-
-
-def preview_deal_context():
-    """Live Deal of the Day plus ranked Best Deals, using the same data as the production homepage."""
-    deal_fresh = DOTD.is_fresh(DEAL, today_et().isoformat())
-    rec = DEAL if deal_fresh else None
-    live = next((o for o in OFFERS if rec and o["id"] == rec.get("offer_id")), None)
-    deals = home_best_deals()
-    return rec, live, deals, (rec.get("miner_id") if rec else None)
-
-
-def preview_price_bits(rec_deal):
-    offer = rec_deal["offer"]
-    eu = offer.get("currency") != "USD"
-    price = f'{"≈ " if eu else ""}{money(rec_deal["price"])}'
-    was = f'<s class="deal-was">{money(rec_deal["deal"]["ref"])}</s>' if rec_deal.get("deal") else ""
-    badge = (f'<span class="deal-off">-{rec_deal["deal"]["pct"]:.0f}%</span>' if rec_deal.get("deal")
-             else f'<span class="value-badge">{esc(rec_deal.get("value_badge") or "In stock")}</span>')
-    return price, was, badge
-
-
-def preview_dotd_card(rec, live, *, heading="h2", featured=False):
-    """Deal of the Day card for the preview homepages. Empty when there is no fresh deal."""
-    if not rec:
-        return ""
-    mid = rec.get("miner_id")
-    name = SHORT.get(mid, rec.get("miner_name") or "Miner")
-    price = DOTD.money(rec["price_usd"])
-    shop = rec.get("retailer_name") or ""
-    drop = rec.get("drop_pct")
-    drop_bit = f"{drop:g}% under typical" if drop is not None else ""
-    summary = rec.get("summary") or rec.get("headline") or ""
-    buy = offer_link(live, "Buy", cls="btn deal-buy") if live and live.get("stock_status") == "in_stock" else (
-        f'<a class="btn" href="/models/{esc(mid)}/">See prices</a>' if mid else "")
-    img = model_img(mid, lazy=False) if mid else ""
-    cls = "hp-dotd hp-dotd-feature" if featured else "hp-dotd"
-    return (f'<section id="deal-of-the-day" class="{cls}" aria-labelledby="h-dotd">'
-            f'<p class="hp-kicker">Deal of the Day</p>'
-            f'<div class="hp-dotd-grid">'
-            f'<a class="hp-dotd-art" href="/models/{esc(mid)}/">{img}</a>'
-            f'<div class="hp-dotd-copy">'
-            f'<{heading} id="h-dotd"><a href="/models/{esc(mid)}/">{esc(name)}</a></{heading}>'
-            f'<p class="hp-dotd-price"><b>{esc(price)}</b> <span>at {esc(shop)}</span></p>'
-            + (f'<p class="hp-dotd-drop">{esc(drop_bit)}</p>' if drop_bit else "")
-            + (f'<p class="hp-dotd-sum">{esc(summary)}</p>' if featured and summary else "")
-            + f'<div class="hp-dotd-actions">{buy}<a class="btn ghost" href="/deals/daily/">Past deals</a></div>'
-            f"</div></div></section>")
-
-
-def preview_deal_cards_html(deals):
-    cards = []
-    for rec in deals:
-        mid = rec["mid"]
-        price, was, badge = preview_price_bits(rec)
-        cards.append(
-            f'<article class="hp-deal-card">'
-            f'<a class="hp-deal-art" href="/models/{mid}/">{model_img(mid)}</a>'
-            f'<div class="hp-deal-body"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<p class="deal-shop">{esc(sname(rec["offer"]["seller"]))}</p>'
-            f'<p class="hp-deal-price">{was}<b class="deal-now">{price}</b>{badge}</p>'
-            f'{offer_link(rec["offer"], "Buy", cls="btn sm deal-buy")}</div></article>'
-        )
-    return ('<section id="best-deals" class="best-deals" aria-labelledby="h-deals">'
-            '<div class="pop-head"><div class="pop-title"><h2 id="h-deals">Best Deals</h2>'
-            '<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>'
-            f'<div class="hp-deal-grid">{"".join(cards)}</div></section>')
-
-
-def preview_deal_feed_html(deals, heading="h2"):
-    rows = []
-    for i, rec in enumerate(deals, 1):
-        mid, offer = rec["mid"], rec["offer"]
-        price, was, badge = preview_price_bits(rec)
-        specs = f'{MODELS[mid]["hashrate_ths"]:g} TH/s · {MODELS[mid]["watts"]:g} W'
-        rows.append(
-            f'<article class="deal-feed-row">'
-            f'<span class="deal-rank">{i}</span>'
-            f'<a class="deal-thumb" href="/models/{mid}/">{model_img(mid)}</a>'
-            f'<div class="deal-copy"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<p class="deal-specs">{esc(specs)}</p>'
-            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p></div>'
-            f'<div class="deal-pricebox">{was}<b class="deal-now">{price}</b>{badge}</div>'
-            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}'
-            f"</article>"
-        )
-    tag = heading
-    return (f'<section id="best-deals" class="best-deals feed-deals" aria-labelledby="h-deals">'
-            f'<div class="pop-head"><div class="pop-title"><{tag} id="h-deals">Best Deals</{tag}>'
-            f'<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>'
-            f'<div class="deal-feed">{"".join(rows)}</div></section>')
-
-
-def preview_bento_html(rec, live, deals):
-    """Asymmetric spotlight: Deal of the Day beside the next top deals."""
-    side = []
-    skip = rec.get("miner_id") if rec else None
-    ranked = [d for d in deals if d["mid"] != skip][:3] or deals[:3]
-    for i, item in enumerate(ranked, 1):
-        mid = item["mid"]
-        price, was, badge = preview_price_bits(item)
-        side.append(
-            f'<article class="hp-bento-deal">'
-            f'<span class="deal-rank">{i}</span>'
-            f'<a class="deal-thumb" href="/models/{mid}/">{model_img(mid)}</a>'
-            f'<div class="deal-copy"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<p class="deal-shop">{esc(sname(item["offer"]["seller"]))}</p>'
-            f'<p class="hp-deal-price">{was}<b class="deal-now">{price}</b>{badge}</p></div>'
-            f'{offer_link(item["offer"], "Buy", cls="btn sm deal-buy")}'
-            f"</article>"
-        )
-    if rec:
-        spot = preview_dotd_card(rec, live, heading="h1", featured=True)
-    else:
-        top = deals[0] if deals else None
-        if not top:
-            spot = '<section id="deal-of-the-day" class="hp-dotd hp-dotd-feature"><h1 id="h-dotd">Best Deals</h1></section>'
-        else:
-            mid = top["mid"]
-            price, was, badge = preview_price_bits(top)
-            spot = (f'<section id="deal-of-the-day" class="hp-dotd hp-dotd-feature" aria-labelledby="h-dotd">'
-                    f'<p class="hp-kicker">Top deal right now</p>'
-                    f'<div class="hp-dotd-grid"><a class="hp-dotd-art" href="/models/{mid}/">{model_img(mid, lazy=False)}</a>'
-                    f'<div class="hp-dotd-copy"><h1 id="h-dotd"><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h1>'
-                    f'<p class="hp-dotd-price">{was}<b>{price}</b>{badge}</p>'
-                    f'<div class="hp-dotd-actions">{offer_link(top["offer"], "Buy", cls="btn deal-buy")}</div>'
-                    f"</div></div></section>")
-    return (f'<section id="best-deals" class="hp-bento" aria-labelledby="h-deals">'
-            f'<div class="hp-bento-grid">{spot}'
-            f'<div class="hp-bento-side"><div class="pop-head"><div class="pop-title"><h2 id="h-deals">Best Deals</h2>'
-            f'<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>{"".join(side)}</div></div>'
-            f"</section>")
-
-
-def preview_signup_html():
-    return signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-bottom"', 1)
-
-
-def write_home_preview(n, title, desc, body):
-    path = f"/home-preview-{n}/"
-    page = f"""<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-{THEME_BOOT}<meta name="theme-color" content="#0b1222">
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
-<meta name="robots" content="noindex,follow">
-<link rel="canonical" href="{BASE}{path}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="48x48">
-<meta property="og:site_name" content="Bitaxe Radar">
-<meta property="og:type" content="website">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{BASE}/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/style.css">
-</head>
-<body class="hp hp-{n}">
-{header_html(path)}
-<main class="wrap" id="main">
-{preview_switch_html(n)}
-{body}
-</main>
-{footer_html()}
-<script src="/data.js"></script>
-<script src="/app.js"></script>
-<script src="/popular.js" defer></script>
-{SIGNUP_SCRIPTS}
-{ask_widget_scripts()}{CLICK_SCRIPT}{FEEDBACK_SCRIPT}{SIGNUP_PROMPT_SCRIPT}{THEME_SCRIPT}{MOTION_SCRIPT}{ANALYTICS}</body>
-</html>
-"""
-    out = SITE / path.strip("/") / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page)
-
-
-def build_home_previews():
-    """Three noindex homepage mockups. Does not rewrite site/index.html."""
-    picks = popular_miners()
-    rec, live, deals, deal_mid = preview_deal_context()
-    popular = preview_popular_html(picks, deal_mid)
-    cats = preview_browse_category_html("tiles")
-    signup = preview_signup_html()
-
-    # Style 1: marketplace with Deal of the Day, popular carousel, glass deal cards, category tiles.
-    s1_head = '<h1 class="sr">Home Bitcoin miners</h1>'
-    s1_dotd = preview_dotd_card(rec, live, heading="h2", featured=False)
-    write_home_preview(
-        1,
-        "Homepage preview: Clean Modern Marketplace | Bitaxe Radar",
-        "Preview of a clean marketplace homepage with Deal of the Day, popular miners, best deals, and category tiles.",
-        s1_head + s1_dotd + popular + preview_deal_cards_html(deals) + cats + signup,
-    )
-
-    # Style 2: editorial Deal of the Day hero, popular strip, ranked feed, refined category cards.
-    s2_dotd = preview_dotd_card(rec, live, heading="h1", featured=True) or '<h1 class="sr">Home Bitcoin miners</h1>'
-    write_home_preview(
-        2,
-        "Homepage preview: Editorial Spotlight | Bitaxe Radar",
-        "Preview of an editorial homepage with a Deal of the Day spotlight, popular miners, ranked deals, and categories.",
-        s2_dotd + preview_popular_html(picks, deal_mid) + preview_deal_feed_html(deals) + preview_browse_category_html("cards") + signup,
-    )
-
-    # Style 3: bento grid pairing Deal of the Day with top deals, then popular miners and category tiles.
-    write_home_preview(
-        3,
-        "Homepage preview: Dark Bento Radar Grid | Bitaxe Radar",
-        "Preview of a dark bento homepage pairing Deal of the Day with top deals, popular miners, and category tiles.",
-        preview_bento_html(rec, live, deals) + popular + cats + signup,
-    )
-
-
 def build_home():
     tpl = (ROOT / "templates" / "home.html").read_text().replace("<!--N-SHOPS-->", str(N_SHOPS)).replace("<!--N-MODELS-->", str(N_MODELS))
     t = re.search(r"<title>(.*?)</title>", tpl, re.S).group(1)
@@ -5075,17 +4792,10 @@ def build_home():
     {"@type": "Organization", "@id": BASE + "/#org", "name": "Bitaxe Radar", "url": BASE + "/", "email": CONTACT},
     {"@type": "WebSite", "@id": BASE + "/#site", "name": "Bitaxe Radar", "url": BASE + "/", "publisher": {"@id": BASE + "/#org"}}]})}
 {jsonld_tag(itemlist("Popular home Bitcoin miners tracked by Bitaxe Radar", items))}"""
-    fresh = (f'<p class="home-fresh">Updated <time id="freshness" datetime="{esc(latest["generated_at"])}">'
-             f'{esc(fmt_time(latest["generated_at"]))}</time></p>')
     deal_fresh = DOTD.is_fresh(DEAL, today_et().isoformat())
     deal_mid = DEAL.get("miner_id") if deal_fresh and DEAL else None
     dotd = deal_strip_html(DEAL) if deal_fresh else ""
-    deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
     deals = home_best_deals()
-    home_aff = aff_note_for([pick_price(m) for m in picks] + [deal_offer] + [d["offer"] for d in deals])
-    older = [m for m in TRACKED if m in NOINDEX_MODELS]
-    older_html = ('<p class="older">Older models: ' + " · ".join(
-        f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
     cards = f"""<section id="popular" class="popular" aria-labelledby="h-popular">
     <div class="pop-head">
       <div class="pop-title"><h2 id="h-popular">Most Popular Miners</h2><a class="see-all" href="/miners/">SEE ALL ▸</a></div>
@@ -5095,11 +4805,10 @@ def build_home():
       </div>
     </div>
     <div class="pop-viewport"><div class="pop-track" id="pop-track">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div></div>
-    {older_html}
-  </section>""" + home_aff + dotd + home_best_deals_html(deals) + home_browse_category_html()
+  </section>""" + home_best_deals_html(deals) + home_browse_category_html()
+    if dotd:
+        cards = dotd + cards
     out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html())
-           .replace("<!--HOME-FRESH-->", fresh)
-           .replace("<!--PILLS-->", home_quick_pills())
            .replace("<!--CARDS-->", cards)
            .replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-bottom"', 1))
            .replace("<!--FOOTER-->", footer_html())
@@ -6025,7 +5734,6 @@ def main():
     build_404()
     build_faq()
     build_home()
-    build_home_previews()
     write_sitemap()
     enrich_ask_data()
     print(f"built {len(PAGES)} indexable pages in sitemap.xml; {len(TRACKED)} model pages ({len(NOINDEX_MODELS & set(TRACKED))} noindex)")

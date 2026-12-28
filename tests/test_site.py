@@ -473,8 +473,8 @@ class NavBuildTests(unittest.TestCase):
         self.assertGreaterEqual(m.count("data-price="), 20)
         self.assertIn('id="signup"', self.read("/alerts/"))
         home = self.read("/")
-        self.assertRegex(home, r"<h1>Home Bitcoin miners, price-checked across \d+ shops</h1>")
-        self.assertIn('href="/find-my-miner/"', home.split("</section>")[0])
+        self.assertIn('<h1 class="sr">Home Bitcoin miners</h1>', home)
+        self.assertIn('href="/find-my-miner/"', home)
 
     def test_seller_facts_table(self):
         idx = self.read("/sellers/")

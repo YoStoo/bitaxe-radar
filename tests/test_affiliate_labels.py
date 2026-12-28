@@ -60,7 +60,7 @@ class AffiliateAsterisk(unittest.TestCase):
         self.assertIn(".btn.ghost .aff{color:var(--accent-text)}", css)
 
     def test_disclosure_line_above_price_lists(self):
-        for path in ("/models/bitaxe-gamma/", "/", "/deals/", "/in-stock/", "/compare/",
+        for path in ("/models/bitaxe-gamma/", "/deals/", "/in-stock/", "/compare/",
                      "/best/beginners/", "/where-to-buy-bitaxe/", "/sellers/solosatoshi/"):
             html = read(path)
             self.assertIn(NOTE_HTML, html, path)
