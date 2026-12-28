@@ -47,7 +47,7 @@ img,svg{max-width:100%}
 .news-pill{flex:0 0 auto;display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;letter-spacing:.06em}
 .news-headline{flex:1 1 auto;min-width:0;color:var(--text);text-decoration:none;font-size:13.5px;font-weight:650;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .news-headline:hover{color:var(--accent-text)}
-.news-read{flex:0 0 auto;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.news-read{flex:0 0 auto;display:inline-flex;align-items:center;min-height:32px;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
 .news-read:hover{color:var(--accent-text)}
 html[data-theme="light"] .news-bar{background:#eef2f9}
 @media (max-width:700px){
@@ -122,6 +122,9 @@ article p,article li{max-width:72ch}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--panel2)}
 .btn.sm{padding:7px 12px;font-size:13.5px;min-height:40px}
+@media (max-width:700px){
+  main a.btn,main button.btn{max-width:100%;white-space:normal;text-align:center}
+}
 button:disabled{opacity:.6;cursor:default}
 .aff{color:var(--accent-text);font-weight:800;letter-spacing:0}
 .btn .aff{color:var(--accent-ink)}
@@ -179,7 +182,7 @@ button:disabled{opacity:.6;cursor:default}
 .avail{color:var(--muted);font-size:13.5px;margin:-4px 0 0}
 
 /* ---- tables ---- */
-.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.tablewrap{position:relative;overflow-x:auto;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
 th{color:var(--faint);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;background:var(--panel2)}
@@ -921,10 +924,9 @@ body.ask-app{min-height:100dvh;background:var(--bg);touch-action:manipulation}
 .chart-note b{color:var(--good)}
 @media (max-width:700px){
   .pchart{padding:14px 12px 10px}
-  .pc-plot{margin:8px 66px 28px 38px}
+  .pc-plot{margin:8px 12px 28px 38px}
   .pc-ov .gy{font-size:11px;left:-7px}
-  .pc-plot{margin-right:74px}
-  .ctag.now{margin-left:10px;font-size:12px}
+  .ctag.now{left:auto;right:0;margin-left:0;transform:translateY(calc(-100% - 10px));max-width:min(168px,calc(100% - 8px));white-space:normal;text-align:right;font-size:12px}
   .ctag.now small{font-size:10.5px}
   .pc-legend{gap:6px}
   .pc-legend li{font-size:12.5px;padding:5px 9px;gap:6px}
@@ -1031,14 +1033,13 @@ body:has(.home-hero) #radar-ask-root{flex-direction:row;align-items:center;justi
 body:has(.home-hero) #radar-ask-chips{order:1;max-width:min(340px,calc(100vw - 120px))}
 body:has(.home-hero) #radar-ask-bubble{order:2}
 @media (max-width:520px){
-  body:not(.ask-app){padding-bottom:76px}
+  body:not(.ask-app){padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
   /* Homepage phones: keep a compact Ask button on screen at first paint, above the email field. */
   body:has(.home-hero){padding-bottom:210px}
   body:has(.home-hero) #radar-ask-root{bottom:196px;left:10px;right:10px}
   body:has(.home-hero) #radar-ask-bubble{min-height:44px;padding:0 12px 0 8px}
   body:has(.home-hero) #radar-ask-chips{max-width:none;flex:1}
   body:has(.home-hero) #radar-ask-root button.ra-chip{white-space:nowrap;display:block;-webkit-line-clamp:unset;padding:8px 10px}
-}
 }
 
 /* ---- UX fixes: price history you can read at a glance (always drawn, never hidden behind an animation) ---- */
@@ -1327,7 +1328,7 @@ table.offers.slim td.price-cell{white-space:nowrap}
 .news-hub-copy{min-width:0}
 .news-hub-copy .lede{margin-bottom:0}
 .news-viewtog{margin:0;padding:3px;flex:0 0 auto}
-.news-viewtog button{min-width:34px;min-height:32px;padding:0;display:inline-grid;place-items:center}
+.news-viewtog button{min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center}
 .news-viewtog svg{width:16px;height:16px;fill:currentColor;display:block}
 .news-topic{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:99px;background:rgba(247,147,26,.14);color:var(--accent-text);font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .news-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 8px}
@@ -1372,6 +1373,7 @@ html[data-theme="light"] .news-style-1 .news-tile:hover{box-shadow:0 16px 32px -
   .news-grid,.news-grid[data-cols="3"],.news-grid[data-cols="4"],.news-grid[data-cols="1"]{grid-template-columns:1fr}
   .news-grid[data-cols="1"] .news-tile-main{grid-template-columns:1fr}
   .news-viewtog{width:auto}
+  .news-tile-src{padding-right:96px}
 }
 @media (prefers-reduced-motion:no-preference){
   .news-tile{animation:news-tile-in .55s ease both;animation-delay:calc(var(--i,0) * 80ms)}
@@ -1389,15 +1391,22 @@ html[data-theme="light"] .news-style-1 .news-tile:hover{box-shadow:0 16px 32px -
 }
 #radar-feedback{position:fixed;left:18px;bottom:18px;z-index:59;width:min(280px,calc(100vw - 96px));background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:0 12px 32px var(--shadow);animation:fb-in .35s ease-out}
 #radar-feedback[hidden]{display:none}
-#radar-feedback .fb-q{margin:0 22px 10px 0;font-weight:700;font-size:14.5px;line-height:1.35}
+#radar-feedback .fb-q{margin:0 28px 10px 0;font-weight:700;font-size:14.5px;line-height:1.35}
 #radar-feedback .fb-actions{display:flex;gap:8px}
-#radar-feedback .fb-x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:var(--panel2);color:var(--text);font:700 16px/1 var(--font);cursor:pointer}
+#radar-feedback .fb-x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;border-radius:50%;background:var(--panel2);color:var(--text);font:700 18px/1 var(--font);cursor:pointer}
 #radar-feedback .fb-form{display:grid;gap:8px}
-#radar-feedback textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:14px/1.4 var(--font);padding:8px 10px}
+#radar-feedback textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:16px/1.4 var(--font);padding:8px 10px}
 #radar-feedback .fb-thanks{margin:0;font-weight:800;color:var(--good)}
 @keyframes fb-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+html.ra-ask-lock #radar-feedback,body.ra-ask-lock #radar-feedback,#radar-ask-root.ra-open ~ #radar-feedback{display:none!important}
 @media (max-width:520px){
-  #radar-feedback{left:10px;bottom:72px;width:min(260px,calc(100vw - 20px))}
+  #radar-feedback{
+    left:max(12px,env(safe-area-inset-left,0px));
+    right:max(12px,env(safe-area-inset-right,0px));
+    bottom:calc(118px + env(safe-area-inset-bottom,0px));
+    width:auto;
+    max-width:none;
+  }
 }
 @media (prefers-reduced-motion:reduce){#radar-feedback{animation:none}}
 @media (max-width:700px){
@@ -1568,7 +1577,7 @@ body.miners-1 .miner-card .art img{max-height:180px;max-width:86%}
 body.miners-1 .miner-card .body{padding:12px 14px}
 body.miners-1 .miner-card .from-line{display:none}
 body.miners-1 .miner-card .mini-prices{display:block;margin-top:8px}
-.mini-prices{overflow-x:auto}
+.mini-prices{position:relative;overflow-x:auto;max-width:100%}
 .mini-prices table{width:100%;border-collapse:collapse;font-size:13px}
 .mini-prices th,.mini-prices td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .mini-prices th{color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
@@ -1582,6 +1591,7 @@ body.miners-1 .miner-card .mini-prices{display:block;margin-top:8px}
   body.miners-5 #grid,body.miners-3 #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   body.miners-5 .miner-card,body.miners-3 .miner-card{flex-direction:column}
   body.miners-5 .miner-card .art,body.miners-3 .miner-card .art{width:auto;flex:none;border-right:0}
+  body.miners-5 .miner-card h3,body.miners-3 .miner-card h3{white-space:normal;overflow:visible;text-overflow:unset;line-height:1.25}
   body.miners-1 .miner-card{grid-template-columns:96px minmax(0,1fr)}
   body.miners-1 .miner-card .art,body.miners-1 .miner-card .art.photo{min-height:120px}
   .mini-prices th:nth-child(2),.mini-prices td:nth-child(2){display:none}
