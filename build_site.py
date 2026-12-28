@@ -817,11 +817,12 @@ def variant_switcher(mid):
     return (f'<nav class="variants" aria-label="{esc(name)} hashrate versions">{badge}'
             f'<span class="vlabel">{esc(name)} versions</span>{"".join(pills)}</nav>')
 
-# Same menu on every page, desktop and phone (docs/NAV_AUDIT.md): All miners · Deals · Find my miner · Guides + Alerts button
-NAV = [("/miners/", "All miners", "Miners"), ("/deals/", "Deals", "Deals"), ("/find-my-miner/", "Find my miner", "Find"), ("/guides/", "Guides", "Guides")]
+# Same menu on every page, desktop and phone: All miners · Deals · Find my miner · Guides · News + Alerts button
+NAV = [("/miners/", "All miners", "Miners"), ("/deals/", "Deals", "Deals"), ("/find-my-miner/", "Find my miner", "Find"), ("/guides/", "Guides", "Guides"), ("/news/", "News", "News")]
 NAV_SECTIONS = {"/miners/": ("/miners/", "/solo-miners/", "/pool-miners/", "/heater-miners/", "/models/", "/home-miners/"),
                 "/deals/": ("/deals/", "/in-stock/", "/price-per-th/"), "/find-my-miner/": ("/find-my-miner/",),
-                "/guides/": ("/guides/", "/glossary/", "/solo-odds/", "/heat-calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/")}
+                "/guides/": ("/guides/", "/glossary/", "/solo-odds/", "/heat-calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/"),
+                "/news/": ("/news/",)}
 
 # Browse-by-type categories. Any miner can solo or pool mine; these say what each is best suited to. A miner can be in several.
 SOLO_SET = ["bitaxe-gamma", "bitaxe-gamma-duo", "bitaxe-gt-801", "nerdaxe-gamma", "nerdaxe-gaia", "nerdqaxe-pp",
@@ -5631,11 +5632,7 @@ def build_shop_pages():
 
 
 def pretty_news_date(day):
-    try:
-        d = datetime.strptime(day, "%Y-%m-%d")
-        return f"{d:%b} {d.day}, {d.year}"
-    except (TypeError, ValueError):
-        return day or ""
+    return NEWS.pretty_date(day)
 
 
 def build_news_pages():
@@ -5653,12 +5650,14 @@ def build_news_pages():
         src_name = post.get("source_name") or "the original publisher"
         src_url = post.get("source_url") or ""
         source = (f'<p class="news-source">Source: <a href="{esc(src_url)}" rel="nofollow noopener" target="_blank">'
-                  f'{esc(src_title)}</a> ({esc(src_name)}). This recap is original wording, not a copy of that article.</p>'
+                  f'{esc(src_title)}</a> ({esc(src_name)})</p>'
                   if src_url else "")
         title = f"{post.get('title') or post['headline']} | Bitaxe Radar"
         desc = post.get("summary") or post["headline"]
+        topic = NEWS.topic_for(post)
         body = f"""<article class="news-article">
-<header class="hero"><p class="news-kicker"><span class="news-pill">NEWS</span> <time datetime="{esc(post.get("date") or "")}">{esc(pretty_news_date(post.get("date")))}</time></p>
+{NEWS.article_cover(post)}
+<header class="hero"><p class="news-kicker"><span class="news-topic">{esc(topic)}</span> <time datetime="{esc(post.get("date") or "")}">{esc(pretty_news_date(post.get("date")))}</time></p>
 <h1>{esc(post.get("title") or post["headline"])}</h1>
 <p class="lede">{esc(post.get("summary") or "")}</p></header>
 {paras}
@@ -5677,20 +5676,12 @@ def build_news_pages():
                         "isBasedOn": src_url or None,
                         "publisher": {"@type": "Organization", "name": "Bitaxe Radar", "url": BASE + "/"}}])
 
-    if posts:
-        items = "".join(
-            f'<li><a href="/news/{esc(p["slug"])}/"><b>{esc(p.get("title") or p["headline"])}</b>'
-            f'<span>{esc(pretty_news_date(p.get("date")))} · {esc(p.get("summary") or "")} · {esc(p.get("source_name") or "")}</span></a></li>'
-            for p in posts)
-    else:
-        items = "<li>No news posts yet.</li>"
-    body = f"""<article><header class="hero"><h1>Bitcoin mining news</h1>
-<p class="lede">Short recaps of Bitcoin and home-mining stories. Each post links to the original article.</p></header>
-<ul class="glist news-list">{items}</ul></article>"""
+    body = NEWS.index_body(posts)
     layout("/news/", "Bitcoin mining news for home miners | Bitaxe Radar",
            "Short, plain-English recaps of Bitcoin mining and home-mining news, with links to the original sources.",
            body, crumbs=[("Home", "/"), ("News", "/news/")],
-           lastmod=posts[0]["date"] if posts else None)
+           lastmod=posts[0]["date"] if posts else None,
+           scripts=NEWS.NEWS_VIEW_JS)
 
 
 def main():

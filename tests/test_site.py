@@ -323,8 +323,8 @@ class SiteTests(unittest.TestCase):
         self.assertIn('url=/miners/', old)
         self.assertIn(f'rel="canonical" href="{BASE}/miners/"', old)
         self.assertNotIn(BASE + "/home-miners/", self.sitemap)
-        # one menu on every page: All miners · Deals · Find my miner · Guides + Alerts, no sideways scroller
-        want = ["/miners/", "/deals/", "/find-my-miner/", "/guides/", "/alerts/"]
+        # one menu on every page: All miners · Deals · Find my miner · Guides · News + Alerts, no sideways scroller
+        want = ["/miners/", "/deals/", "/find-my-miner/", "/guides/", "/news/", "/alerts/"]
         for f in list(SITE.rglob("*.html")):
             # /ask/ is a full-page chat shell (no site header/nav) and stays out of the menu on purpose.
             # /bitaxe-black-friday/ is a noindex redirect stub (no site header/nav).

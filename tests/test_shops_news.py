@@ -86,7 +86,23 @@ class NewsPages(unittest.TestCase):
 
     def test_news_index_and_article(self):
         index = read("/news/")
-        self.assertIn("<h1>Bitcoin mining news</h1>", index)
+        self.assertIn("<h1>News</h1>", index)
+        self.assertNotIn("Home mining desk", index)
+        self.assertIn('class="news-grid"', index)
+        self.assertIn('data-cols="4"', index)
+        self.assertIn('data-news-view="4"', index)
+        self.assertIn('data-news-view="3"', index)
+        self.assertIn('data-news-view="1"', index)
+        self.assertIn('aria-label="Four-column grid"', index)
+        self.assertIn('aria-label="Three-column grid"', index)
+        self.assertIn('aria-label="List view"', index)
+        self.assertIn('title="Four-column grid"', index)
+        self.assertNotRegex(index, r'data-news-view="4"[^>]*>4<')
+        self.assertNotIn("news-tile-featured", index)
+        self.assertIn('class="news-hub news-style-1"', index)
+        self.assertIn('class="news-hub-bar"', index)
+        self.assertNotIn("original wording", index)
+        self.assertNotIn("not a copy of the article", index)
         posts = sorted(NEWS["posts"], key=lambda p: p["date"], reverse=True)
         positions = [index.find(p["title"]) for p in posts]
         self.assertTrue(all(x >= 0 for x in positions))
@@ -94,11 +110,24 @@ class NewsPages(unittest.TestCase):
         post = posts[0]
         self.assertIn(post["summary"], index)
         self.assertIn(post["source_name"], index)
+        self.assertIn(f'Read at {post["source_name"]}', index)
+        self.assertIn(post["date"], index)
+        self.assertIn('class="news-cover', index)
+        self.assertNotRegex(index, r'<img[^>]+src="https?://')
+        for p in posts:
+            self.assertIn(f'href="/news/{p["slug"]}/"', index)
+            self.assertIn(p["source_url"], index)
+            self.assertIn(f'/img/news/{p["slug"]}.jpg', index)
+            self.assertTrue((SITE / "img" / "news" / f'{p["slug"]}.jpg').is_file())
+            self.assertNotIn("This recap is original wording", index)
         article = read(f"/news/{post['slug']}/")
         self.assertIn(post["title"], article)
         self.assertIn(post["source_url"], article)
         self.assertIn(post["source_name"], article)
-        self.assertIn("original wording", article)
+        self.assertNotIn("original wording", article)
+        self.assertNotIn("not a copy of that article", article)
+        self.assertIn('class="news-article-cover"', article)
+        self.assertIn(f'/img/news/{post["slug"]}.jpg', article)
         words = len(" ".join(post["body"]).split())
         self.assertGreaterEqual(words, 280)
         self.assertLessEqual(words, 480)
@@ -107,6 +136,27 @@ class NewsPages(unittest.TestCase):
         china = next(p for p in posts if p["slug"] == "china-wider-mining-definition")
         china_page = read(f"/news/{china['slug']}/")
         self.assertNotIn('class="news-tie"', china_page)
+        self.assertNotIn("original wording", china_page)
+
+    def test_news_tab_in_top_nav(self):
+        for path in ("/", "/news/", "/miners/", "/deals/", "/guides/"):
+            html = read(path)
+            nav = html.split('<nav aria-label="Main">', 1)[1].split("</nav>", 1)[0]
+            self.assertIn('href="/news/"', nav)
+            self.assertIn(">News</a>", nav)
+        news = read("/news/")
+        self.assertRegex(news, r'<a href="/news/"[^>]*aria-current="page"')
+        article = read(f"/news/{NEWS['posts'][0]['slug']}/")
+        self.assertRegex(article, r'<a href="/news/"[^>]*aria-current="page"')
+
+    def test_news_previews_are_removed(self):
+        for n in (1, 2, 3):
+            self.assertFalse((SITE / f"news-preview-{n}.html").exists())
+        index = read("/news/")
+        self.assertNotIn("Preview", index)
+        self.assertNotIn("news-style-2", index)
+        self.assertNotIn("news-style-3", index)
+        self.assertNotIn("data-topic-filter", index)
 
     def test_news_in_footer_and_sitemap(self):
         foot = read("/").split("<footer")[1]

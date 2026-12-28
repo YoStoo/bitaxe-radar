@@ -173,5 +173,40 @@ class BannerHelper(unittest.TestCase):
         self.assertIn("/news/x/", html)
 
 
+class NewsCovers(unittest.TestCase):
+    def test_product_photo_when_story_names_a_home_miner(self):
+        import news_pages as NEWS
+        post = {"slug": "bitaxe-desk", "headline": "A Bitaxe on a desk", "title": "Home Bitaxe notes",
+                "summary": "A short recap.", "body": ["Collectors watched Bitaxe Gamma prices."]}
+        html = NEWS.cover_html(post)
+        self.assertIn("/img/models/bitaxe-gamma.webp", html)
+        self.assertIn("news-cover-photo", html)
+        self.assertNotIn("<svg", html)
+
+    def test_svg_cover_for_difficulty_story(self):
+        import news_pages as NEWS
+        post = {"slug": "diff-drop", "headline": "Difficulty falls", "title": "Network difficulty drops",
+                "summary": "The adjustment made mining easier.", "body": ["Difficulty fell after a slow stretch."]}
+        self.assertIsNone(NEWS.match_product(post))
+        html = NEWS.cover_html(post)
+        self.assertIn("news-cover-art", html)
+        self.assertIn("<svg", html)
+        self.assertEqual(NEWS.topic_for(post), "Difficulty")
+        tile = NEWS.tile_html({**post, "date": "2026-12-27", "source_name": "The Block",
+                               "source_url": "https://www.theblock.co/example"})
+        self.assertIn("Read at The Block", tile)
+        self.assertIn("Dec 27, 2026", tile)
+        self.assertNotIn("original wording", tile)
+
+    def test_custom_cover_photo_wins_over_fallback(self):
+        import news_pages as NEWS
+        post = {"slug": "difficulty-drops-2026-first-down-year", "headline": "Difficulty falls",
+                "title": "Bitcoin difficulty drops", "summary": "A cut.", "body": ["Difficulty fell."]}
+        html = NEWS.cover_html(post)
+        self.assertIn("/img/news/difficulty-drops-2026-first-down-year.jpg", html)
+        self.assertIn("news-cover-custom", html)
+        self.assertNotIn("<svg", html)
+
+
 if __name__ == "__main__":
     unittest.main()
