@@ -354,7 +354,7 @@ class SiteTests(unittest.TestCase):
         """Links to shops we are not approved with (Heatbit, D-Central, Braiins, Bitcoin Merch) stay plain. Altair was approved Dec 15, 2026: see test_altair_affiliate_links."""
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
-                if any(d in href for d in ("heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com")):
+                if any(d in href for d in ("heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com", "projecthash.net")):
                     self.assertNotRegex(href, r"[?&](ref|aff|affiliate|sca_ref|wpam_id)=", f"{path}: {href}")
                     self.assertNotIn("sponsored", rel, f"{path}: {href}")
 

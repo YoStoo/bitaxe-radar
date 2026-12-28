@@ -66,6 +66,7 @@ SKIPPED_SHOPS = {
     "heatbit": "no public store-wide best-selling collection",
     "bitaxede": "not Shopify or WooCommerce",
     "braiins": "not Shopify or WooCommerce",
+    "projecthash": "Google Merchant XML feed, not a Shopify or WooCommerce popularity list",
 }
 
 FORMULA = {

@@ -18,6 +18,7 @@ SHOP_SLUGS = {
     "futurebit": "futurebit",
     "nmminer": "nmminer",
     "dcentral": "d-central",
+    "projecthash": "project-hash",
 }
 
 SLUG_TO_SID = {slug: sid for sid, slug in SHOP_SLUGS.items()}

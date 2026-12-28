@@ -16,6 +16,7 @@ Rules this script follows:
   * Sellers that cannot be scraped reliably are listed in latest.json -> unscrapable (with reason).
 """
 import gzip, json, re, sys, time, urllib.parse, urllib.request, urllib.error, zlib
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -144,6 +145,9 @@ SELLERS = {
                      "affiliate": "None known"},
     "dcentral":     {"name": "D-Central", "url": "https://d-central.tech", "currency": "CAD", "method": "WooCommerce Store API",
                      "affiliate": "Applied Oct 21; not yet approved - plain links only"},
+    "projecthash":  {"name": "Project Hash", "url": "https://projecthash.net", "currency": "USD",
+                     "method": "Google Merchant XML feed (price, stock, per-country shipping)",
+                     "affiliate": "Applying for 3% affiliate program; plain links only until approved"},
 }
 
 # Explicit product mapping (seller -> model -> identifier). No fuzzy matching, so no mis-matches.
@@ -226,6 +230,77 @@ DCENTRAL = {"avalon-mini-3": "canaan-avalon-mini-3", "nerdoctaxe": "the-nerdocta
 DTV = {"bitforge-nano": "bitforge-nano"}             # WooCommerce slug
 NMMINER = {"nmqaxe-nexus": ("nmqaxe-nexus", "US")}   # WooCommerce slug, adapter variant
 FUTUREBIT = {"futurebit-apollo-iii": "apollo-iii-standard"}   # Shopify handle (miner-only version)
+# Project Hash Google Merchant item ids. Explicit ids only: no fuzzy title matching.
+# When a model has several hashrate bins, we take the stock / standard listing, never an overclock bin,
+# a hydro edition, a Full Node bundle, or a different board revision sold as another product.
+PROJECTHASH_FEED = "https://projecthash.net/feeds/google-merchant.xml"
+PROJECTHASH = {
+    "bitaxe-supra":         "bitaxe-supra-650gh",
+    "bitaxe-ultra":         "bitaxe-ultra-500gh",
+    "bitaxe-gamma":         "bitaxe-gamma-1-2th",            # standard 1.2 TH/s board; 1.5 / 1.9 / 2.0 are higher bins
+    "bitaxe-gamma-duo":     "bitaxe-gamma-duo-1-63th",
+    "bitaxe-gt-801":        "bitaxe-gt-801-2-15th",          # 2.4 TH/s is a higher bin
+    "nerdaxe-gamma":        "nerdminer-nerdaxe-gamma-1-2th",
+    "nerdqaxe-pp":          "nerdminer-nerdqaxe-plus-plus-4-8th",  # not 6 TH/s, not Hydro
+    "avalon-nano-3s":       "canaan-avalon-nano-3s-6th",     # not Nano 3
+    "avalon-mini-3":        "canaan-avalon-mini-3-37-5th",
+    "avalon-q":             "canaan-avalon-q-90th",
+    "braiins-bmm-101":      "braiins-bmm-101-1th",           # not BCB100 control board or Forge Axe
+    "bitaxe-gamma-hex":     "bitaxe-gamma-hex-1300-10-5th",
+    "bitaxe-naja-duo":      "bitaxe-naja-duo-1201-4-4th",
+    "nerdoctaxe":           "nerdminer-nerdoctaxe-gamma-9-6th",  # 9.6 TH/s stock; not 12 TH/s, not Hydro
+    "bitforge-nano":        "bitforge-nano-2-4th",
+    "futurebit-apollo-iii": "futurebit-apollo-iii-standard-12th",  # miner-only Eco; not Full Node, Super Eco, or Turbo
+    "hammer-thor-p2":       "hammer-miner-hammer-thor-p2-10th",    # not 6.6 TH/s
+    "hammer-bc08":          "hammer-miner-hammer-bc08-12th",
+    "hammer-thor-x1":       "hammer-miner-hammer-thor-x1-3-2th",   # not 2.5 TH/s
+    "hammer-bc01":          "hammer-miner-hammer-bc01-1-5th",
+    "hammer-bc04":          "hammer-miner-hammer-bc04-6th",
+    "nerdqx":               "nerdminer-nerdqx-8th",
+    "bitaxe-702":           "bitaxe-supra-hex-701-4-2th",    # Supra Hex 701/702 are board revisions of the same six-chip BM1368 design
+}
+# Title words that must appear for a Project Hash listing to attach. Accessories, parts, hydro boards,
+# Full Node bundles, Turbo Touch, and neighbouring models never match these.
+PROJECTHASH_TITLE_MUST = {
+    "bitaxe-supra": ["bitaxe supra"],
+    "bitaxe-ultra": ["bitaxe ultra"],
+    "bitaxe-gamma": ["bitaxe gamma", "1.2"],
+    "bitaxe-gamma-duo": ["gamma duo"],
+    "bitaxe-gt-801": ["bitaxe gt", "2.15"],
+    "nerdaxe-gamma": ["nerdaxe gamma"],
+    "nerdqaxe-pp": ["nerdqaxe++", "4.8"],
+    "avalon-nano-3s": ["avalon", "nano 3s"],
+    "avalon-mini-3": ["avalon", "mini 3"],
+    "avalon-q": ["avalon q"],
+    "braiins-bmm-101": ["bmm 101"],
+    "bitaxe-gamma-hex": ["gamma hex", "1300"],
+    "bitaxe-naja-duo": ["naja duo"],
+    "nerdoctaxe": ["nerdoctaxe", "9.6"],
+    "bitforge-nano": ["bitforge nano"],
+    "futurebit-apollo-iii": ["apollo iii", "standard", "12"],
+    "hammer-thor-p2": ["thor p2", "10"],
+    "hammer-bc08": ["bc08"],
+    "hammer-thor-x1": ["thor x1", "3.2"],
+    "hammer-bc01": ["bc01"],
+    "hammer-bc04": ["bc04"],
+    "nerdqx": ["nerdqx"],
+    "bitaxe-702": ["supra hex"],
+}
+PROJECTHASH_TITLE_NOT = {
+    "bitaxe-supra": ["hex"],
+    "bitaxe-ultra": ["hex", "nerdaxe"],
+    "bitaxe-gamma": ["duo", "hex", "nerdaxe", "turbo"],
+    "bitaxe-gt-801": ["touch"],
+    "nerdqaxe-pp": ["hydro", "nerdaxe"],
+    "avalon-nano-3s": ["nano 3 "],
+    "braiins-bmm-101": ["bcb100", "forge axe", "control board"],
+    "nerdoctaxe": ["hydro", "12 th"],
+    "futurebit-apollo-iii": ["full node", "apollo ii "],
+    "hammer-bc08": ["hydro"],
+    "bitaxe-702": ["ultra hex", "gamma hex"],
+}
+PROJECTHASH_SKIP_TYPES = ("mining parts", "mining infrastructure")
+G_NS = {"g": "http://base.google.com/ns/1.0"}
 # Every listing title for a home miner must contain these words (lower-case), or the listing is skipped as a possible mis-match.
 TITLE_MUST = {
     "avalon-nano-3s": ["avalon", "nano 3s"], "avalon-mini-3": ["avalon", "mini 3"], "avalon-q": ["avalon q"],
@@ -824,6 +899,150 @@ def collect_nmminer(ts):
     return out, missing
 
 
+def _gtext(el, tag):
+    n = el.find(f"g:{tag}", G_NS)
+    if n is None:
+        n = el.find(tag)
+    return (n.text or "").strip() if n is not None and n.text else ""
+
+
+def parse_merchant_price(text):
+    """'57.00 USD' -> (57.0, 'USD'). None if the feed omitted a usable price."""
+    m = re.match(r"\s*([0-9]+(?:\.[0-9]+)?)\s*([A-Z]{3})\s*$", text or "")
+    if not m:
+        return None
+    return float(m.group(1)), m.group(2)
+
+
+def parse_merchant_feed(xml_text):
+    """Parse a Google Merchant RSS feed into plain dicts. Raises on malformed XML."""
+    root = ET.fromstring(xml_text)
+    items = []
+    for it in root.findall(".//item"):
+        ships = []
+        for sh in it.findall("g:shipping", G_NS):
+            ships.append({
+                "country": _gtext(sh, "country"),
+                "price": _gtext(sh, "price"),
+                "min_handling_time": _gtext(sh, "min_handling_time"),
+                "max_handling_time": _gtext(sh, "max_handling_time"),
+                "min_transit_time": _gtext(sh, "min_transit_time"),
+                "max_transit_time": _gtext(sh, "max_transit_time"),
+            })
+        items.append({
+            "id": _gtext(it, "id"),
+            "title": _gtext(it, "title"),
+            "link": _gtext(it, "link"),
+            "image_link": _gtext(it, "image_link"),
+            "availability": _gtext(it, "availability"),
+            "availability_date": _gtext(it, "availability_date"),
+            "price": _gtext(it, "price"),
+            "brand": _gtext(it, "brand"),
+            "product_type": _gtext(it, "product_type"),
+            "custom_label_0": _gtext(it, "custom_label_0"),
+            "shipping": ships,
+        })
+    return items
+
+
+def merchant_availability(value):
+    t = (value or "").strip().lower().replace(" ", "_")
+    if t in ("in_stock", "instock"):
+        return "in_stock"
+    if t in ("out_of_stock", "outofstock", "sold_out"):
+        return "out_of_stock"
+    if t in ("preorder", "pre_order"):
+        return "preorder"
+    if t == "backorder":
+        return "backorder"
+    return "unknown"
+
+
+def _ship_money(amount):
+    return f"${amount:.0f}" if abs(amount - round(amount)) < 0.001 else f"${amount:.2f}"
+
+
+def merchant_shipping_note(ships):
+    """Per-model shipping note from the feed's own country prices. None if the feed omitted shipping."""
+    by = {}
+    for s in ships or []:
+        parsed = parse_merchant_price(s.get("price"))
+        country = (s.get("country") or "").upper()
+        if parsed and country:
+            by[country] = parsed[0]
+    if not by:
+        return None
+    us = by.get("US")
+    others = [p for c, p in by.items() if c != "US"]
+    other_vals = set(others)
+    all_vals = set(by.values())
+    if len(all_vals) == 1:
+        return f"{_ship_money(next(iter(all_vals)))} shipping per machine"
+    if us is not None and len(other_vals) == 1 and us not in other_vals:
+        return f"{_ship_money(us)} shipping within the USA, {_ship_money(next(iter(other_vals)))} to other countries"
+    if us is not None:
+        return f"{_ship_money(us)} shipping to the USA; other countries differ"
+    return "Shipping varies by country"
+
+
+def projecthash_title_ok(model, title):
+    t = re.sub(r"\s+", " ", (title or "").lower()) + " "
+    must = PROJECTHASH_TITLE_MUST.get(model, [])
+    nots = PROJECTHASH_TITLE_NOT.get(model, [])
+    return bool(must) and all(w in t for w in must) and not any(w in t for w in nots)
+
+
+def projecthash_item_ok(model, item):
+    """True only for a mapped miner listing. Parts, cables, and neighbouring models are rejected."""
+    if not item or item.get("id") != PROJECTHASH.get(model):
+        return False
+    ptype = (item.get("product_type") or "").lower()
+    if any(ptype.startswith(skip) for skip in PROJECTHASH_SKIP_TYPES):
+        return False
+    if (item.get("custom_label_0") or "").lower() == "part":
+        return False
+    if ptype and ptype != "asic miners":
+        return False
+    return projecthash_title_ok(model, item.get("title") or "")
+
+
+def collect_projecthash(ts, xml_text=None):
+    xml_text = xml_text if xml_text is not None else http_get(PROJECTHASH_FEED, "application/xml")
+    items = parse_merchant_feed(xml_text)
+    by_id = {it["id"]: it for it in items if it.get("id")}
+    out, missing = [], []
+    for model, pid in PROJECTHASH.items():
+        item = by_id.get(pid)
+        if not projecthash_item_ok(model, item):
+            missing.append(model)
+            continue
+        parsed = parse_merchant_price(item.get("price"))
+        if not parsed or parsed[0] <= 0:
+            missing.append(model)
+            continue
+        price, currency = parsed
+        status = merchant_availability(item.get("availability"))
+        if status == "unknown":
+            missing.append(model)
+            continue
+        ship = merchant_shipping_note(item.get("shipping"))
+        cfg = "Price from the shop's Google Merchant feed; shipping extra"
+        if model == "bitaxe-702":
+            cfg += "; listing is the Supra Hex 701 revision of the same six-chip BM1368 board"
+        if model == "futurebit-apollo-iii":
+            cfg += "; miner-only Standard version at the 12 TH/s Eco rating"
+        if model == "bitaxe-gamma":
+            cfg += "; standard 1.2 TH/s board"
+        extra = {"shipping_fee": ship, "image_src": item.get("image_link") or None}
+        if item.get("availability_date") and status == "preorder":
+            extra["ship_note"] = f"Availability date {item['availability_date'][:10]} (per the shop)"
+        out.append(offer("projecthash", model, item["title"], item["link"], price, currency, status, status == "in_stock",
+                         cfg, ts, PROJECTHASH_FEED, extra))
+    if not out:
+        raise RuntimeError("Project Hash feed matched no tracked miners")
+    return out, missing
+
+
 def collect_futurebit(ts):
     base = SELLERS["futurebit"]["url"]
     by_handle = {p["handle"]: p for p in fetch_shopify_all(base)}
@@ -846,7 +1065,8 @@ def collect_futurebit(ts):
 ADAPTERS = {"bitcoinmerch": collect_bitcoinmerch, "solosatoshi": collect_solosatoshi,
             "bitaxede": collect_bitaxede, "powermining": collect_powermining,
             "altair": collect_altair, "heatbit": collect_heatbit, "braiins": collect_braiins, "dcentral": collect_dcentral,
-            "dtv": collect_dtv, "futurebit": collect_futurebit, "nmminer": collect_nmminer}
+            "dtv": collect_dtv, "futurebit": collect_futurebit, "nmminer": collect_nmminer,
+            "projecthash": collect_projecthash}
 
 
 def fetch_fx():

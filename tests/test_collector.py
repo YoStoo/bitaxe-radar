@@ -72,7 +72,7 @@ class CollectorRules(unittest.TestCase):
         self.assertEqual(C.MODELS["hammer-bc01"]["watts"], 22)
         self.assertEqual(C.MODELS["gekko-terminus-a2x"]["hashrate_ths"], 7.2)
         self.assertEqual(C.MODELS["gekko-terminus-a2x"]["watts"], 110)
-        for m in ("dtv", "futurebit", "nmminer"):
+        for m in ("dtv", "futurebit", "nmminer", "projecthash"):
             self.assertIn(m, C.SELLERS)
             self.assertIn(m, C.ADAPTERS)
 

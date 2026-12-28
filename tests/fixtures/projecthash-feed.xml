@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Project Hash fixture</title>
+    <item>
+      <g:id>bitaxe-gamma-1-2th</g:id>
+      <g:title>Bitaxe Gamma 1.2 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-gamma-1-2th/</g:link>
+      <g:image_link>https://projecthash.net/images/products/bitaxe-gamma/1.webp</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>57.00 USD</g:price>
+      <g:brand>Bitaxe</g:brand>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>15.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>DE</g:country>
+        <g:price>45.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>CA</g:country>
+        <g:price>45.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>bitaxe-gamma-1-5th</g:id>
+      <g:title>Bitaxe Gamma 1.5 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-gamma-1-5th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>63.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>45.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>bitaxe-supra-650gh</g:id>
+      <g:title>Bitaxe Supra 650 GH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-supra-650gh/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>122.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>45.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>DE</g:country>
+        <g:price>45.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>bitaxe-turbo-touch-2-15th</g:id>
+      <g:title>Bitaxe Turbo Touch 2.15 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-turbo-touch-2-15th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>325.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>nerdminer-nerdqaxe-plus-plus-hydro-4-8th</g:id>
+      <g:title>NerdQAxe++ Hydro 4.8 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/nerdminer-nerdqaxe-plus-plus-hydro-4-8th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>253.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>nerdminer-nerdqaxe-plus-plus-4-8th</g:id>
+      <g:title>NerdQAxe++ 4.8 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/nerdminer-nerdqaxe-plus-plus-4-8th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>202.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>59.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>GB</g:country>
+        <g:price>59.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>futurebit-apollo-iii-full-node-12th</g:id>
+      <g:title>FutureBit Apollo III Full Node 12 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/futurebit-apollo-iii-full-node-12th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>1284.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>futurebit-apollo-iii-standard-12th</g:id>
+      <g:title>FutureBit Apollo III Standard 12 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/futurebit-apollo-iii-standard-12th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>805.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>99.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>AU</g:country>
+        <g:price>99.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>canaan-avalon-q-90th</g:id>
+      <g:title>Canaan Avalon Q 90 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/canaan-avalon-q-90th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>1786.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>499.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>DE</g:country>
+        <g:price>299.00 USD</g:price>
+      </g:shipping>
+      <g:shipping>
+        <g:country>CA</g:country>
+        <g:price>499.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>braiins-bcb100-standard</g:id>
+      <g:title>Braiins BCB100 control board for 19 series</g:title>
+      <g:link>https://projecthash.net/parts/control-board/braiins-bcb100/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>182.00 USD</g:price>
+      <g:product_type>Mining parts &gt; Control boards</g:product_type>
+      <g:custom_label_0>part</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>canaan-fan-df1202512rfun-standard</g:id>
+      <g:title>Canaan Avalon Q fan DF1202512RFUN</g:title>
+      <g:link>https://projecthash.net/parts/fan/canaan-fan-df1202512rfun/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>19.00 USD</g:price>
+      <g:product_type>Mining parts &gt; Fans</g:product_type>
+      <g:custom_label_0>part</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>canaan-avalon-nano-3-4th</g:id>
+      <g:title>Canaan Avalon Nano 3 4 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/canaan-avalon-nano-3-4th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>195.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+    <item>
+      <g:id>hammer-miner-hammer-pocket-p1-1-2th</g:id>
+      <g:title>Hammer Pocket P1 1.2 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/hammer-miner-hammer-pocket-p1-1-2th/</g:link>
+      <g:availability>preorder</g:availability>
+      <g:availability_date>2027-01-01T00:00:00+00:00</g:availability_date>
+      <g:price>199.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+  </channel>
+</rss>
