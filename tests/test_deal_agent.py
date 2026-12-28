@@ -249,6 +249,7 @@ class Loop(unittest.TestCase):
         last = c.requests[-1]["messages"]
         self.assertEqual({b["tool_use_id"] for b in last[-1]["content"]}, {b["id"] for b in last[-2]["content"]})
         self.assertEqual(c.requests[0]["model"], claude.MODEL)
+        self.assertNotIn("temperature", c.requests[0])
         self.assertEqual(c.requests[0]["tool_choice"], {"type": "any"})
         self.assertAlmostEqual(r["cost_usd"], 3 * (1000 * 0.1 + 100 * 0.5) / 1e6)
 

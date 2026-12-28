@@ -1,7 +1,10 @@
 """Collector rules for the Oct 21 additions: strict title matching, stock (not overclock) specs, $0 placeholders skipped."""
+import io
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "collector"))
 import collect as C  # noqa: E402
@@ -115,3 +118,133 @@ class PowerMiningUsPrices(unittest.TestCase):
     def test_refuses_eu_vat_storefront(self):
         with self.assertRaises(RuntimeError):   # seller fails -> previous US offers carry forward, never overwritten with EU VAT prices
             self.run_with("LV", [])
+
+
+CHALLENGE_HTML = (
+    '<html><head><link rel="icon" href="data:;"><meta http-equiv="refresh" '
+    'content="0;/.well-known/sgcaptcha/?r=%2Fproduct"></meta></head></html>'
+    '<script>challenge-platform</script>'
+)
+BITAXE_PRODUCT_HTML = """<!DOCTYPE html><html><head>
+<title>Bitaxe Gamma 601</title>
+<script type="application/ld+json">{"@type":["Organization","OnlineStore"],"name":"Bitaxe.de"}</script>
+<script type="application/ld+json" id="product">
+{"@context":"https://schema.org","@type":"Product","name":"Bitaxe Gamma | 1.3 TH/s",
+ "offers":{"@type":"Offer","price":"139.00","priceCurrency":"EUR","availability":"https://schema.org/InStock"}}
+</script>
+</head><body></body></html>"""
+BITAXE_GRAPH_HTML = """<!DOCTYPE html><html><head>
+<script type='application/ld+json'>
+{"@graph":[{"@type":"WebPage"},{"@type":"Product","name":"Bitaxe GT | 2.15 TH/s",
+ "offers":[{"price":"229.00","priceCurrency":"EUR","availability":"https://schema.org/InStock"}]}]}
+</script>
+</head></html>"""
+
+
+class FakeResp:
+    def __init__(self, body, status=200, encoding=None):
+        self._body = body if isinstance(body, bytes) else body.encode()
+        self.status = status
+        self.headers = {"Content-Encoding": encoding} if encoding else {}
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+class MatcherAndFallback(unittest.TestCase):
+    def test_product_from_html_reads_bitaxe_de_jsonld(self):
+        prod = C.product_from_html(BITAXE_PRODUCT_HTML)
+        self.assertEqual(prod["name"], "Bitaxe Gamma | 1.3 TH/s")
+        offer = C.offer_from_product(prod)
+        self.assertEqual((offer["price"], offer["priceCurrency"]), ("139.00", "EUR"))
+
+    def test_product_from_html_reads_graph_and_offer_list(self):
+        prod = C.product_from_html(BITAXE_GRAPH_HTML)
+        offer = C.offer_from_product(prod)
+        self.assertEqual(offer["price"], "229.00")
+
+    def test_challenge_page_is_not_a_product_match(self):
+        self.assertTrue(C.is_challenge(CHALLENGE_HTML))
+        self.assertTrue(C.is_challenge("error code: 1010\n"))
+        self.assertIsNone(C.product_from_html(CHALLENGE_HTML))
+        self.assertFalse(C.is_challenge(BITAXE_PRODUCT_HTML))
+
+    def test_zero_matches_keep_previous_listings_stale(self):
+        prev = [{"id": "bitaxede:bitaxe-gamma", "seller": "bitaxede", "price": 139.0, "stale": False}]
+        kept, fallback = C.merge_seller_offers([], prev)
+        self.assertTrue(fallback)
+        self.assertEqual(len(kept), 1)
+        self.assertTrue(kept[0]["stale"])
+        self.assertEqual(kept[0]["price"], 139.0)
+        fresh, fallback = C.merge_seller_offers([{"id": "x", "stale": False}], prev)
+        self.assertFalse(fallback)
+        self.assertEqual(fresh[0]["id"], "x")
+
+    def test_collect_bitaxede_matches_live_shaped_pages(self):
+        pages = {
+            "bitaxe-gamma-601": BITAXE_PRODUCT_HTML,
+            "bitaxe-gt": BITAXE_GRAPH_HTML,
+        }
+        orig = (C.http_get, C.BITAXEDE, C.time.sleep)
+
+        def fake_get(url, accept="*/*", headers=None):
+            for slug, html in pages.items():
+                if slug in url:
+                    return html
+            raise urllib.error.HTTPError(url, 404, "missing", {}, io.BytesIO(b""))
+
+        C.http_get, C.BITAXEDE, C.time.sleep = fake_get, {"bitaxe-gamma": "bitaxe-gamma-601", "bitaxe-gt-801": "bitaxe-gt"}, lambda s: None
+        try:
+            out, missing = C.collect_bitaxede("2026-12-28T13:44:38Z")
+        finally:
+            C.http_get, C.BITAXEDE, C.time.sleep = orig
+        self.assertEqual(missing, [])
+        self.assertEqual({o["model"] for o in out}, {"bitaxe-gamma", "bitaxe-gt-801"})
+        self.assertEqual(out[0]["price"], 139.0)
+
+    def test_collect_bitaxede_raises_when_pages_have_no_product_match(self):
+        orig = (C.http_get, C.BITAXEDE, C.time.sleep)
+        C.http_get = lambda url, accept="*/*", headers=None: "<html><head><title>Shop</title></head><body>catalog</body></html>"
+        C.BITAXEDE, C.time.sleep = {"bitaxe-gamma": "bitaxe-gamma-601"}, lambda s: None
+        try:
+            with self.assertRaises(RuntimeError):
+                C.collect_bitaxede("2026-12-28T13:44:38Z")
+        finally:
+            C.http_get, C.BITAXEDE, C.time.sleep = orig
+
+    def test_collect_altair_unreadable_page_raises_instead_of_crashing(self):
+        orig = (C.http_get, C.ALTAIR, C.time.sleep)
+        C.http_get = lambda url, accept="*/*", headers=None: CHALLENGE_HTML
+        C.ALTAIR, C.time.sleep = {"avalon-nano-3s": ("canaan-avalon-nano-3s", None)}, lambda s: None
+        try:
+            with self.assertRaises(RuntimeError):
+                C.collect_altair("2026-12-28T13:44:38Z")
+        finally:
+            C.http_get, C.ALTAIR, C.time.sleep = orig
+
+    def test_http_get_retries_403_and_202_challenge(self):
+        calls = {"n": 0}
+
+        def fake_open(req, timeout=0):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"error code: 1010\n"))
+            if calls["n"] == 2:
+                return FakeResp(CHALLENGE_HTML, status=202)
+            return FakeResp('[{"id":1}]')
+
+        with patch("urllib.request.urlopen", side_effect=fake_open), patch.object(C.time, "sleep", lambda s: None):
+            body = C.http_get("https://www.solosatoshi.com/wp-json/wc/store/v1/products?slug=bitaxe-gamma", "application/json")
+        self.assertEqual(body, '[{"id":1}]')
+        self.assertEqual(calls["n"], 3)
+        headers = C.request_headers("https://www.solosatoshi.com/wp-json/wc/store/v1/products?slug=bitaxe-gamma", "application/json")
+        self.assertEqual(headers["User-Agent"], C.UA)
+        self.assertEqual(headers["Accept"], "application/json")
+        self.assertIn("en-US", headers["Accept-Language"])
+        self.assertEqual(headers["Referer"], "https://www.solosatoshi.com/")

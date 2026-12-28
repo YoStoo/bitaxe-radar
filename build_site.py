@@ -2742,12 +2742,23 @@ BEST = {}
 # ---------------------------------------------------------------------------------------------
 # llms.txt: plain-text summary for AI assistants and search tools
 # ---------------------------------------------------------------------------------------------
+def stale_price_note(o):
+    """Short llms.txt caveat so assistants do not quote a carried-forward shop price as live."""
+    if not o or not o.get("stale"):
+        return ""
+    checked = o.get("checked_at")
+    if checked:
+        return f" (may be out of date; last checked {fmt_time(checked)})"
+    return " (may be out of date)"
+
+
 def miner_line(m):
     st = STATS[m]
     if st["best"]:
-        p = f'in stock from {money(usd(st["best"]))} at {sname(st["best"]["seller"])}'
+        p = f'in stock from {money(usd(st["best"]))} at {sname(st["best"]["seller"])}{stale_price_note(st["best"])}'
     elif st["low_any"]:
-        p = f'not in stock; lowest listed {money(usd(st["low_any"]))} at {sname(st["low_any"]["seller"])} ({STATUS[st["low_any"]["stock_status"]].lower()})'
+        p = (f'not in stock; lowest listed {money(usd(st["low_any"]))} at {sname(st["low_any"]["seller"])} '
+             f'({STATUS[st["low_any"]["stock_status"]].lower()}){stale_price_note(st["low_any"])}')
     else:
         p = "no listings"
     mm = MODELS[m]
@@ -2824,7 +2835,7 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
     for m in live:
         mm, cp, st = MODELS[m], MODEL_COPY[m], STATS[m]
         offers = "\n".join(f"  - {sname(o['seller'])}: {money(o['price'], o['currency'])}" + (f" (≈ {money(usd(o))})" if o["currency"] != "USD" and usd(o) else "")
-                           + f", {STATUS[o['stock_status']].lower()}" for o in sort_offers(st["offers"]))
+                           + f", {STATUS[o['stock_status']].lower()}{stale_price_note(o)}" for o in sort_offers(st["offers"]))
         tags = ", ".join(h1 for _, _, _, h1, members, _ in CATS if m in members)
         e = earn(m)
         est = (f"\nEstimate (changes with Bitcoin price and network difficulty): pool about {E.fmt_usd(e['pool']['usd_month_shown'])}/month before electricity; "

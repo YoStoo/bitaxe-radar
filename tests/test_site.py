@@ -446,6 +446,23 @@ class SiteTests(unittest.TestCase):
         for t in (llms, full):
             for b in ["not tracked yet", "unscrapable", "bot protection", "passive income"]:
                 self.assertNotIn(b, t.lower())
+        latest = json.loads((SITE.parent / "data" / "latest.json").read_text())
+        stale = [o for o in latest["offers"] if o.get("stale")]
+        if stale:
+            self.assertIn("may be out of date", full)
+            self.assertIn("last checked", full)
+            stale_sellers = {latest["sellers"][o["seller"]]["name"] for o in stale}
+            for name in stale_sellers:
+                self.assertRegex(full, rf"{re.escape(name)}: .*may be out of date")
+            # A cheapest in-stock price that itself came from a stale listing must not read as live.
+            for mid, model in latest["models"].items():
+                ins = [o for o in latest["offers"] if o["model"] == mid and o.get("stock_status") == "in_stock" and o.get("price_usd_approx") is not None]
+                if not ins:
+                    continue
+                best = min(ins, key=lambda o: o["price_usd_approx"])
+                if best.get("stale") and f"/models/{mid}/" in llms:
+                    line = next(x for x in llms.splitlines() if f"/models/{mid}/" in x)
+                    self.assertIn("may be out of date", line)
 
 
 if __name__ == "__main__":
