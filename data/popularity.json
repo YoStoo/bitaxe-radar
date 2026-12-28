@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27T23:09:45Z",
-  "date_et": "2026-12-27",
+  "updated_at": "2026-12-28T06:35:07Z",
+  "date_et": "2026-12-28",
   "formula": {
     "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
     "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
@@ -87,15 +87,17 @@
     }
   },
   "clicks": {
-    "ok": false,
-    "reason": "CLICKS_TOKEN not set",
+    "ok": true,
+    "reason": null,
     "days": 30,
-    "total": 0
+    "total": 14,
+    "from": "2026-11-29",
+    "to": "2026-12-28"
   },
   "ranked": [
     "avalon-nano-3s",
-    "heatbit-bitair",
     "bitaxe-gamma",
+    "heatbit-bitair",
     "avalon-mini-3",
     "nerdqaxe-pp",
     "avalon-q",
@@ -111,19 +113,19 @@
     "nmqaxe-nexus",
     "dcentral-stealthminer",
     "gekko-terminus-a2x",
+    "hammer-bc08",
     "bitaxe-gamma-hex",
     "bitaxe-ultra",
     "hammer-thor-x1",
     "bitaxe-naja-duo",
-    "hammer-bc08",
     "nerdaxe-gaia",
     "bitaxe-touch",
     "bitaxe-702",
     "braiins-bmm-101",
     "gekko-kbeast-50",
     "nerdqx",
-    "bitcube",
     "hammer-bc04",
+    "bitcube",
     "heatbit-bitwater",
     "heatbit-canvas",
     "heatbit-maxi",
@@ -170,10 +172,10 @@
       }
     },
     "bitaxe-gamma": {
-      "score": 82,
+      "score": 88,
       "best_selling": 40,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 6,
+      "click_count": 3,
       "stocking": 42,
       "shops_in_stock": 3,
       "sellers": 4,
@@ -259,10 +261,10 @@
       }
     },
     "nerdqaxe-pp": {
-      "score": 70,
+      "score": 76,
       "best_selling": 38,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 6,
+      "click_count": 3,
       "stocking": 32,
       "shops_in_stock": 2,
       "sellers": 4,
@@ -280,10 +282,10 @@
       }
     },
     "avalon-nano-3s": {
-      "score": 105,
+      "score": 113,
       "best_selling": 53,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 8,
+      "click_count": 4,
       "stocking": 52,
       "shops_in_stock": 4,
       "sellers": 4,
@@ -393,10 +395,10 @@
       "ranks": {}
     },
     "hammer-bc04": {
-      "score": 3,
+      "score": 9,
       "best_selling": 0,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 6,
+      "click_count": 3,
       "stocking": 3,
       "shops_in_stock": 0,
       "sellers": 1,
@@ -550,10 +552,10 @@
       }
     },
     "hammer-bc08": {
-      "score": 29,
+      "score": 31,
       "best_selling": 16,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 2,
+      "click_count": 1,
       "stocking": 13,
       "shops_in_stock": 1,
       "sellers": 1,
