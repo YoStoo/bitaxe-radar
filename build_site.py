@@ -2776,7 +2776,7 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
 ## Guides
 - [Is home mining worth it?]({BASE}/guides/is-home-mining-worth-it/): depends on your electricity price; each miner page has a break-even power price.
 - [Solo odds calculator]({BASE}/solo-odds/): chance of finding a block per day, per year and over 5 years for any hashrate, from the live network hashrate. Solo mining is a lottery.
-- [Solo block wins]({BASE}/solo-wins/): recent Bitcoin blocks found by solo miners, with date, pool (the service the winner mined through), reward and device (only when the winner shared it).{solo_llms()}
+- [Solo block wins]({BASE}/solo-wins/): recent Bitcoin blocks found by solo miners, with date, pool (the service the winner mined through), reward and device (only when the winner shared it). Documented Bitaxe wins are listed separately, because the blockchain does not record the mining device.{solo_llms()}
 - [Can solar power a Bitcoin miner?]({BASE}/guides/solar-bitcoin-mining/): yes. How many 400 W panels each miner needs (example: 4 peak sun hours, 14% losses), sun hours, batteries, daytime-only running, and a worked energy example.
 - [Mining to heat your home]({BASE}/guides/bitcoin-mining-heat-your-home/): a miner heats like an electric space heater and pays a little back; it beats a space heater but usually not a heat pump (DOE: about 50% less electricity).
 - [Solo vs pool mining]({BASE}/guides/solo-vs-pool-mining/): solo is a lottery for a whole block; pool pays small, steady amounts.
@@ -3897,7 +3897,17 @@ def _load_wins():
         return {}, []
 
 
+def _load_bitaxe_wins():
+    """Curated, source-backed Bitaxe block finds. Hardware is never inferred from the chain."""
+    try:
+        d = json.loads((ROOT / "data" / "bitaxe_wins.json").read_text())
+        return [w for w in d.get("wins", []) if w.get("height") and w.get("time") and w.get("source_url")]
+    except Exception:
+        return []
+
+
 SOLO_DATA, SOLO_WINS = _load_wins()
+BITAXE_WINS = _load_bitaxe_wins()
 NOW = datetime.now(timezone.utc)
 SOLO_CREDIT = ('Block list from <a href="https://mempool.space/mining">mempool.space</a> pool tags (Solo CKPool, Public Pool, Parasite, Braiins Solo, SoloPool.com). '
                'Extra solo blocks and reported miner details from SoloLuck.io, '
@@ -4060,6 +4070,43 @@ def best_diff_section(th):
 <p class="hint">Average wait = difficulty × 2³² hashes ÷ your hashrate. Change the hashrate at the top to update it. K = thousand, M = million, G = billion, T = trillion.</p></section>"""
 
 
+def bitaxe_win_record(curated):
+    """Prefer the collector's on-chain fields when the same height is already in solo_wins.json."""
+    live = next((w for w in SOLO_WINS if w.get("height") == curated["height"]), None)
+    out = dict(curated)
+    if live:
+        for k in ("hash", "time", "pool", "reward_btc"):
+            if live.get(k) not in (None, ""):
+                out[k] = live[k]
+    return out
+
+
+def bitaxe_wins_box():
+    """Fact box for /solo-wins/: documented Bitaxe blocks, with on-chain links and source notes."""
+    wins = [bitaxe_win_record(w) for w in BITAXE_WINS]
+    if not wins:
+        return ""
+    n = len(wins)
+    items = []
+    for w in wins:
+        rw = f'{w["reward_btc"]:.3f} BTC' if w.get("reward_btc") else ""
+        src = ""
+        if w.get("source_url") and w.get("source_label"):
+            src = f'<a href="{esc(w["source_url"])}" rel="noopener">{esc(w["source_label"])} ↗</a>'
+        items.append(
+            f'<li><div class="wtop"><b>{fmt_date(w["time"])}</b><span>{rw}</span></div>'
+            f'<div class="wpool">Pool: {esc(w["pool"])}</div>'
+            f'<p class="bnote">{esc(w.get("note") or "")}</p>'
+            f'<div class="blinks"><a href="https://mempool.space/block/{int(w["height"])}" rel="noopener">Block {int(w["height"]):,} on mempool.space ↗</a>'
+            f'{src}</div></li>'
+        )
+    return f"""<section class="bitaxe-wins" aria-labelledby="h-bitaxe"><h2 id="h-bitaxe">Has a Bitaxe ever found a Bitcoin block?</h2>
+<p class="bitaxe-yes"><b>Yes — {plural(n, "documented Bitcoin block")}.</b></p>
+<p>The blockchain does not record the mining device, so hardware attribution comes from pool logs, pool operators, or owner reports.</p>
+<ol class="bitaxe-list">{"".join(items)}</ol>
+<p class="hint">Most rows below still say Device: unknown because the blockchain never stores miner hardware. We only list Bitaxe wins backed by pool logs, pool operator posts, or owner reports.</p></section>"""
+
+
 def solo_wins_line():
     if not SOLO_WINS:
         return "Solo blocks are rare: across all public solo pools, about one a month."
@@ -4090,6 +4137,7 @@ def build_solo_wins():
 <p class="bigline"><b>{plural(days_since(w0), "day")}</b> since the last solo win ({fmt_date(w0["time"])}, pool: {esc(w0["pool"])})</p>
 <p class="hint">Pool = the service the winner mined through. Device = the machine they used, if they shared it.</p>
 <p class="meta">{plural(len(ly), "solo block")} in the past 12 months · checked {tag_time(SOLO_DATA.get("checked_at") or SOLO_DATA.get("fetched_at"))}</p></header>
+{bitaxe_wins_box()}
 <section aria-labelledby="h-list"><h2 id="h-list">Recent solo wins</h2>
 <ul class="wins">{"".join(li(w) for w in first)}</ul>
 {f'<details class="more"><summary>Older wins, back to {fmt_date(since["time"])}</summary><ul class="wins">{"".join(li(w) for w in rest)}</ul></details>' if rest else ""}
