@@ -1,4 +1,4 @@
-"""Production homepage: Style 2 deal-finder feed. Run after `python3 build_site.py`."""
+"""Production homepage: Style 1 marketplace deal cards. Run after `python3 build_site.py`."""
 import json
 import re
 import unittest
@@ -30,29 +30,28 @@ class HomepageDealFeed(unittest.TestCase):
         self.assertIn("Best Deals", self.home)
         self.assertIn("Browse by Category", self.home)
 
-    def test_best_deals_are_ranked_feed_rows_with_live_prices(self):
+    def test_best_deals_are_marketplace_cards_with_live_prices(self):
         block = self.home.split('id="best-deals"', 1)[1].split("</section>", 1)[0]
-        rows = re.findall(r'<article class="deal-feed-row">.*?</article>', block, re.S)
-        self.assertEqual(len(rows), 5)
+        cards = re.findall(r'<article class="deal-card">.*?</article>', block, re.S)
+        self.assertEqual(len(cards), 5)
         live = {
             f"{o['price_usd_approx']:,.2f}"
             for o in LATEST["offers"]
             if o.get("in_stock") and o.get("price_usd_approx") is not None
         }
-        for i, row in enumerate(rows, 1):
-            self.assertIn(f'<span class="deal-rank">{i}</span>', row)
-            self.assertRegex(row, r'href="/models/[a-z0-9-]+/"')
-            self.assertIn('class="deal-now"', row)
-            self.assertIn(">Buy", row)
-            self.assertRegex(row, r'data-shop="[a-z0-9-]+"')
-            self.assertRegex(row, r'data-aff="[01]"')
-            price = re.search(r'class="deal-now">(?:≈ )?\$([\d,]+\.\d{2})', row).group(1)
+        for card in cards:
+            self.assertRegex(card, r'href="/models/[a-z0-9-]+/"')
+            self.assertIn('class="deal-now"', card)
+            self.assertIn(">Buy", card)
+            self.assertRegex(card, r'data-shop="[a-z0-9-]+"')
+            self.assertRegex(card, r'data-aff="[01]"')
+            price = re.search(r'class="deal-now">(?:≈ )?\$([\d,]+\.\d{2})', card).group(1)
             self.assertIn(price, live)
-            if 'class="deal-off"' in row:
-                self.assertRegex(row, r'class="deal-off">-\d+%<')
-                self.assertIn('class="deal-was"', row)
+            if 'class="deal-off"' in card:
+                self.assertRegex(card, r'class="deal-off">-\d+%<')
+                self.assertIn('class="deal-was"', card)
             else:
-                self.assertRegex(row, r'class="value-badge">(?:Lowest price|\$\d+/TH|In stock)<')
+                self.assertRegex(card, r'class="value-badge">(?:Lowest price|\$\d+/TH|In stock)<')
 
     def test_buy_buttons_use_affiliate_marks_and_altair_skip_list(self):
         block = self.home.split('id="best-deals"', 1)[1].split("</section>", 1)[0]

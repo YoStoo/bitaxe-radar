@@ -31,8 +31,10 @@ class AskButton(unittest.TestCase):
 class Homepage(unittest.TestCase):
     def test_tiles_explain_solo_pool_heaters_in_quiz_words(self):
         home = read("/")
-        for href, label in (("/solo-miners/", "Solo"), ("/pool-miners/", "Pool"), ("/heater-miners/", "Home Heaters")):
-            self.assertIn(f'href="{href}">{label}</a>', home)
+        for href, label in (("/miners/?type=solo", "Solo Miners"), ("/miners/?type=pool", "Pool Miners"),
+                            ("/miners/?type=heat", "Home Heaters"), ("/miners/?noise=bedroom", "Quiet / Bedroom")):
+            self.assertIn(f'href="{href}"', home)
+            self.assertIn(label, home)
 
     def test_phone_first_screen_has_a_real_price_and_shop_button(self):
         card = read("/").split('class="card pop-card"')[1].split("</article>")[0]

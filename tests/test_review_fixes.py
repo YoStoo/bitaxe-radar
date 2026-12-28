@@ -60,7 +60,8 @@ class ReviewFixes(unittest.TestCase):
         home = read("/")
         # one counting rule: a shop counts when it has at least one listing today (same number on Shops and About)
         n_shops = len({o["seller"] for o in latest["offers"]})
-        self.assertIn(f"price-checked across {n_shops} shops</h1>", home)
+        self.assertIn('<h1 class="sr">Home Bitcoin miners</h1>', home)
+        self.assertNotIn(f"price-checked across {n_shops} shops</h1>", home)
         self.assertIn(f"<p class=\"lede\">{n_shops} shops, checked every 6 hours.", read("/sellers/"))
         self.assertEqual(read("/how-we-track/").split("<th>Pricing</th>")[1].split("</table>")[0].count("<tr>"), n_shops)
         self.assertNotIn("Every home Bitcoin miner", home)
@@ -72,7 +73,7 @@ class ReviewFixes(unittest.TestCase):
     def test_times_are_us_eastern(self):
         for f in SITE.rglob("*.html"):
             self.assertNotRegex(f.read_text(), r"\d\d:\d\d UTC", str(f))
-        self.assertRegex(read("/"), r'id="freshness"[^>]*>\w{3} \d{1,2}, \d{4} \d{1,2}:\d\d [AP]M ET<')
+        self.assertRegex(read("/deals/"), r'\w{3} \d{1,2}, \d{4} \d{1,2}:\d\d [AP]M ET')
 
     def test_about_redirects_to_how_we_track(self):
         a = read("/about/")

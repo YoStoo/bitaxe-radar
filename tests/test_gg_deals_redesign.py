@@ -29,13 +29,11 @@ class HomepageRedesign(unittest.TestCase):
         self.assertIn('href="/shops/"', self.home)
 
     def test_popular_miners_are_the_first_major_section(self):
-        strip = self.home.find('class="home-strip"')
-        pills = self.home.find('class="quick-pills"')
         popular = self.home.find('id="popular"')
         alerts = self.home.find('id="alerts"')
-        self.assertGreater(strip, -1)
-        self.assertLess(strip, pills)
-        self.assertLess(pills, popular)
+        self.assertGreater(popular, -1)
+        self.assertNotIn('class="home-strip"', self.home)
+        self.assertNotIn('class="quick-pills"', self.home)
         self.assertLess(popular, alerts)
         self.assertIn("Most Popular Miners", self.home)
         self.assertNotIn("Price drops", self.home)
@@ -55,11 +53,11 @@ class HomepageRedesign(unittest.TestCase):
         self.assertNotIn(">Compare</a>", block)
         self.assertNotIn(">Buy", block)
 
-    def test_quick_pills_keep_the_existing_destinations(self):
-        for href in ("/#popular", "/deals/", "/best/quiet/", "/heater-miners/", "/solo-miners/",
-                     "/pool-miners/", "/miners/", "/find-my-miner/"):
+    def test_category_tiles_replace_the_old_filter_pills(self):
+        self.assertNotIn('class="quick-pills"', self.home)
+        for href in ("/miners/?type=solo", "/miners/?type=pool", "/miners/?type=heat",
+                     "/miners/?noise=bedroom", "/miners/", "/find-my-miner/", "/deals/"):
             self.assertIn(f'href="{href}"', self.home)
-        self.assertTrue('href="/best/under-100/"' in self.home or 'href="/best/beginners/"' in self.home)
 
     def test_deal_of_the_day_is_a_slim_strip_when_present(self):
         if "Deal of the day:" not in self.home:

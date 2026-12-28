@@ -4594,22 +4594,6 @@ def popular_miners(limit=15, popularity=None):
     return cands[:limit]
 
 
-def home_quick_pills():
-    under = "/best/under-100/" if "under-100" in BEST else "/best/beginners/"
-    pills = [
-        ("/#popular", "Popular"),
-        ("/deals/", "Best deals"),
-        ("/best/quiet/", "Quiet / Bedroom"),
-        ("/heater-miners/", "Home Heaters"),
-        ("/solo-miners/", "Solo"),
-        ("/pool-miners/", "Pool"),
-        (under, "Under $100"),
-        ("/miners/", "All miners"),
-    ]
-    links = "".join(f'<a href="{href}">{esc(label)}</a>' for href, label in pills)
-    return f'<nav class="quick-pills" aria-label="Quick filters">{links}</nav>'
-
-
 def verified_discount_pct(mid, o):
     """Largest verified % off vs a seller was-price or the 14-day typical. None if neither applies."""
     deal = verified_deal(mid, o)
@@ -4672,9 +4656,24 @@ def deal_strip_html(rec):
 
 
 HOME_CAT_ICONS = {
-    "solo": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="12" r="1.4" fill="currentColor"/><path d="M12 10.5h6M12 13.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-    "pool": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 12h6M15.2 9.4 9.8 11.2M15.2 14.6 9.8 12.8" stroke="currentColor" stroke-width="1.6"/></svg>',
-    "heat": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 14c0 3 1.8 5 4 5s4-2 4-5c0-3-4-4.2-4-8 3 2.2 6 4.6 6 8a6 6 0 1 1-12 0c0-2.2 1.2-3.8 2-5 .4 1.8 0 3.2 0 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    "solo": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<rect x="5.5" y="5.5" width="13" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M12 3.2v1.6M12 19.2v1.6M3.2 12h1.6M19.2 12h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             '<path d="M17.6 3.6 18.3 5l1.5.2-1.1 1 .3 1.5-1.4-.8-1.4.8.3-1.5-1.1-1 1.5-.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+             "</svg>"),
+    "pool": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<circle cx="12" cy="5.4" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="5.6" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="18.4" cy="16.6" r="2.15" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<circle cx="12" cy="12.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M12 7.55v2.9M10.5 13.3 7.2 15.2M13.5 13.3l3.3 1.9M7.75 16.6h8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             "</svg>"),
+    "heat": ('<svg viewBox="0 0 24 24" aria-hidden="true">'
+             '<rect x="4.2" y="10.2" width="15.6" height="9.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M8 10.2v9.2M12 10.2v9.2M16 10.2v9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M8.2 7.4c.7-1.1.7-2.2 0-3.3M12 7.4c.7-1.1.7-2.2 0-3.3M15.8 7.4c.7-1.1.7-2.2 0-3.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+             "</svg>"),
     "quiet": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7L7 10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9.5c.8.8.8 4.2 0 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 8c1.6 1.6 1.6 6.4 0 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
 }
 
@@ -4714,34 +4713,30 @@ def home_best_deals(limit=5):
 
 
 def home_best_deals_html(deals=None):
-    """Style 2 ranked deal-feed rows for the homepage."""
+    """Style 1 glass deal cards for the homepage."""
     deals = home_best_deals() if deals is None else deals
     if not deals:
         return ""
-    rows = []
-    for i, rec in enumerate(deals, 1):
+    cards = []
+    for rec in deals:
         mid, offer = rec["mid"], rec["offer"]
         was = f'<s class="deal-was">{money(rec["deal"]["ref"])}</s>' if rec.get("deal") else ""
         badge = (f'<span class="deal-off">-{rec["deal"]["pct"]:.0f}%</span>' if rec.get("deal")
                  else f'<span class="value-badge">{esc(rec.get("value_badge") or "In stock")}</span>')
-        specs = f'{MODELS[mid]["hashrate_ths"]:g} TH/s · {MODELS[mid]["watts"]:g} W'
         eu = offer.get("currency") != "USD"
         price = f'{"≈ " if eu else ""}{money(rec["price"])}'
-        rows.append(
-            f'<article class="deal-feed-row">'
-            f'<span class="deal-rank">{i}</span>'
-            f'<a class="deal-thumb" href="/models/{mid}/">{model_img(mid)}</a>'
-            f'<div class="deal-copy"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
-            f'<p class="deal-specs">{esc(specs)}</p>'
-            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p></div>'
-            f'<div class="deal-pricebox">{was}<b class="deal-now">{price}</b>{badge}</div>'
-            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}'
-            f"</article>"
+        cards.append(
+            f'<article class="deal-card">'
+            f'<a class="deal-art" href="/models/{mid}/">{model_img(mid)}</a>'
+            f'<div class="deal-body"><h3><a href="/models/{mid}/">{esc(SHORT[mid])}</a></h3>'
+            f'<p class="deal-shop">{esc(sname(offer["seller"]))}</p>'
+            f'<p class="deal-price">{was}<b class="deal-now">{price}</b>{badge}</p>'
+            f'{offer_link(offer, "Buy", cls="btn sm deal-buy")}</div></article>'
         )
-    return ('<section id="best-deals" class="best-deals feed-deals" aria-labelledby="h-deals">'
+    return ('<section id="best-deals" class="best-deals" aria-labelledby="h-deals">'
             '<div class="pop-head"><div class="pop-title"><h2 id="h-deals">Best Deals</h2>'
             '<a class="see-all" href="/deals/">SEE ALL ▸</a></div></div>'
-            f'<div class="deal-feed">{"".join(rows)}</div></section>')
+            f'<div class="deal-grid">{"".join(cards)}</div></section>')
 
 
 def home_category_stats():
@@ -4797,17 +4792,10 @@ def build_home():
     {"@type": "Organization", "@id": BASE + "/#org", "name": "Bitaxe Radar", "url": BASE + "/", "email": CONTACT},
     {"@type": "WebSite", "@id": BASE + "/#site", "name": "Bitaxe Radar", "url": BASE + "/", "publisher": {"@id": BASE + "/#org"}}]})}
 {jsonld_tag(itemlist("Popular home Bitcoin miners tracked by Bitaxe Radar", items))}"""
-    fresh = (f'<p class="home-fresh">Updated <time id="freshness" datetime="{esc(latest["generated_at"])}">'
-             f'{esc(fmt_time(latest["generated_at"]))}</time></p>')
     deal_fresh = DOTD.is_fresh(DEAL, today_et().isoformat())
     deal_mid = DEAL.get("miner_id") if deal_fresh and DEAL else None
     dotd = deal_strip_html(DEAL) if deal_fresh else ""
-    deal_offer = next((o for o in OFFERS if DEAL and o["id"] == DEAL.get("offer_id")), None)
     deals = home_best_deals()
-    home_aff = aff_note_for([pick_price(m) for m in picks] + [deal_offer] + [d["offer"] for d in deals])
-    older = [m for m in TRACKED if m in NOINDEX_MODELS]
-    older_html = ('<p class="older">Older models: ' + " · ".join(
-        f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' + (f' from {money(usd(STATS[m]["best"]))}' if STATS[m]["best"] else " (sold out)") for m in older) + "</p>") if older else ""
     cards = f"""<section id="popular" class="popular" aria-labelledby="h-popular">
     <div class="pop-head">
       <div class="pop-title"><h2 id="h-popular">Most Popular Miners</h2><a class="see-all" href="/miners/">SEE ALL ▸</a></div>
@@ -4817,11 +4805,10 @@ def build_home():
       </div>
     </div>
     <div class="pop-viewport"><div class="pop-track" id="pop-track">{"".join(popular_card(m, i, deal_mid) for i, m in enumerate(picks, 1))}</div></div>
-    {older_html}
-  </section>""" + home_aff + dotd + home_best_deals_html(deals) + home_browse_category_html()
+  </section>""" + home_best_deals_html(deals) + home_browse_category_html()
+    if dotd:
+        cards = dotd + cards
     out = (tpl.replace("<!--HEAD-->", head).replace("<!--HEADER-->", header_html())
-           .replace("<!--HOME-FRESH-->", fresh)
-           .replace("<!--PILLS-->", home_quick_pills())
            .replace("<!--CARDS-->", cards)
            .replace("<!--SIGNUP-->", signup_html("any").replace('<section id="alerts"', '<section id="alerts" class="signup-bottom"', 1))
            .replace("<!--FOOTER-->", footer_html())

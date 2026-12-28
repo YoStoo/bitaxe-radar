@@ -18,14 +18,11 @@ class HomepageSignupCta(unittest.TestCase):
         cls.home = read("/")
 
     def test_signup_cta_is_near_the_bottom_after_miner_cards(self):
-        strip = self.home.find('class="home-strip"')
         alerts = self.home.find('id="alerts"')
         cards = self.home.find('id="popular"')
         footer = self.home.find("<footer")
-        self.assertGreater(strip, -1)
         self.assertGreater(alerts, -1)
         self.assertGreater(cards, -1)
-        self.assertLess(strip, cards, "popular miners should sit under the compact strip")
         self.assertLess(cards, alerts, "signup CTA should appear after the popular miners")
         self.assertLess(alerts, footer, "signup CTA should sit just above the footer")
         self.assertIn('id="signup"', self.home)

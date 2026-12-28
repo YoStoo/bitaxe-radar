@@ -1619,3 +1619,35 @@ table.offers.slim td.status-cell{white-space:nowrap}
   .model-head .vlabel{display:none}
   #alerts,#h-alerts{scroll-margin-top:148px}
 }
+
+/* ---- Style 1 marketplace homepage ---- */
+body.home-market .popular{margin-top:10px}
+.deal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.deal-card{display:flex;flex-direction:column;background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.deal-art{display:flex;align-items:center;justify-content:center;height:148px;background:radial-gradient(90% 80% at 50% 40%,var(--art-mid) 0%,var(--art-panel) 62%,var(--bg2) 100%)}
+.deal-art img,.deal-art svg{max-width:82%;max-height:124px;width:auto;height:auto;object-fit:contain}
+.deal-body{display:flex;flex-direction:column;gap:6px;padding:12px}
+.deal-card h3{margin:0;font-size:14.5px;line-height:1.25}
+.deal-card h3 a{color:var(--text);text-decoration:none}
+.deal-price{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+body.home-market .pop-card,
+body.home-market .deal-card,
+body.home-market .cat-tile{
+  background:rgba(24,36,63,.62);
+  border-color:rgba(91,116,166,.38);
+  box-shadow:0 10px 28px rgba(0,0,0,.18);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+html[data-theme="light"] body.home-market .pop-card,
+html[data-theme="light"] body.home-market .deal-card,
+html[data-theme="light"] body.home-market .cat-tile{background:rgba(255,255,255,.82);border-color:#d3dbe8;box-shadow:0 8px 22px rgba(20,32,51,.08)}
+body.home-market .popular,
+body.home-market .best-deals,
+body.home-market .browse-category{margin:6px 0 20px}
+body.home-market .cat-tile{border-radius:14px}
+@media (max-width:1100px){
+  .deal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .deal-grid{grid-template-columns:1fr}
+}
