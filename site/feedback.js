@@ -3,17 +3,31 @@
   "use strict";
   var KEY = "radarFeedbackDone";
   var ENDPOINT = "https://bitaxe-radar-alerts.bitaxeradar.workers.dev/feedback";
+  var DELAY_MS = 80000;
+  var MIN_SCROLL_PX = 240;
+  var MIN_SCROLL_RATIO = 0.28;
   try { if (localStorage.getItem(KEY) === "1") return; } catch (e) {}
 
   var shown = false;
+  var dismissed = false;
   var root = null;
+  var started = Date.now();
+  var pendingAsk = false;
 
   function markDone() {
+    dismissed = true;
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
   }
 
   function hide() {
     if (root) root.hidden = true;
+  }
+
+  function askIsOpen() {
+    var askRoot = document.getElementById("radar-ask-root");
+    if (askRoot && askRoot.classList.contains("ra-open")) return true;
+    var bubble = document.getElementById("radar-ask-bubble");
+    return !!(bubble && bubble.getAttribute("aria-expanded") === "true");
   }
 
   function send(helpful, comment) {
@@ -51,8 +65,9 @@
   }
 
   function showCard() {
-    if (shown) return;
+    if (shown || dismissed) return;
     shown = true;
+    pendingAsk = false;
     root = document.createElement("div");
     root.id = "radar-feedback";
     root.setAttribute("role", "dialog");
@@ -70,12 +85,65 @@
     root.querySelector('[data-fb="no"]').addEventListener("click", function () { showNote(false); });
   }
 
-  function maybeScroll() {
-    var doc = document.documentElement;
-    var max = Math.max(1, (doc.scrollHeight || 0) - window.innerHeight);
-    if ((window.scrollY || window.pageYOffset || 0) >= max * 0.5) showCard();
+  function timeReady() {
+    return Date.now() - started >= DELAY_MS;
   }
 
-  setTimeout(showCard, 25000);
-  window.addEventListener("scroll", maybeScroll, { passive: true });
+  function scrollReady() {
+    var y = window.scrollY || window.pageYOffset || 0;
+    var doc = document.documentElement;
+    var max = Math.max(0, (doc.scrollHeight || 0) - window.innerHeight);
+    if (max < 80) return true;
+    return y >= MIN_SCROLL_PX || y >= max * MIN_SCROLL_RATIO;
+  }
+
+  function syncAskVisibility() {
+    if (!root || dismissed) return;
+    if (askIsOpen()) {
+      root.hidden = true;
+      return;
+    }
+    if (shown) root.hidden = false;
+  }
+
+  function maybeShow() {
+    if (dismissed) return;
+    if (shown) {
+      syncAskVisibility();
+      return;
+    }
+    if (!timeReady() || !scrollReady()) return;
+    if (askIsOpen()) {
+      pendingAsk = true;
+      return;
+    }
+    showCard();
+  }
+
+  function watchAsk() {
+    var askRoot = document.getElementById("radar-ask-root");
+    if (!askRoot || typeof MutationObserver !== "function") return;
+    var obs = new MutationObserver(function () {
+      if (askIsOpen()) {
+        pendingAsk = pendingAsk || (!shown && timeReady() && scrollReady());
+        syncAskVisibility();
+        return;
+      }
+      if (pendingAsk || shown) maybeShow();
+      syncAskVisibility();
+    });
+    obs.observe(askRoot, { attributes: true, attributeFilter: ["class"] });
+    var bubble = document.getElementById("radar-ask-bubble");
+    if (bubble) obs.observe(bubble, { attributes: true, attributeFilter: ["aria-expanded"] });
+  }
+
+  setTimeout(maybeShow, DELAY_MS);
+  window.addEventListener("scroll", maybeShow, { passive: true });
+  window.addEventListener("resize", maybeShow, { passive: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", watchAsk);
+  } else {
+    watchAsk();
+  }
+  setTimeout(watchAsk, 0);
 })();

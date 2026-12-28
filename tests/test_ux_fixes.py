@@ -25,7 +25,7 @@ class AskButton(unittest.TestCase):
         self.assertIn('classList.toggle("ra-dodge"', js)
         self.assertIn("#signup select", js)
         self.assertIn("#radar-ask-root.ra-dodge{opacity:0", css)
-        self.assertIn("body:not(.ask-app){padding-bottom:76px}", css)
+        self.assertIn("body:not(.ask-app){padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}", css)
 
 
 class Homepage(unittest.TestCase):
