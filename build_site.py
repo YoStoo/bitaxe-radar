@@ -691,6 +691,14 @@ SELLER_COPY = {
         about="A European shop. Prices are in euros and include VAT; shipping is extra.",
         notes=["It delivers to the EU plus Switzerland, Norway, Iceland and Liechtenstein, so it's mainly useful for European buyers.",
                "Because VAT is included and shipping isn't, its dollar estimates aren't directly comparable to a US shop's pre-tax prices."]),
+    "projecthash": dict(
+        region="USD prices",
+        about="A miner shop priced in US dollars. The company is Project Station LLC-FZ, established in the UAE, with an office in Berlin and a hosting site in Texas.",
+        notes=["The listed price is the machine only. Shipping is added at checkout.",
+               "Small home miners ship for a flat fee per machine. The fee for each listing comes from the shop's product feed.",
+               "Larger machines ship DDP or DAP depending on the country. US buyers of those machines see the feed's US shipping price.",
+               "Payment is by card, bank transfer, or crypto through MakePay.",
+               "Prices are before shipping and sales tax."]),
 }
 
 # Shop facts table (/sellers/ and each shop page). Only what the shop's own pages say (checked Oct 22, 2026);
@@ -707,6 +715,11 @@ SELLER_FACTS = {
     "nmminer": dict(ships=None, warranty=None, returns="30 days, unused and in original packaging", src="https://www.nmminer.com/refund_returns/"),
     "dcentral": dict(ships="Montreal, Canada", warranty="Defects reported within 30 days of delivery; in-house repair bench", returns="30 days for DOA or defects", src="https://d-central.tech/warranty/"),
     "bitaxede": dict(ships="Europe (EU, Switzerland, Norway, Iceland, Liechtenstein only)", warranty=None, returns=None, src=None),
+    "projecthash": dict(
+        ships=None,
+        warranty="Manufacturer warranty; length depends on the maker",
+        returns="Final once the order is processed; faults on arrival are repaired, replaced or refunded. EU, EEA and UK consumers: 14 days",
+        src="https://projecthash.net/legal/returns-and-warranty/"),
 }
 
 
@@ -745,9 +758,9 @@ OUTLET_NOTE = (f"A miner at or under {UX.OUTLET_120V_MAX_W:,} W fits a normal US
                "Higher wattage needs a 240V dedicated circuit. Check the maker's plug and your breaker.")
 
 
-def shipping_html(sid):
-    """Subtle shipping + ships-from line. Never invents a dollar shipping amount."""
-    note = UX.shipping_note(sid)
+def shipping_html(sid, offer=None):
+    """Subtle shipping + ships-from line. Uses a listing's feed shipping when the shop published one."""
+    note = (offer or {}).get("shipping_fee") or UX.shipping_note(sid)
     origin = UX.ships_from(sid, SELLER_FACTS)
     bits = [f'<div class="ship-note">{esc(note)}</div>']
     if origin:
@@ -1197,7 +1210,7 @@ def offers_table(offers, *, show_model=False, best_id=None, slim=False):
         tagb = '<span class="tag-best">Cheapest</span>' if is_best else ""
         stale = '<div class="stale">may be out of date</div>' if o.get("stale") else ""
         first = (f'<td class="model-cell"><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>' if show_model else "")
-        ship = shipping_html(o["seller"])
+        ship = shipping_html(o["seller"], o)
         info = SHOPS.shop_info_link(o["seller"])
         info_html = f'<div class="shop-info-row">{info}</div>' if info else ""
         low_tag = ""
@@ -1351,8 +1364,10 @@ def chart_svg(mid):
         at_low = lins and abs(lv - low_v) < 0.005
         steady = len({round(v, 2) for _, v, ok in lead[2] if ok}) == 1
         if at_low and steady:
+            lead_pts = [parse_t(p["t"]) for p in hist_pts(lead[0]["id"]) if p.get("in_stock")]
+            since = fmt_day(min(lead_pts)) if lead_pts else fmt_day(tmin)
             low_note = (f'<p class="chart-note"><b>Steady at {chart_money(lv)}.</b> {esc(sname(lead[0]["seller"]))} has not changed this price since '
-                        f'{esc(fmt_day(tmin))}, and no shop has had it in stock for less.</p>')
+                        f'{esc(since)}, and no shop has had it in stock for less.</p>')
         elif at_low:
             low_note = f'<p class="chart-note"><b>Now at its {days}-day low.</b> {chart_money(lv)} is the lowest in-stock price we have logged since {esc(fmt_day(tmin))}.</p>'
         else:
@@ -2260,7 +2275,8 @@ def hub_card(mid, heat=True, rank=None, why="", attrs="", buy=False):
             + (f' (up to {btu(hw):,.0f} with heater on)' if heat and hw != m["watts"] else "") + '</div>'
             f'<div class="chips">{outlet_chip(mid)}{noise_chip(mid)}</div>'
             f'<div class="price">{price}</div><div class="where">{where}</div>'
-            + (shipping_html((b or (min(pre, key=usd) if pre else None) or st["low_any"] or {}).get("seller"))
+            + (shipping_html((b or (min(pre, key=usd) if pre else None) or st["low_any"] or {}).get("seller"),
+                             b or (min(pre, key=usd) if pre else None) or st["low_any"])
                if (b or pre or st["low_any"]) else "")
             + f'{earn_line(mid, heat)}'
             + (f'<div class="row">{status}</div>{buy_row(mid, b)}' if buy and b else
@@ -2319,7 +2335,7 @@ def miners_card(mid):
             + (f' (up to {btu(hw):,.0f} with heater on)' if heat and hw != m["watts"] else "") + '</div>'
             f'<div class="chips">{outlet_chip(mid)}{noise_chip(mid)}</div>'
             f'<div class="price">{price}</div><div class="where">{where}</div>'
-            + (shipping_html(ship_src) if ship_src else "")
+            + (shipping_html(ship_src, b or (min(pre, key=usd) if pre else None) or st["low_any"]) if ship_src else "")
             + f'{earn_line(mid, heat)}'
             f'<div class="row">{status}<a class="btn sm" href="/models/{mid}/" aria-label="See {esc(SHORT[mid])} prices">See prices</a></div>'
             f'</div>{mini_price_table(mid)}</div></article>')
@@ -4991,7 +5007,7 @@ def miner_table_row(mid):
         price = (("≈ " if o["currency"] != "USD" else "") + money(usd(o)) + " · not in stock yet")
     else:
         price = "Sold out"
-    ship = shipping_html(offer["seller"]) if offer else ""
+    ship = shipping_html(offer["seller"], offer) if offer else ""
     shop = offer_link(offer, cls="btn sm") if offer and (b or pre) else (f'<a href="/models/{mid}/">See prices</a>' if offer else "—")
     if mid in NOISE:
         db = NOISE[mid][0]
@@ -5623,7 +5639,7 @@ def build_shop_pages():
             approx = f'<div class="cfg">≈ {money(usd(o))}</div>' if o["currency"] != "USD" and usd(o) is not None else ""
             rows.append(
                 f'<tr><td><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>'
-                f'<td class="num">{cur}{approx}<div class="ship-note">{esc(UX.shipping_note(sid))}</div></td>'
+                f'<td class="num">{cur}{approx}<div class="ship-note">{esc(o.get("shipping_fee") or UX.shipping_note(sid))}</div></td>'
                 f'<td>{badge(o["stock_status"])}</td>'
                 f'<td class="buy-cell">{offer_link(o, "Buy")}</td></tr>'
             )

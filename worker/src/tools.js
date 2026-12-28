@@ -220,7 +220,7 @@ function getMiner(latest, a) {
       const shop = latest.sellers?.[o.seller] || {};
       return { shop: shopName(latest, o.seller), usd: round(o.price_usd_approx), in_stock: !!o.in_stock && !o.stale,
         config: o.config || null, psu_included: psuIncludedStatus(o),
-        ship_note: o.ship_note || shop.shipping_note || null,
+        ship_note: o.shipping_fee || o.ship_note || shop.shipping_note || null,
         ships_from: shop.ships || null };
     });
   // No URLs on purpose: the site adds links itself, and URLs in tool results tempt Claude to paste them.

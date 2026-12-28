@@ -30071,5 +30071,212 @@
    "in_stock": true,
    "status": "in_stock"
   }
+ ],
+ "projecthash:bitaxe-supra": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 122.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-ultra": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 180.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-gamma": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 57.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-gamma-duo": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 155.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-gt-801": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 117.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:nerdaxe-gamma": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 239.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:nerdqaxe-pp": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 202.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:avalon-nano-3s": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 356.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:avalon-mini-3": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 1139.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:avalon-q": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 1786.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:braiins-bmm-101": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 308.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-gamma-hex": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 324.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-naja-duo": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 463.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:nerdoctaxe": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 322.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitforge-nano": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 345.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:futurebit-apollo-iii": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 805.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:hammer-thor-p2": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 365.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:hammer-bc08": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 479.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:hammer-thor-x1": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 139.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:hammer-bc01": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 90.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:hammer-bc04": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 232.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:nerdqx": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 289.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
+ ],
+ "projecthash:bitaxe-702": [
+  {
+   "t": "2026-12-28T15:01:55Z",
+   "price": 203.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  }
  ]
 }

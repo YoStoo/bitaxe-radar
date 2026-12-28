@@ -16,8 +16,9 @@ def read(path):
 
 
 class ShopPages(unittest.TestCase):
-    def test_all_eleven_shops_have_pages(self):
-        self.assertEqual(len(LATEST["sellers"]), 11)
+    def test_all_tracked_shops_have_pages(self):
+        self.assertEqual(len(LATEST["sellers"]), len(SHOPS.SHOP_SLUGS))
+        self.assertIn("projecthash", LATEST["sellers"])
         self.assertEqual(set(SHOPS.SHOP_SLUGS), set(LATEST["sellers"]))
         index = read("/shops/")
         self.assertIn("<h1>Shops</h1>", index)
@@ -40,6 +41,25 @@ class ShopPages(unittest.TestCase):
         self.assertIn("aff/8840/", page)
         self.assertNotIn("lifetime warranty", page.lower())
         self.assertIn("Solo Satoshi — Shipping, Returns &amp; Live Miner Prices | Bitaxe Radar", page)
+
+    def test_project_hash_page_uses_verified_facts_and_plain_links(self):
+        page = read("/shops/project-hash/")
+        self.assertIn("<h1>Project Hash</h1>", page)
+        self.assertIn("Not stated", page)  # ships-from was not published
+        self.assertIn("Manufacturer warranty", page)
+        self.assertIn("Final once the order is processed", page)
+        self.assertIn("card, bank transfer, or crypto", page)
+        article = page.split("<article>", 1)[1].split("</article>", 1)[0]
+        self.assertNotIn("affiliate", article.lower())
+        self.assertNotIn('class="aff"', article)
+        self.assertIn('data-shop="projecthash"', page)
+        self.assertIn('data-aff="0"', page)
+        offers = [o for o in LATEST["offers"] if o["seller"] == "projecthash"]
+        self.assertTrue(offers)
+        gamma = next(o for o in offers if o["model"] == "bitaxe-gamma")
+        self.assertIn(gamma["url"], page)
+        if gamma.get("shipping_fee"):
+            self.assertIn(gamma["shipping_fee"], page)
 
     def test_shop_page_lists_live_miners_with_buy_and_model_link(self):
         page = read("/shops/solo-satoshi/")

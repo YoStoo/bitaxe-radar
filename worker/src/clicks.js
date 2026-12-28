@@ -9,7 +9,7 @@
 
 export const KNOWN_SHOPS = [
   "bitcoinmerch", "solosatoshi", "bitaxede", "powermining", "altair",
-  "heatbit", "braiins", "dtv", "futurebit", "nmminer", "dcentral",
+  "heatbit", "braiins", "dtv", "futurebit", "nmminer", "dcentral", "projecthash",
 ];
 const SHOP_SET = new Set(KNOWN_SHOPS);
 const MODEL_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
