@@ -1,0 +1,46 @@
+{
+  "verified_at": "2026-12-28",
+  "note": "Documented Bitaxe Bitcoin blocks. Height, UTC time, pool tag, hash and coinbase reward were checked on mempool.space. Hardware notes come from pool logs, pool operators, or owner reports. Block 889975 is omitted: SoloLuck.io retracted the Bitaxe Gamma claim on 2026-11-08 after the original write-up disappeared.",
+  "wins": [
+    {
+      "height": 980373,
+      "hash": "00000000000000000001ce08f8705e2b3317365177b1c618a822074d98675fb1",
+      "time": "2026-12-16T05:56:09Z",
+      "pool": "Public Pool",
+      "reward_btc": 3.13790601,
+      "note": "Public Pool high-score log showed user-agent bitaxe (~2.4 TH/s). Bitaxe creator Skot called that a strong indicator, not 100%.",
+      "source_label": "Bitcoin Magazine",
+      "source_url": "https://bitcoinmagazine.com/news/solo-bitcoin-miner-wins-3-1379-btc-block"
+    },
+    {
+      "height": 957382,
+      "hash": "00000000000000000000f4f8c91a6c400c42a40577fafa2ca2231d78f1955424",
+      "time": "2026-07-10T03:30:34Z",
+      "pool": "Public Pool",
+      "reward_btc": 3.13823506,
+      "note": "Reported as a Bitaxe running about 995 GH/s on Public Pool.",
+      "source_label": "CoinDesk",
+      "source_url": "https://www.coindesk.com/markets/2026/07/14/solo-btc-miner-makes-usd200-000-using-usd150-equipment"
+    },
+    {
+      "height": 887212,
+      "hash": "000000000000000000006414aea39be567cf1d5ff6cbf2d77254fe7c714b0d81",
+      "time": "2025-03-10T19:22:04Z",
+      "pool": "Solo CKPool",
+      "reward_btc": 3.15016555,
+      "note": "Solo CKPool operator: winning hash from a 480 GH/s Bitaxe; setup about 3.3 TH/s.",
+      "source_label": "Cointelegraph",
+      "source_url": "https://cointelegraph.com/news/solo-bitcoin-miner-wins-block-using-tiny-cheap-bitcoin-miner"
+    },
+    {
+      "height": 853742,
+      "hash": "00000000000000000000f0235e50becc0b3bc91231e236f67736d64b1813704b",
+      "time": "2024-07-24T17:43:43Z",
+      "pool": "Solo CKPool",
+      "reward_btc": 3.19249143,
+      "note": "First documented Bitaxe block. Solo CKPool operator: about 3 TH/s.",
+      "source_label": "No BS Bitcoin",
+      "source_url": "https://www.nobsbitcoin.com/a-bitaxe-has-found-a-block/"
+    }
+  ]
+}
