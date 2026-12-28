@@ -11,10 +11,11 @@ Standard library only. Safe to run on a schedule (cron / GitHub Actions):
 
 Rules this script follows:
   * Only reads public product pages / public JSON feeds, low request volume, identifies itself.
-  * Never invents a value. If a seller fails, its previous offers are carried forward flagged stale=true.
+  * Never invents a value. If a seller fails, or returns 0 matches after previously having listings,
+    its previous offers are carried forward flagged stale=true.
   * Sellers that cannot be scraped reliably are listed in latest.json -> unscrapable (with reason).
 """
-import json, re, sys, time, urllib.parse, urllib.request, urllib.error
+import gzip, json, re, sys, time, urllib.parse, urllib.request, urllib.error, zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 UA = "BitaxeRadar/1.0 (+https://bitaxeradar.com; price comparison; read-only; contact@bitaxeradar.com)"
 TIMEOUT = 30
+HTTP_ATTEMPTS = 5
+RETRY_HTTP = {202, 403, 408, 425, 429, 500, 502, 503, 504}
 
 # --------------------------------------------------------------------------------------
 # Canonical models we track. Keep this list small & explicit; add models by adding rows.
@@ -293,26 +296,97 @@ def now_utc():
     return datetime.now(timezone.utc).replace(microsecond=0)
 
 
+def request_headers(url, accept="*/*", headers=None):
+    """Identify the collector and ask for an uncompressed body urllib can decode."""
+    origin = urllib.parse.urlsplit(url)
+    base = f"{origin.scheme}://{origin.netloc}/" if origin.scheme and origin.netloc else None
+    out = {
+        "User-Agent": UA,
+        "Accept": accept,
+        "Accept-Language": "en-US,en;q=0.9,de;q=0.8",
+        "Accept-Encoding": "identity",
+    }
+    if base:
+        out["Referer"] = base
+    if headers:
+        out.update(headers)
+    return out
+
+
+def decode_body(raw, encoding=None):
+    enc = (encoding or "").lower()
+    if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif enc == "deflate":
+        try:
+            raw = zlib.decompress(raw)
+        except zlib.error:
+            raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+    return raw.decode("utf-8", "replace")
+
+
+def is_challenge(html):
+    """True for bot-wall / captcha bodies that are not a shop product page or JSON feed."""
+    if not html:
+        return True
+    head = html[:4000].lower()
+    if "error code: 1010" in head:
+        return True
+    if "sgcaptcha" in head or "/.well-known/sgcaptcha/" in head:
+        return True
+    if "cf-browser-verification" in head or "challenge-platform" in head:
+        return True
+    if "just a moment" in head and "cloudflare" in head:
+        return True
+    return False
+
+
+def backoff_seconds(attempt, status=None):
+    # 403/202 bot walls need a slower pause than a dropped TCP connection.
+    base = 4 if status in (202, 403, 429) else 2
+    return base * (2 ** attempt)
+
+
 def http_get(url, accept="*/*", headers=None):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, **(headers or {})})
+    req = urllib.request.Request(url, headers=request_headers(url, accept, headers))
     last = None
-    for attempt in range(3):
+    for attempt in range(HTTP_ATTEMPTS):
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-                return r.read().decode("utf-8", "replace")
+                status = getattr(r, "status", 200) or 200
+                raw = r.read()
+                body = decode_body(raw, r.headers.get("Content-Encoding"))
+                if status in RETRY_HTTP or is_challenge(body):
+                    last = RuntimeError(f"HTTP {status} challenge or transient block from {url}")
+                    if attempt + 1 < HTTP_ATTEMPTS:
+                        time.sleep(backoff_seconds(attempt, status)); continue
+                    raise last
+                return body
         except urllib.error.HTTPError as e:
             last = e
-            if e.code in (429, 503) or (e.code == 403 and attempt == 0):  # one slow retry on 403 (often a transient edge block)
-                time.sleep(5 * (attempt + 1)); continue
+            challenge = False
+            try:
+                challenge = is_challenge(decode_body(e.read() or b"", e.headers.get("Content-Encoding") if e.headers else None))
+            except Exception:
+                challenge = False
+            if e.code in RETRY_HTTP or challenge:
+                if attempt + 1 < HTTP_ATTEMPTS:
+                    time.sleep(backoff_seconds(attempt, e.code)); continue
             raise
         except Exception as e:  # network error
             last = e
-            time.sleep(2 * (attempt + 1))
+            if attempt + 1 < HTTP_ATTEMPTS:
+                time.sleep(backoff_seconds(attempt)); continue
+            raise
     raise last
 
 
 def get_json(url, headers=None):
-    return json.loads(http_get(url, "application/json", headers))
+    body = http_get(url, "application/json", headers)
+    try:
+        return json.loads(body)
+    except ValueError as e:
+        raise RuntimeError(f"non-JSON response from {url}") from e
 
 
 def offer(seller, model, title, url, price, currency, status, in_stock, config, checked_at, source_url, extra=None):
@@ -356,12 +430,57 @@ def text_status(txt):
 
 def ld_nodes(html):
     out = []
-    for m in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', html, flags=re.S):
+    for m in re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, flags=re.S | re.I):
         try: d = json.loads(m)
         except ValueError: continue
-        for n in (d if isinstance(d, list) else d.get("@graph", [d])):
+        for n in (d if isinstance(d, list) else d.get("@graph", [d]) if isinstance(d, dict) else []):
             if isinstance(n, dict): out.append(n)
     return out
+
+
+def schema_types(node):
+    t = (node or {}).get("@type")
+    if isinstance(t, list):
+        return {str(x) for x in t}
+    return {str(t)} if t else set()
+
+
+def product_from_html(html):
+    """Return the schema.org Product (or ProductGroup) node from a product page, if present."""
+    for n in ld_nodes(html):
+        types = schema_types(n)
+        if types & {"Product", "ProductGroup"}:
+            return n
+        # Some shops wrap the product in an Offer / ItemPage graph.
+        main = n.get("mainEntity")
+        if isinstance(main, dict) and schema_types(main) & {"Product", "ProductGroup"}:
+            return main
+    return None
+
+
+def offer_from_product(prod):
+    offers = (prod or {}).get("offers")
+    if isinstance(offers, list):
+        offers = offers[0] if offers else None
+    if not isinstance(offers, dict):
+        return None
+    if offers.get("price") in (None, "") or not offers.get("priceCurrency"):
+        return None
+    return offers
+
+
+def merge_seller_offers(new_offers, prev_offers):
+    """Keep last known listings (marked stale) when a shop that previously had listings returns none."""
+    if new_offers:
+        return list(new_offers), False
+    if prev_offers:
+        kept = []
+        for o in prev_offers:
+            row = dict(o)
+            row["stale"] = True
+            kept.append(row)
+        return kept, True
+    return [], False
 
 
 def ld_image(n):
@@ -466,20 +585,38 @@ SCHEMA_STATUS = {"InStock": ("in_stock", True), "OutOfStock": ("out_of_stock", F
 def collect_bitaxede(ts):
     base = SELLERS["bitaxede"]["url"]
     out, missing = [], []
+    fetched = 0
     for model, slug in BITAXEDE.items():
-        url = f"{base}/produkt/{slug}"
-        html = http_get(url)
-        prod = None
-        for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.S):
-            try: d = json.loads(m)
-            except ValueError: continue
-            if isinstance(d, dict) and d.get("@type") == "Product": prod = d; break
-        if not prod: missing.append(model); continue
-        o = prod["offers"]; o = o[0] if isinstance(o, list) else o
-        status, in_stock = SCHEMA_STATUS.get(o.get("availability", "").rsplit("/", 1)[-1], ("unknown", False))
-        out.append(offer("bitaxede", model, prod["name"], url, o["price"], o["priceCurrency"], status, in_stock,
-                         "Base price incl. VAT (listed 'inkl. MwSt.'); shipping extra", ts, url))
+        urls = [f"{base}/produkt/{slug}", f"{base}/en/product/{slug}"]
+        prod, used = None, urls[0]
+        last_html, last_err = "", None
+        for url in urls:
+            try:
+                html = http_get(url)
+            except Exception as e:
+                last_err = e
+                continue
+            fetched += 1
+            last_html = html
+            prod = product_from_html(html)
+            if prod and offer_from_product(prod):
+                used = url
+                break
+            prod = None
+        if not prod:
+            if last_err and not last_html:
+                raise last_err
+            if is_challenge(last_html) or not last_html.strip():
+                raise RuntimeError(f"unreadable Bitaxe.de page for {slug}")
+            missing.append(model); continue
+        o = offer_from_product(prod)
+        status, in_stock = SCHEMA_STATUS.get(str(o.get("availability", "")).rsplit("/", 1)[-1], ("unknown", False))
+        out.append(offer("bitaxede", model, prod.get("name") or slug, used, o["price"], o["priceCurrency"], status, in_stock,
+                         "Base price incl. VAT (listed 'inkl. MwSt.'); shipping extra", ts, used,
+                         {"image_src": ld_image(prod)}))
         time.sleep(1)
+    if fetched and not out:
+        raise RuntimeError(f"Bitaxe.de fetched {fetched} pages but matched 0 products")
     return out, missing
 
 
@@ -540,9 +677,14 @@ def collect_altair(ts):
     for model, (slug, want) in ALTAIR.items():
         url = f"{base}/product/{slug}/"
         page = http_get(url)
+        if is_challenge(page):
+            raise RuntimeError(f"unreadable Altair page for {slug}")
         nodes = ld_nodes(page)
-        prod = next((n for n in nodes if n.get("@type") in ("Product", "ProductGroup")), None)
-        title = (prod or {}).get("name") or _h.unescape(re.search(r"<title>(.*?)</title>", page, re.S).group(1)).split(" - ")[0]
+        prod = next((n for n in nodes if schema_types(n) & {"Product", "ProductGroup"}), None)
+        title_m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+        title = (prod or {}).get("name") or (_h.unescape(title_m.group(1)).split(" - ")[0] if title_m else "")
+        if not title:
+            raise RuntimeError(f"unreadable Altair page for {slug} (no product title)")
         if not title_ok(model, title): missing.append(model); continue
         m = re.search(r'data-product_variations="([^"]+)"', page)
         if m:
@@ -745,13 +887,20 @@ def main():
                 print(f"[{sid}] ok: {len(res[0])} offers; unmapped: {res[1]}")
 
     offers = []
+    prev_by_seller = {}
+    for o in prev.get("offers", []):
+        prev_by_seller.setdefault(o["seller"], []).append(o)
     for sid in ADAPTERS:
+        prev_offers = prev_by_seller.get(sid, [])
         if sid in results:
-            offers += results[sid]
+            kept, fallback = merge_seller_offers(results[sid], prev_offers)
+            if fallback:
+                errors[sid] = f"0 matches after {len(prev_offers)} previous listings; kept last known listings as stale"
+                print(f"[{sid}] {errors[sid]}", file=sys.stderr)
+            offers += kept
         else:  # carry forward last known data, flagged stale
-            for o in prev.get("offers", []):
-                if o["seller"] == sid:
-                    o = dict(o); o["stale"] = True; offers.append(o)
+            kept, _ = merge_seller_offers([], prev_offers)
+            offers += kept
 
     for o in offers:
         rate = (fx or {}).get(f'{o["currency"]}_USD')

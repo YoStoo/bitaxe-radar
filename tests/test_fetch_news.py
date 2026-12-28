@@ -164,6 +164,30 @@ class Fallbacks(unittest.TestCase):
             self.assertEqual(FN.main(), 0)
 
 
+class ClaudePayload(unittest.TestCase):
+    def test_ask_claude_omits_temperature(self):
+        recorded = {}
+
+        class Recorder(FakeClient):
+            def call(self, body):
+                recorded["body"] = body
+                return super().call(body)
+
+        item = {
+            "title": "Bitcoin mining difficulty drops after a slow week",
+            "url": "https://example-news.test/difficulty",
+            "source_name": "Example",
+            "summary": "Home miners earn a bit more after the adjustment.",
+        }
+        FN.ask_claude(item, Recorder())
+        body = recorded["body"]
+        self.assertNotIn("temperature", body)
+        self.assertEqual(body["model"], FN.MODEL)
+        self.assertEqual(body["max_tokens"], 1800)
+        self.assertEqual(body["messages"][0]["role"], "user")
+        self.assertIn("difficulty", body["messages"][0]["content"].lower())
+
+
 class BannerHelper(unittest.TestCase):
     def test_banner_empty_without_posts(self):
         import news_pages as NEWS

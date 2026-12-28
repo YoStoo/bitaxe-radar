@@ -334,7 +334,6 @@ def ask_claude(item, client):
     body = {
         "model": MODEL,
         "max_tokens": 1800,
-        "temperature": 0.3,
         "messages": [{"role": "user", "content": write_prompt(item)}],
     }
     reply = client.call(body)

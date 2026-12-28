@@ -56,6 +56,7 @@ assert.ok(ctx.indexOf("bitaxe-gamma |") < ctx.indexOf("nerdqaxe-pp |"));   // ch
 // 3. request shape: model, JSON schema, question inside <question> tags
 const req = buildClaudeRequest("cheapest?", ctx, PROMPT);
 assert.equal(req.model, DEFAULT_MODEL);
+assert.equal("temperature" in req, false);
 assert.equal(req.system, PROMPT);
 assert.deepEqual(req.output_config.format, { type: "json_schema", schema: ANSWER_SCHEMA });
 assert.match(req.messages[0].content, /<data>[\s\S]*<\/data>[\s\S]*<question>cheapest\?<\/question>/);
