@@ -503,6 +503,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 79.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:bitaxe-ultra": [
@@ -998,6 +1005,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 119.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 119.99,
    "currency": "USD",
    "in_stock": true,
@@ -1508,6 +1522,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 99.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:bitaxe-gamma-duo": [
@@ -2003,6 +2024,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 239.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 239.99,
    "currency": "USD",
    "in_stock": true,
@@ -2513,6 +2541,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 148.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:nerdaxe-gaia": [
@@ -3015,6 +3050,13 @@
   },
   {
    "t": "2026-12-28T22:28:20Z",
+   "price": 224.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 224.99,
    "currency": "USD",
    "in_stock": true,
@@ -3535,6 +3577,13 @@
   },
   {
    "t": "2026-12-28T22:28:20Z",
+   "price": 207.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 207.99,
    "currency": "USD",
    "in_stock": true,
@@ -8958,6 +9007,13 @@
    "currency": "EUR",
    "in_stock": false,
    "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 90.08,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "preorder"
   }
  ],
  "powermining:nerdaxe-gamma": [
@@ -9624,6 +9680,13 @@
   {
    "t": "2026-12-28T13:44:38Z",
    "price": 263.64,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 247.11,
    "currency": "EUR",
    "in_stock": true,
    "status": "in_stock"
@@ -11448,6 +11511,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 205.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:avalon-mini-3": [
@@ -11901,6 +11971,13 @@
   },
   {
    "t": "2026-12-28T15:07:43Z",
+   "price": 829.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 829.0,
    "currency": "USD",
    "in_stock": true,
@@ -12376,6 +12453,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 1159.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:hammer-bc04": [
@@ -12836,6 +12920,13 @@
   },
   {
    "t": "2026-12-28T22:28:20Z",
+   "price": 189.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 189.0,
    "currency": "USD",
    "in_stock": false,
@@ -13304,6 +13395,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 849.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "preorder"
   }
  ],
  "heatbit:heatbit-maxi": [
@@ -13764,6 +13862,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 1249.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 1249.0,
    "currency": "USD",
    "in_stock": false,
@@ -14232,6 +14337,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 399.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "preorder"
   }
  ],
  "braiins:braiins-bmm-101": [
@@ -14696,6 +14808,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 299.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "dcentral:avalon-mini-3": [
@@ -15156,6 +15275,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 1750.0,
+   "currency": "CAD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 1750.0,
    "currency": "CAD",
    "in_stock": true,
@@ -15627,6 +15753,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 449.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 449.99,
    "currency": "USD",
    "in_stock": false,
@@ -16109,6 +16242,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "backorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 449.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
   }
  ],
  "bitcoinmerch:nerdoctaxe": [
@@ -16580,6 +16720,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 424.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:bitforge-nano": [
@@ -17044,6 +17191,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 269.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:heatbit-bitair": [
@@ -17504,6 +17658,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 179.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 179.99,
    "currency": "USD",
    "in_stock": true,
@@ -17986,6 +18147,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "backorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 554.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
   }
  ],
  "bitcoinmerch:gekko-kbox-22": [
@@ -18460,6 +18628,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 899.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 899.99,
    "currency": "USD",
    "in_stock": false,
@@ -20229,6 +20404,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 145.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:hammer-thor-p2": [
@@ -20689,6 +20871,13 @@
   },
   {
    "t": "2026-12-28T15:07:43Z",
+   "price": 345.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 345.0,
    "currency": "USD",
    "in_stock": true,
@@ -21164,6 +21353,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 479.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "altair:gekko-kbox-22": [
@@ -21617,6 +21813,13 @@
   },
   {
    "t": "2026-12-28T15:07:43Z",
+   "price": 999.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 999.0,
    "currency": "USD",
    "in_stock": true,
@@ -22085,6 +22288,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 179.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "dcentral:nerdoctaxe": [
@@ -22545,6 +22755,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 849.99,
+   "currency": "CAD",
+   "in_stock": false,
+   "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 849.99,
    "currency": "CAD",
    "in_stock": false,
@@ -23013,6 +23230,13 @@
    "currency": "CAD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 849.99,
+   "currency": "CAD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "dtv:bitforge-nano": [
@@ -23473,6 +23697,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 169.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 169.99,
    "currency": "USD",
    "in_stock": true,
@@ -23941,6 +24172,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 899.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "powermining:bitcube": [
@@ -24401,6 +24639,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 90.08,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 90.08,
    "currency": "EUR",
    "in_stock": false,
@@ -24869,6 +25114,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "preorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 949.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "preorder"
   }
  ],
  "bitcoinmerch:avalon-nano-3s": [
@@ -25326,6 +25578,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 299.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "powermining:avalon-nano-3s": [
@@ -25772,6 +26031,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 280.17,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 280.17,
    "currency": "EUR",
    "in_stock": true,
@@ -26226,6 +26492,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 359.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:nerdqx": [
@@ -26672,6 +26945,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 449.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 449.99,
    "currency": "USD",
    "in_stock": false,
@@ -27830,6 +28110,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 1099.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "bitcoinmerch:bitaxe-touch": [
@@ -28203,6 +28490,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 499.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "bitcoinmerch:hammer-thor-x1": [
@@ -28558,6 +28852,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 309.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 309.99,
    "currency": "USD",
    "in_stock": false,
@@ -28921,6 +29222,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 179.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:hammer-bc01": [
@@ -29269,6 +29577,13 @@
   },
   {
    "t": "2026-12-28T13:44:38Z",
+   "price": 129.99,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 129.99,
    "currency": "USD",
    "in_stock": true,
@@ -29625,6 +29940,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 99.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitcoinmerch:gekko-terminus-a2x": [
@@ -29977,6 +30299,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 499.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "altair:gekko-terminus-a2x": [
@@ -30322,11 +30651,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 349.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitaxe-supra": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 122.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 122.0,
    "currency": "USD",
    "in_stock": true,
@@ -30340,11 +30683,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 180.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitaxe-gamma": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 57.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 57.0,
    "currency": "USD",
    "in_stock": true,
@@ -30358,11 +30715,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 155.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitaxe-gt-801": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 117.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 117.0,
    "currency": "USD",
    "in_stock": true,
@@ -30376,11 +30747,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 239.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:nerdqaxe-pp": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 202.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 202.0,
    "currency": "USD",
    "in_stock": true,
@@ -30394,11 +30779,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 356.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:avalon-mini-3": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 1139.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 1139.0,
    "currency": "USD",
    "in_stock": true,
@@ -30412,11 +30811,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 1786.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:braiins-bmm-101": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 308.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 308.0,
    "currency": "USD",
    "in_stock": true,
@@ -30430,11 +30843,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 324.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitaxe-naja-duo": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 463.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 463.0,
    "currency": "USD",
    "in_stock": true,
@@ -30448,11 +30875,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 322.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitforge-nano": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 345.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 345.0,
    "currency": "USD",
    "in_stock": true,
@@ -30466,11 +30907,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 805.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:hammer-thor-p2": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 365.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 365.0,
    "currency": "USD",
    "in_stock": true,
@@ -30484,11 +30939,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 479.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:hammer-thor-x1": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 139.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 139.0,
    "currency": "USD",
    "in_stock": true,
@@ -30502,11 +30971,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 90.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:hammer-bc04": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 232.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 232.0,
    "currency": "USD",
    "in_stock": true,
@@ -30520,11 +31003,25 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
+   "price": 289.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "projecthash:bitaxe-702": [
   {
    "t": "2026-12-28T15:01:55Z",
+   "price": 203.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2026-12-29T19:57:57Z",
    "price": 203.0,
    "currency": "USD",
    "in_stock": true,
