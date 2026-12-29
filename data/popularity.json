@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T06:35:07Z",
-  "date_et": "2026-12-28",
+  "updated_at": "2026-12-29T07:09:36Z",
+  "date_et": "2026-12-29",
   "formula": {
     "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
     "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
@@ -84,64 +84,71 @@
       "products": 0,
       "matched": 0,
       "error": "not Shopify or WooCommerce"
+    },
+    "projecthash": {
+      "ok": false,
+      "method": "skipped",
+      "products": 0,
+      "matched": 0,
+      "error": "Google Merchant XML feed, not a Shopify or WooCommerce popularity list"
     }
   },
   "clicks": {
     "ok": true,
     "reason": null,
     "days": 30,
-    "total": 14,
-    "from": "2026-11-29",
-    "to": "2026-12-28"
+    "total": 15,
+    "from": "2026-11-30",
+    "to": "2026-12-29"
   },
   "ranked": [
     "avalon-nano-3s",
     "bitaxe-gamma",
-    "heatbit-bitair",
-    "avalon-mini-3",
     "nerdqaxe-pp",
+    "avalon-mini-3",
+    "heatbit-bitair",
     "avalon-q",
     "bitaxe-gt-801",
     "nerdoctaxe",
     "bitaxe-supra",
     "bitforge-nano",
     "hammer-bc01",
-    "gekko-kbox-22",
     "bitaxe-gamma-duo",
     "hammer-thor-p2",
     "futurebit-apollo-iii",
-    "nmqaxe-nexus",
-    "dcentral-stealthminer",
-    "gekko-terminus-a2x",
     "hammer-bc08",
     "bitaxe-gamma-hex",
     "bitaxe-ultra",
     "hammer-thor-x1",
     "bitaxe-naja-duo",
+    "gekko-kbox-22",
+    "nmqaxe-nexus",
+    "dcentral-stealthminer",
+    "gekko-terminus-a2x",
     "nerdaxe-gaia",
-    "bitaxe-touch",
     "bitaxe-702",
     "braiins-bmm-101",
-    "gekko-kbeast-50",
     "nerdqx",
     "hammer-bc04",
+    "bitaxe-touch",
+    "nerdaxe-gamma",
+    "gekko-kbeast-50",
+    "nerdaxe-gaia-copper-pro",
     "bitcube",
     "heatbit-bitwater",
     "heatbit-canvas",
     "heatbit-maxi",
-    "heatbit-trio",
-    "nerdaxe-gaia-copper-pro",
-    "nerdaxe-gamma"
+    "heatbit-trio"
   ],
   "models": {
     "bitaxe-supra": {
-      "score": 49,
+      "score": 62,
       "best_selling": 33,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
-      "sellers": 2,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 8,
@@ -156,13 +163,13 @@
       }
     },
     "bitaxe-ultra": {
-      "score": 30,
+      "score": 43,
       "best_selling": 17,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 13,
-      "shops_in_stock": 1,
-      "sellers": 1,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 13,
@@ -172,13 +179,13 @@
       }
     },
     "bitaxe-gamma": {
-      "score": 88,
+      "score": 101,
       "best_selling": 40,
       "clicks": 6,
       "click_count": 3,
-      "stocking": 42,
-      "shops_in_stock": 3,
-      "sellers": 4,
+      "stocking": 55,
+      "shops_in_stock": 4,
+      "sellers": 5,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 2,
@@ -193,13 +200,13 @@
       }
     },
     "bitaxe-gamma-duo": {
-      "score": 38,
+      "score": 51,
       "best_selling": 22,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
-      "sellers": 2,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 200,
@@ -214,13 +221,13 @@
       }
     },
     "bitaxe-gt-801": {
-      "score": 57,
+      "score": 70,
       "best_selling": 28,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 29,
-      "shops_in_stock": 2,
-      "sellers": 3,
+      "stocking": 42,
+      "shops_in_stock": 3,
+      "sellers": 4,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 43,
@@ -235,20 +242,20 @@
       }
     },
     "nerdaxe-gamma": {
-      "score": 3,
+      "score": 16,
       "best_selling": 0,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 3,
-      "shops_in_stock": 0,
-      "sellers": 1,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
       "ranks": {}
     },
     "nerdaxe-gaia": {
-      "score": 28,
+      "score": 30,
       "best_selling": 2,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 2,
+      "click_count": 1,
       "stocking": 26,
       "shops_in_stock": 2,
       "sellers": 2,
@@ -261,13 +268,13 @@
       }
     },
     "nerdqaxe-pp": {
-      "score": 76,
+      "score": 99,
       "best_selling": 38,
       "clicks": 6,
       "click_count": 3,
-      "stocking": 32,
-      "shops_in_stock": 2,
-      "sellers": 4,
+      "stocking": 55,
+      "shops_in_stock": 4,
+      "sellers": 5,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 6,
@@ -282,13 +289,13 @@
       }
     },
     "avalon-nano-3s": {
-      "score": 113,
+      "score": 126,
       "best_selling": 53,
       "clicks": 8,
       "click_count": 4,
-      "stocking": 52,
-      "shops_in_stock": 4,
-      "sellers": 4,
+      "stocking": 65,
+      "shops_in_stock": 5,
+      "sellers": 5,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 26,
@@ -308,13 +315,13 @@
       }
     },
     "avalon-mini-3": {
-      "score": 76,
+      "score": 89,
       "best_selling": 47,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 29,
-      "shops_in_stock": 2,
-      "sellers": 3,
+      "stocking": 42,
+      "shops_in_stock": 3,
+      "sellers": 4,
       "ranks": {
         "solosatoshi": {
           "catalog_rank": 49,
@@ -334,13 +341,13 @@
       }
     },
     "avalon-q": {
-      "score": 58,
+      "score": 71,
       "best_selling": 32,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 26,
-      "shops_in_stock": 2,
-      "sellers": 2,
+      "stocking": 39,
+      "shops_in_stock": 3,
+      "sellers": 3,
       "ranks": {
         "solosatoshi": {
           "catalog_rank": 19,
@@ -385,33 +392,33 @@
       "ranks": {}
     },
     "braiins-bmm-101": {
-      "score": 13,
+      "score": 26,
       "best_selling": 0,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 13,
-      "shops_in_stock": 1,
-      "sellers": 1,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
       "ranks": {}
     },
     "hammer-bc04": {
-      "score": 9,
+      "score": 22,
       "best_selling": 0,
       "clicks": 6,
       "click_count": 3,
-      "stocking": 3,
-      "shops_in_stock": 0,
-      "sellers": 1,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
       "ranks": {}
     },
     "bitaxe-gamma-hex": {
-      "score": 30,
+      "score": 43,
       "best_selling": 24,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 6,
-      "shops_in_stock": 0,
-      "sellers": 2,
+      "stocking": 19,
+      "shops_in_stock": 1,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 114,
@@ -426,13 +433,13 @@
       }
     },
     "bitaxe-naja-duo": {
-      "score": 29,
+      "score": 42,
       "best_selling": 23,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 6,
-      "shops_in_stock": 0,
-      "sellers": 2,
+      "stocking": 19,
+      "shops_in_stock": 1,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 165,
@@ -447,13 +454,13 @@
       }
     },
     "nerdoctaxe": {
-      "score": 52,
+      "score": 65,
       "best_selling": 36,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
-      "sellers": 2,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 20,
@@ -461,20 +468,20 @@
           "points": 16
         },
         "dcentral": {
-          "catalog_rank": 222,
+          "catalog_rank": 223,
           "mapped_rank": 1,
           "points": 20
         }
       }
     },
     "bitforge-nano": {
-      "score": 47,
+      "score": 60,
       "best_selling": 21,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 26,
-      "shops_in_stock": 2,
-      "sellers": 2,
+      "stocking": 39,
+      "shops_in_stock": 3,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 236,
@@ -508,20 +515,20 @@
           "points": 11
         },
         "altair": {
-          "catalog_rank": 89,
+          "catalog_rank": 88,
           "mapped_rank": 9,
           "points": 12
         }
       }
     },
     "futurebit-apollo-iii": {
-      "score": 33,
+      "score": 46,
       "best_selling": 20,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 13,
-      "shops_in_stock": 1,
-      "sellers": 1,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
       "ranks": {
         "futurebit": {
           "catalog_rank": 6,
@@ -531,13 +538,13 @@
       }
     },
     "hammer-thor-p2": {
-      "score": 36,
+      "score": 49,
       "best_selling": 20,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
-      "sellers": 2,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 217,
@@ -552,13 +559,13 @@
       }
     },
     "hammer-bc08": {
-      "score": 31,
+      "score": 44,
       "best_selling": 16,
       "clicks": 2,
       "click_count": 1,
-      "stocking": 13,
-      "shops_in_stock": 1,
-      "sellers": 1,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
       "ranks": {
         "altair": {
           "catalog_rank": 67,
@@ -641,38 +648,38 @@
       }
     },
     "nerdqx": {
-      "score": 11,
+      "score": 24,
       "best_selling": 8,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 3,
-      "shops_in_stock": 0,
-      "sellers": 1,
+      "stocking": 16,
+      "shops_in_stock": 1,
+      "sellers": 2,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 156,
+          "catalog_rank": 157,
           "mapped_rank": 13,
           "points": 8
         }
       }
     },
     "bitaxe-702": {
+      "score": 26,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 26,
+      "shops_in_stock": 2,
+      "sellers": 2,
+      "ranks": {}
+    },
+    "nerdaxe-gaia-copper-pro": {
       "score": 13,
       "best_selling": 0,
       "clicks": 0,
       "click_count": 0,
       "stocking": 13,
       "shops_in_stock": 1,
-      "sellers": 1,
-      "ranks": {}
-    },
-    "nerdaxe-gaia-copper-pro": {
-      "score": 3,
-      "best_selling": 0,
-      "clicks": 0,
-      "click_count": 0,
-      "stocking": 3,
-      "shops_in_stock": 0,
       "sellers": 1,
       "ranks": {}
     },
@@ -686,7 +693,7 @@
       "sellers": 1,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 139,
+          "catalog_rank": 140,
           "mapped_rank": 11,
           "points": 10
         }
@@ -709,13 +716,13 @@
       }
     },
     "hammer-thor-x1": {
-      "score": 30,
+      "score": 43,
       "best_selling": 14,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
-      "sellers": 2,
+      "stocking": 29,
+      "shops_in_stock": 2,
+      "sellers": 3,
       "ranks": {
         "altair": {
           "catalog_rank": 81,
@@ -725,13 +732,13 @@
       }
     },
     "hammer-bc01": {
-      "score": 45,
+      "score": 58,
       "best_selling": 19,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 26,
-      "shops_in_stock": 2,
-      "sellers": 2,
+      "stocking": 39,
+      "shops_in_stock": 3,
+      "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
           "catalog_rank": 167,
