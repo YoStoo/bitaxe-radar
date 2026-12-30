@@ -5510,7 +5510,7 @@ def models_az_toolbar(style):
                 '<button type="button" data-az-sort="price" aria-pressed="false">Price</button>'
                 '<button type="button" data-az-sort="pth" aria-pressed="false">$/TH</button>'
                 "</div></div>"
-                "<script>(function(){var list=document.getElementById('az-list');if(!list)return;"
+                "<script>(function(){function bind(){var list=document.getElementById('az-list');if(!list)return;"
                 "var btns=[].slice.call(document.querySelectorAll('[data-az-sort]'));"
                 "function num(el,k){var v=el.getAttribute(k);return v===''||v==null?Infinity:parseFloat(v);}"
                 "function sort(key){var items=[].slice.call(list.children);items.sort(function(a,b){"
@@ -5518,7 +5518,8 @@ def models_az_toolbar(style):
                 "var d=num(a,'data-'+key)-num(b,'data-'+key);return d||a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));});"
                 "items.forEach(function(li){list.appendChild(li);});"
                 "btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-az-sort')===key?'true':'false');});}"
-                "btns.forEach(function(b){b.addEventListener('click',function(){sort(b.getAttribute('data-az-sort'));});});"
+                "btns.forEach(function(b){b.addEventListener('click',function(){sort(b.getAttribute('data-az-sort'));});});}"
+                "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();"
                 "})();</script>")
     if style == "B":
         return f'<p class="hint">{note} The best-value chip marks the lowest in-stock $/TH.</p>'
