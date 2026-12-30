@@ -1732,3 +1732,45 @@ body.home-market .cat-tile{border-radius:14px}
 @media (max-width:700px){
   .deal-grid{grid-template-columns:1fr}
 }
+/* Should I mine? Style A is the default ledger. B is a verdict card. C is a receipt. */
+.mine-form{display:grid;grid-template-columns:1fr;gap:6px;max-width:460px;margin:14px 0 4px;padding:12px 14px;background:var(--panel);border:1px solid rgba(247,147,26,.45);border-radius:var(--r)}
+.mine-form[hidden]{display:none}
+.mine-form label{font-weight:700;font-size:14px;color:var(--muted)}
+.mine-form select,.mine-form input[type=number]{min-height:44px;font:700 16px/1 var(--font);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%}
+.mine-toggle{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--text)!important}
+.mine-toggle input{width:18px;height:18px}
+.mine-results{margin:22px 0;scroll-margin-top:96px}
+.mine-verdict{font-size:18px;font-weight:750;margin:0 0 12px}
+.mine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.mine-grid div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mine-grid div[hidden],.mine-host[hidden]{display:none!important}
+.mine-grid dt{color:var(--muted);font-size:12.5px;font-weight:700}
+.mine-grid dd{margin:2px 0 0;font-size:22px;font-weight:800}
+.mine-grid dd.pos{color:var(--good)}
+.mine-grid dd.neg{color:var(--bad)}
+.mine-host{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.mine-page[data-mine-style="B"] .mine-results{order:0}
+.mine-page[data-mine-style="B"]{display:flex;flex-direction:column}
+.mine-page[data-mine-style="B"] .hero{order:2}
+.mine-page[data-mine-style="B"] .mine-results{order:1;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(247,147,26,.16),var(--panel));border:1px solid rgba(247,147,26,.45)}
+.mine-page[data-mine-style="B"] .mine-verdict{font-size:26px;line-height:1.25}
+.mine-page[data-mine-style="B"] .mine-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mine-page[data-mine-style="B"] .mine-grid div{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0}
+.mine-page[data-mine-style="B"] .mine-form{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));border-style:dashed}
+.mine-page[data-mine-style="B"] .mine-host{order:3}
+.mine-page[data-mine-style="B"] #h-mine-notes,.mine-page[data-mine-style="B"] section[aria-labelledby="h-mine-notes"]{order:4}
+.mine-page[data-mine-style="C"] .mine-form{max-width:none;background:transparent;border:0;padding:0}
+.mine-page[data-mine-style="C"] .mine-results{max-width:520px;padding:16px 18px;background:var(--panel2);border:1px dashed var(--accent);border-radius:4px;font-variant-numeric:tabular-nums}
+.mine-page[data-mine-style="C"] .mine-grid{grid-template-columns:1fr;gap:0}
+.mine-page[data-mine-style="C"] .mine-grid div{display:flex;justify-content:space-between;gap:12px;background:transparent;border:0;border-bottom:1px dotted var(--line);border-radius:0;padding:8px 0}
+.mine-page[data-mine-style="C"] .mine-grid dd{font-size:16px}
+.mine-page[data-mine-style="C"] .mine-verdict{border-bottom:2px solid var(--text);padding-bottom:8px}
+@media (max-width:700px){
+  .mine-page[data-mine-style="A"] .mine-grid{grid-template-columns:1fr}
+  .mine-page[data-mine-style="A"] .mine-grid dd{font-size:20px;overflow-wrap:anywhere}
+  .mine-page[data-mine-style="A"] .mine-verdict{font-size:17px;line-height:1.35}
+  .mine-page{padding-bottom:84px}
+  .mine-grid,.mine-page[data-mine-style="B"] .mine-grid{grid-template-columns:1fr 1fr}
+  .mine-page[data-mine-style="B"] .mine-form{grid-template-columns:1fr}
+  .mine-page[data-mine-style="B"] .mine-verdict{font-size:22px}
+}

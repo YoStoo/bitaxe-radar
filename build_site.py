@@ -102,6 +102,10 @@ if PRICE_TH_STYLE not in ("A", "B", "C"):
 SHOP_SORT_STYLE = (os.environ.get("SHOP_SORT_STYLE") or "A").strip().upper()
 if SHOP_SORT_STYLE not in ("A", "B", "C"):
     SHOP_SORT_STYLE = "A"
+# Mining profit calculator look. A is the default. Rebuild with MINE_STYLE=B or C to preview the other two.
+MINE_STYLE = (os.environ.get("MINE_STYLE") or "A").strip().upper()
+if MINE_STYLE not in ("A", "B", "C"):
+    MINE_STYLE = "A"
 STOCK_SORT_RANK = {"in_stock": 0, "preorder": 1, "backorder": 2, "out_of_stock": 3, "unknown": 4}
 # Apply a saved light theme before first paint so returning visitors never flash dark.
 THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
@@ -852,7 +856,7 @@ def variant_switcher(mid):
 NAV = [("/miners/", "All miners", "Miners"), ("/deals/", "Deals", "Deals"), ("/find-my-miner/", "Find my miner", "Find"), ("/guides/", "Guides", "Guides"), ("/news/", "News", "News")]
 NAV_SECTIONS = {"/miners/": ("/miners/", "/solo-miners/", "/pool-miners/", "/heater-miners/", "/models/", "/home-miners/"),
                 "/deals/": ("/deals/", "/in-stock/", "/price-per-th/"), "/find-my-miner/": ("/find-my-miner/",),
-                "/guides/": ("/guides/", "/glossary/", "/solo-odds/", "/heat-calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/"),
+                "/guides/": ("/guides/", "/glossary/", "/solo-odds/", "/heat-calculator/", "/calculator/", "/solo-wins/", "/best/", "/compare/", "/how-we-track/", "/where-to-buy-bitaxe/", "/sellers/"),
                 "/news/": ("/news/",)}
 
 # Browse-by-type categories. Any miner can solo or pool mine; these say what each is best suited to. A miner can be in several.
@@ -1139,7 +1143,7 @@ def header_html(path=""):
 
 FOOT_GROUPS = [
     ("Miners", [("/miners/", "All miners"), ("/solo-miners/", "Solo miners"), ("/pool-miners/", "Pool miners"), ("/heater-miners/", "Heater miners"),
-                ("/solo-odds/", "Solo odds"), ("/solo-wins/", "Solo wins"), ("/heat-calculator/", "Room heat calculator"), ("/deals/", "Deals"), ("/price-per-th/", "Price per TH/s"), ("/in-stock/", "In stock now"), ("/find-my-miner/", "Find my miner")]),
+                ("/solo-odds/", "Solo odds"), ("/solo-wins/", "Solo wins"), ("/heat-calculator/", "Room heat calculator"), ("/calculator/", "Should I mine?"), ("/deals/", "Deals"), ("/price-per-th/", "Price per TH/s"), ("/in-stock/", "In stock now"), ("/find-my-miner/", "Find my miner")]),
     ("Help", [("/guides/", "Guides"), ("/glossary/", "Glossary"), ("/best/", "Best for…"), ("/compare/", "Compare"), ("/shops/", "Shops"),
               ("/sellers/", "Shop prices"), ("/news/", "News"),
               ("/where-to-buy-bitaxe/", "Where to buy"), ("/alerts/", "Price alerts"), ("/newsletter/", "Newsletter"), ("/faq/", "FAQ")]),
@@ -2873,6 +2877,7 @@ Bitaxe Radar is independent. Some shop links are affiliate links; they never cha
 - [How loud are home Bitcoin miners?]({BASE}/guides/bitaxe-noise/): stated dB by model (maker/seller figures only), quietest first, with today's price and buy links.
 - [How heater miners work]({BASE}/guides/how-heater-miners-work/): a miner turns its electricity into heat like a space heater.
 - [Room heat calculator]({BASE}/heat-calculator/): room size in, heat needed (about 10 W per sq ft as a rule of thumb) and which tracked miners can heat it.
+- [Should I mine? calculator]({BASE}/calculator/): daily and monthly mining revenue, power cost, net profit and payback for tracked home miners and hosted Antminer S21 Pro / S21 XP. Uses live hashprice when the browser can reach mempool.space, otherwise the last network snapshot. The 2028 halving cuts the block subsidy in half. Not financial advice.
 - [Price per TH/s leaderboard]({BASE}/price-per-th/): miners ranked by price per stated TH/s at today's cheapest in-stock price, with J/TH and a check against the lowest price we have logged.
 - [Where to buy a Bitaxe]({BASE}/where-to-buy-bitaxe/)
 - [How we track prices]({BASE}/how-we-track/)
@@ -4317,6 +4322,115 @@ def build_heat_calc():
     layout(path, title, desc, body, crumbs=trail, jsonld=[app, faq_ld(faq)], scripts='<script src="/heat.js" defer></script>\n')
 
 # ---------------------------------------------------------------------------------------------
+# Should I mine? (/calculator/). Client math lives in site/mine.js (tests/test_mining_calc.py).
+# ---------------------------------------------------------------------------------------------
+HOSTED_MINERS = [
+    dict(id="s21-pro", name="Antminer S21 Pro", ths=234, watts=3510, price=3300, hosted=True, solo=False,
+         url="https://projecthash.net/miners/bitmain-antminer-s21-pro-234th/"),
+    dict(id="s21-xp", name="Antminer S21 XP", ths=270, watts=3645, price=4500, hosted=True, solo=False,
+         url="https://projecthash.net/miners/bitmain-antminer-s21-xp-270th/"),
+]
+
+
+def mining_presets():
+    """Tracked home miners with a stated hashrate and wattage, plus the hosted Antminers."""
+    rows = []
+    for mid in LIVE_TRACKED:
+        th, watts = model_hashrate_ths(mid), MODELS[mid].get("watts")
+        if not th or not watts:
+            continue
+        price = show_price(mid)
+        rows.append(dict(id=mid, name=SHORT[mid], ths=th, watts=watts, price=price, hosted=False,
+                         solo=not is_home(mid), href=""))
+    for h in HOSTED_MINERS:
+        href = with_aff(h["url"], aff_param("projecthash"))
+        rows.append(dict(id=h["id"], name=h["name"], ths=h["ths"], watts=h["watts"], price=h["price"],
+                         hosted=True, solo=False, href=href))
+    return rows
+
+
+def build_mining_calc():
+    path = "/calculator/"
+    presets = mining_presets()
+    if not presets or not NET:
+        return
+    style = MINE_STYLE
+    trail = [("Home", "/"), ("Guides", "/guides/"), ("Should I mine?", path)]
+    title = "Should I mine? Bitcoin mining profit calculator | Bitaxe Radar"
+    desc = "Pick a miner, enter your electricity price, and see daily and monthly revenue, power cost, net profit, payback, and Bitaxe solo odds."
+    options = []
+    home = [p for p in presets if not p["hosted"]]
+    hosted = [p for p in presets if p["hosted"]]
+    options.append('<optgroup label="Home miners we track">')
+    for p in home:
+        sel = " selected" if p["id"] == "bitaxe-gamma" else ""
+        options.append(f'<option value="{esc(p["id"])}"{sel}>{esc(p["name"])} · {p["ths"]:g} TH/s · {p["watts"]:g} W</option>')
+    options.append("</optgroup><optgroup label=\"Hosted Antminers\">")
+    for p in hosted:
+        options.append(f'<option value="{esc(p["id"])}">{esc(p["name"])} · {p["ths"]:g} TH/s · {p["watts"]:g} W</option>')
+    options.append("</optgroup>")
+    host_href = with_aff(HOSTED_MINERS[0]["url"], aff_param("projecthash"))
+    host_aff = is_affiliate_link("projecthash", HOSTED_MINERS[0]["url"])
+    cfg = {
+        "network_hashrate_hs": NET["network_hashrate_hs"],
+        "subsidy_btc": NET.get("subsidy_btc") or 3.125,
+        "avg_fees_btc": NET.get("avg_fees_btc") or 0,
+        "btc_usd": NET["btc_usd"],
+        "fetched_at": NET.get("fetched_at"),
+        "miners": presets,
+    }
+    form = f"""<form class="mine-form" id="mine-form" hidden>
+<label for="mine-miner">Miner</label>
+<select id="mine-miner">{"".join(options)}</select>
+<label for="mine-kwh">Electricity price ($/kWh)</label>
+<input id="mine-kwh" type="number" inputmode="decimal" min="0" max="2" step="0.01" value="0.15">
+<label for="mine-btc">BTC price (USD, optional)</label>
+<input id="mine-btc" type="number" inputmode="decimal" min="0" step="1" placeholder="Live price">
+<label for="mine-price">Machine price (USD)</label>
+<input id="mine-price" type="number" inputmode="decimal" min="0" step="1">
+<label class="mine-toggle"><input id="mine-double" type="checkbox"> What if BTC doubles?</label>
+</form>"""
+    results = """<section class="mine-results" aria-labelledby="h-mine-out">
+<h2 id="h-mine-out">Estimate</h2>
+<p class="mine-verdict" data-mine="verdict">Pick a miner to see the estimate.</p>
+<dl class="mine-grid">
+<div><dt>Revenue / day</dt><dd data-mine="rev-day">–</dd></div>
+<div><dt>Revenue / month</dt><dd data-mine="rev-month">–</dd></div>
+<div><dt>Power cost / day</dt><dd data-mine="power-day">–</dd></div>
+<div><dt>Power cost / month</dt><dd data-mine="power-month">–</dd></div>
+<div><dt>Net / day</dt><dd data-mine="net-day">–</dd></div>
+<div><dt>Net / month</dt><dd data-mine="net-month">–</dd></div>
+<div><dt>Payback</dt><dd data-mine="payback">–</dd></div>
+<div id="mine-solo"><dt>Solo block wait</dt><dd data-mine="solo">–</dd></div>
+</dl>
+<p class="hint" id="mine-status">Network figures load from mempool.space. If that fails, the calculator uses the snapshot saved when the site was built.</p>
+<p class="hint">Hashprice <span data-mine="hashprice">–</span> · BTC <span data-mine="btc">–</span>. Revenue is hashrate × hashprice, before pool fees. A month is 365/12 days. Payback is machine price divided by monthly net, and only shows when the miner earns more than its power costs.</p>
+</section>"""
+    host = f"""<aside class="mine-host" id="mine-host" hidden>
+<p><b>Host this Antminer.</b> Project Hash can rack it in Texas. The $0.08 default is a round hosted power price; their published rate starts near $0.078/kWh plus a small monthly fee on small contracts.</p>
+<p><a class="btn" href="{esc(host_href)}" target="_blank" rel="sponsored nofollow noopener"{click_attrs("projecthash", url=HOSTED_MINERS[0]["url"])}>Host at Project Hash{aff_mark(host_aff)}</a></p>
+{AFF_NOTE if host_aff else ""}
+</aside>"""
+    body = f"""<article class="mine-page" data-mine-style="{style}">
+<header class="hero"><h1>Should I mine?</h1>
+<p class="lede">See whether a miner earns more than its electricity costs. Home miners start at $0.15/kWh. Hosted Antminers start at $0.08/kWh.</p>
+{form}</header>
+{results}
+{host}
+<section aria-labelledby="h-mine-notes"><h2 id="h-mine-notes">Read this before you buy</h2>
+<p>The next Bitcoin halving, expected in 2028, cuts the block subsidy from 3.125 BTC to 1.5625 BTC. Mining rewards roughly halve unless the coin price or fees rise to make up the difference. Difficulty also moves, so today's hashprice will not stay put.</p>
+<p>A Bitaxe is a solo lottery ticket. The wait shown is the average time to find one block at today's network hashrate. It can happen tomorrow or not for a very long time. Pool mining pays small amounts instead of one block.</p>
+<p class="hint">Not financial advice. These figures are estimates from public network data and the specs on this site. Check the shop price, your power bill, and the miner's real hashrate before you spend money.</p>
+<p><a href="/guides/is-home-mining-worth-it/">Is home mining worth it?</a> · <a href="/solo-odds/">Solo odds calculator</a> · <a href="/price-per-th/">Price per TH/s</a></p>
+</section>
+</article>"""
+    scripts = (f'<script>window.RADAR_MINE={json.dumps(cfg, separators=(",", ":"))};</script>\n'
+               '<script src="/mine.js" defer></script>\n')
+    app = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Should I mine? Bitcoin mining profit calculator",
+           "url": BASE + path, "applicationCategory": "FinanceApplication", "operatingSystem": "Any",
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": desc}
+    layout(path, title, desc, body, crumbs=trail, jsonld=[app], scripts=scripts)
+# ---------------------------------------------------------------------------------------------
 # $/TH leaderboard (/price-per-th/): best value per stated TH/s, plus "is this a good price now?" from our own price log
 # ---------------------------------------------------------------------------------------------
 def model_price_low(mid):
@@ -5595,6 +5709,7 @@ def build_indexes():
                   ("/guides/bitaxe-noise/", "🤫", "How loud is it?", "Stated dB by model, quietest first.", "orange"),
                   ("/guides/bitaxe-chips/", "🧩", "Chips compared", "BM1366 to BM1373, power per TH/s.", "red")]),
               ("h-tools", "🧮 Odds, prices and tools", [
+                  ("/calculator/", "⛏️", "Should I mine?", "Revenue, power cost, payback, and solo odds.", "orange"),
                   ("/solo-odds/", "🎲", "Solo odds calculator", "Your real chance of finding a block.", "purple"),
                   ("/solo-wins/", "🏆", "Solo block wins", "Recent blocks won by small miners.", "yellow"),
                   ("/price-per-th/", "📊", "Price per TH/s", "Most hashrate per dollar today.", "green"),
@@ -5983,6 +6098,7 @@ def main():
     build_guide_noise()
     build_solo_odds()
     build_heat_calc()
+    build_mining_calc()
     build_solo_wins()
     build_method()
     build_evals()
