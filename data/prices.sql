@@ -83,6 +83,7 @@ INSERT INTO miners (id, name, maker, chip, hashrate_ths, watts) VALUES ('nerdoct
 INSERT INTO miners (id, name, maker, chip, hashrate_ths, watts) VALUES ('nerdqaxe-pp', 'NerdQaxe++ (4.8 TH/s)', 'NerdQaxe++', '4x BM1370', 4.8, 80.0);
 INSERT INTO miners (id, name, maker, chip, hashrate_ths, watts) VALUES ('nerdqx', 'NerdQX (8.1 TH/s)', 'NerdQX', '4x BM1370', 8.1, 138.0);
 INSERT INTO miners (id, name, maker, chip, hashrate_ths, watts) VALUES ('nmqaxe-nexus', 'NMMiner NMQAxe++ Nexus', 'NMMiner', '2x BM1373', 8.5, 110.0);
+INSERT INTO miners (id, name, maker, chip, hashrate_ths, watts) VALUES ('supra-hex-701', 'Supra Hex 701', 'Supra', '6x BM1368', 4.2, 75.0);
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('altair:avalon-mini-3', 'avalon-mini-3', 'altair', 'Canaan Avalon Mini 3 37.5 TH/s Home Bitcoin Miner for Sale', 'https://altairtech.io/product/canaan-avalon-mini-3/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('altair:avalon-nano-3s', 'avalon-nano-3s', 'altair', 'Canaan Avalon Nano 3S 6 TH/s Bitcoin Miner for Sale', 'https://altairtech.io/product/canaan-avalon-nano-3s/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('altair:avalon-q', 'avalon-q', 'altair', 'Canaan Avalon Q 90 TH/s Home Bitcoin Miner | Ships from USA', 'https://altairtech.io/product/avalon-q/');
@@ -142,7 +143,6 @@ INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('powermining:
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:avalon-mini-3', 'avalon-mini-3', 'projecthash', 'Canaan Avalon Mini 3 37.5 TH/s', 'https://projecthash.net/miners/canaan-avalon-mini-3-37-5th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:avalon-nano-3s', 'avalon-nano-3s', 'projecthash', 'Canaan Avalon Nano 3S 6 TH/s', 'https://projecthash.net/miners/canaan-avalon-nano-3s-6th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:avalon-q', 'avalon-q', 'projecthash', 'Canaan Avalon Q 90 TH/s', 'https://projecthash.net/miners/canaan-avalon-q-90th/');
-INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:bitaxe-702', 'bitaxe-702', 'projecthash', 'Bitaxe Supra Hex 701 4.2 TH/s', 'https://projecthash.net/miners/bitaxe-supra-hex-701-4-2th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:bitaxe-gamma', 'bitaxe-gamma', 'projecthash', 'Bitaxe Gamma 1.2 TH/s', 'https://projecthash.net/miners/bitaxe-gamma-1-2th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:bitaxe-gamma-duo', 'bitaxe-gamma-duo', 'projecthash', 'Bitaxe Gamma Duo 650 1.63 TH/s', 'https://projecthash.net/miners/bitaxe-gamma-duo-1-63th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:bitaxe-gamma-hex', 'bitaxe-gamma-hex', 'projecthash', 'Bitaxe Gamma Hex 1300 10.5 TH/s', 'https://projecthash.net/miners/bitaxe-gamma-hex-1300-10-5th/');
@@ -162,6 +162,7 @@ INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:nerdoctaxe', 'nerdoctaxe', 'projecthash', 'NerdOCTAXE Gamma 9.6 TH/s', 'https://projecthash.net/miners/nerdminer-nerdoctaxe-gamma-9-6th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:nerdqaxe-pp', 'nerdqaxe-pp', 'projecthash', 'NerdQAxe++ 4.8 TH/s', 'https://projecthash.net/miners/nerdminer-nerdqaxe-plus-plus-4-8th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:nerdqx', 'nerdqx', 'projecthash', 'NerdQX 8 TH/s', 'https://projecthash.net/miners/nerdminer-nerdqx-8th/');
+INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('projecthash:supra-hex-701', 'supra-hex-701', 'projecthash', 'Bitaxe Supra Hex 701 4.2 TH/s', 'https://projecthash.net/miners/bitaxe-supra-hex-701-4-2th/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('solosatoshi:avalon-mini-3', 'avalon-mini-3', 'solosatoshi', 'Canaan Avalon Mini 3 37.5TH Bitcoin Home Miner', 'https://www.solosatoshi.com/product/canaan-avalon-mini-3-37-5th-bitcoin-home-mining-space-heater/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('solosatoshi:avalon-nano-3s', 'avalon-nano-3s', 'solosatoshi', 'Avalon Nano 3S Bitcoin Solo Miner', 'https://www.solosatoshi.com/product/avalon-nano-3s-bitcoin-solo-miner/');
 INSERT INTO offers (id, miner_id, retailer_id, title, url) VALUES ('solosatoshi:avalon-q', 'avalon-q', 'solosatoshi', 'Canaan Avalon Q Bitcoin Home Miner (90 TH/s)', 'https://www.solosatoshi.com/product/canaan-avalon-q-90th-bitcoin-home-miner/');
@@ -4643,7 +4644,7 @@ INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, pri
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4468, 'projecthash:hammer-bc01', '2026-12-28', '2026-12-28T22:28:20Z', 90.0, 'USD', 90.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4469, 'projecthash:hammer-bc04', '2026-12-28', '2026-12-28T22:28:20Z', 232.0, 'USD', 232.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4470, 'projecthash:nerdqx', '2026-12-28', '2026-12-28T22:28:20Z', 289.0, 'USD', 289.0, 1);
-INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4471, 'projecthash:bitaxe-702', '2026-12-28', '2026-12-28T22:28:20Z', 203.0, 'USD', 203.0, 1);
+INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4471, 'projecthash:supra-hex-701', '2026-12-28', '2026-12-28T22:28:20Z', 203.0, 'USD', 203.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4472, 'solosatoshi:bitaxe-supra', '2026-12-29', '2026-12-29T07:07:05Z', 69.69, 'USD', 69.69, 0);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4473, 'solosatoshi:bitaxe-gamma', '2026-12-29', '2026-12-29T07:07:05Z', 67.0, 'USD', 67.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4474, 'solosatoshi:bitaxe-gamma-duo', '2026-12-29', '2026-12-29T07:07:05Z', 111.69, 'USD', 111.69, 0);
@@ -4732,7 +4733,7 @@ INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, pri
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4557, 'projecthash:hammer-bc01', '2026-12-29', '2026-12-29T19:57:57Z', 90.0, 'USD', 90.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4558, 'projecthash:hammer-bc04', '2026-12-29', '2026-12-29T19:57:57Z', 232.0, 'USD', 232.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4559, 'projecthash:nerdqx', '2026-12-29', '2026-12-29T19:57:57Z', 289.0, 'USD', 289.0, 1);
-INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4560, 'projecthash:bitaxe-702', '2026-12-29', '2026-12-29T19:57:57Z', 203.0, 'USD', 203.0, 1);
+INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4560, 'projecthash:supra-hex-701', '2026-12-29', '2026-12-29T19:57:57Z', 203.0, 'USD', 203.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4561, 'solosatoshi:bitaxe-supra', '2026-12-30', '2026-12-30T06:26:54Z', 69.69, 'USD', 69.69, 0);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4562, 'solosatoshi:bitaxe-gamma', '2026-12-30', '2026-12-30T06:26:54Z', 67.0, 'USD', 67.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4563, 'solosatoshi:bitaxe-gamma-duo', '2026-12-30', '2026-12-30T06:26:54Z', 111.69, 'USD', 111.69, 0);
@@ -4821,5 +4822,5 @@ INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, pri
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4646, 'projecthash:hammer-bc01', '2026-12-30', '2026-12-30T06:26:54Z', 90.0, 'USD', 90.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4647, 'projecthash:hammer-bc04', '2026-12-30', '2026-12-30T06:26:54Z', 232.0, 'USD', 232.0, 1);
 INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4648, 'projecthash:nerdqx', '2026-12-30', '2026-12-30T06:26:54Z', 289.0, 'USD', 289.0, 1);
-INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4649, 'projecthash:bitaxe-702', '2026-12-30', '2026-12-30T06:26:54Z', 203.0, 'USD', 203.0, 1);
+INSERT INTO price_snapshots (id, offer_id, day, checked_at, price, currency, price_usd, in_stock) VALUES (4649, 'projecthash:supra-hex-701', '2026-12-30', '2026-12-30T06:26:54Z', 203.0, 'USD', 203.0, 1);
 COMMIT;

@@ -53,11 +53,20 @@ class ProjectHashFeed(unittest.TestCase):
         self.assertFalse(C.projecthash_item_ok("braiins-bmm-101", items["braiins-bcb100-standard"]))
         self.assertFalse(C.projecthash_title_ok("bitaxe-gamma", "Bitaxe Gamma Duo 650 1.63 TH/s"))
         self.assertFalse(C.projecthash_title_ok("bitaxe-supra", "Bitaxe Supra Hex 701 4.2 TH/s"))
+        self.assertTrue(C.projecthash_title_ok("supra-hex-701", "Bitaxe Supra Hex 701 4.2 TH/s"))
+        self.assertFalse(C.projecthash_title_ok("supra-hex-701", "Bitaxe 702 4.2 TH/s"))
+        self.assertNotIn("bitaxe-702", C.PROJECTHASH)
 
     def test_collector_emits_mapped_offers_only(self):
         offers, missing = C.collect_projecthash("2026-12-28T12:00:00Z", xml_text=FEED)
         by_model = {o["model"]: o for o in offers}
-        self.assertEqual(set(by_model), {"bitaxe-gamma", "bitaxe-supra", "nerdqaxe-pp", "futurebit-apollo-iii", "avalon-q"})
+        self.assertEqual(set(by_model), {"bitaxe-gamma", "bitaxe-supra", "nerdqaxe-pp", "futurebit-apollo-iii", "avalon-q", "supra-hex-701"})
+        self.assertNotIn("bitaxe-702", by_model)
+        hex701 = by_model["supra-hex-701"]
+        self.assertEqual(hex701["title"], "Bitaxe Supra Hex 701 4.2 TH/s")
+        self.assertEqual(hex701["price"], 203.0)
+        self.assertEqual(hex701["url"], "https://projecthash.net/miners/bitaxe-supra-hex-701-4-2th/")
+        self.assertNotIn("701 revision of the same", hex701.get("config") or "")
         gamma = by_model["bitaxe-gamma"]
         self.assertEqual(gamma["price"], 57.0)
         self.assertEqual(gamma["currency"], "USD")
@@ -70,11 +79,15 @@ class ProjectHashFeed(unittest.TestCase):
         self.assertIn("bitaxe-gt-801", missing)
         self.assertNotIn("projecthash", C.AFFILIATE if hasattr(C, "AFFILIATE") else {})
 
-    def test_shop_is_registered_without_an_affiliate_code(self):
+    def test_shop_is_registered_with_affiliate_program(self):
         self.assertIn("projecthash", C.SELLERS)
         self.assertIn("projecthash", C.ADAPTERS)
         self.assertEqual(C.SELLERS["projecthash"]["url"], "https://projecthash.net")
-        self.assertIn("plain links", C.SELLERS["projecthash"]["affiliate"])
+        aff = C.SELLERS["projecthash"]["affiliate"]
+        self.assertIn("ref=bitaxe-radar-b6c", aff)
+        self.assertIn("3%", aff)
+        self.assertIn("60-day", aff)
+        self.assertNotIn("plain links", aff)
 
 
 if __name__ == "__main__":

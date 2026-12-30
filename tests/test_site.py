@@ -189,6 +189,26 @@ class SiteTests(unittest.TestCase):
                     self.assertNotIn("ref=", href, f"{path}: unexpected tracking param {href}")
         self.assertGreater(seen, 0)
 
+    def test_projecthash_affiliate_links(self):
+        """Project Hash approved us: product and store links use ?ref=bitaxe-radar-b6c, including URLs that already have a query."""
+        app = (SITE / "app.js").read_text()
+        self.assertIn('projecthash: "ref=bitaxe-radar-b6c"', app)
+        seen = 0
+        for path, p in self.pages.items():
+            for href, rel in p.hrefs_rel:
+                if "projecthash.net" not in href:
+                    continue
+                # Policy pages are not buy links. Product pages and the store home carry the code.
+                if "/legal/" in href:
+                    self.assertNotIn("ref=", href, f"{path}: {href}")
+                    continue
+                seen += 1
+                self.assertIn("ref=bitaxe-radar-b6c", href, f"{path}: {href}")
+                self.assertEqual(href.count("ref=bitaxe-radar-b6c"), 1, f"{path}: {href}")
+                self.assertIn("sponsored", rel, path)
+                self.assertIn("nofollow", rel, path)
+        self.assertGreater(seen, 0)
+
     def test_solosatoshi_affiliate_links(self):
         """Solo Satoshi approved us Oct 26, 2026 (affiliate 8840): product links use their path style .../aff/8840/ (from their
         dashboard's link generator), exactly one slash, with rel sponsored and the affiliate * mark."""
@@ -351,10 +371,10 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn(bad, txt, g)
 
     def test_unapproved_sellers_plain_links(self):
-        """Links to shops we are not approved with (Heatbit, D-Central, Braiins, Bitcoin Merch) stay plain. Altair was approved Dec 15, 2026: see test_altair_affiliate_links."""
+        """Links to shops we are not approved with (Heatbit, D-Central, Braiins, Bitcoin Merch) stay plain. Altair was approved Dec 15, 2026: see test_altair_affiliate_links. Project Hash was approved later: see test_projecthash_affiliate_links."""
         for path, p in self.pages.items():
             for href, rel in p.hrefs_rel:
-                if any(d in href for d in ("heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com", "projecthash.net")):
+                if any(d in href for d in ("heatbit.com", "d-central.tech", "braiinsforge.com", "bitcoinmerch.com")):
                     self.assertNotRegex(href, r"[?&](ref|aff|affiliate|sca_ref|wpam_id)=", f"{path}: {href}")
                     self.assertNotIn("sponsored", rel, f"{path}: {href}")
 

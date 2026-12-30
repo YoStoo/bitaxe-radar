@@ -20,6 +20,7 @@ spec context, buying checklists and honest caveats. Pages that would be thin are
 """
 import html as _html
 import json
+import os
 import sys
 import math
 import re
@@ -93,6 +94,10 @@ ANALYTICS = (f"<script defer src=\"https://static.cloudflareinsights.com/beacon.
 ASK_URL = WORKER_URL.rsplit("/", 1)[0] + "/ask"
 CLICK_SCRIPT = '<script src="/clicks.js" defer></script>\n'
 FEEDBACK_SCRIPT = '<script src="/feedback.js" defer></script>\n'
+# Models-list $/TH appearance. A is the default. Rebuild with PRICE_TH_STYLE=B or C to preview the other two.
+PRICE_TH_STYLE = (os.environ.get("PRICE_TH_STYLE") or "A").strip().upper()
+if PRICE_TH_STYLE not in ("A", "B", "C"):
+    PRICE_TH_STYLE = "A"
 # Apply a saved light theme before first paint so returning visitors never flash dark.
 THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
               'document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}'
@@ -336,7 +341,7 @@ SHORT = {"bitaxe-supra": "Bitaxe Supra", "bitaxe-ultra": "Bitaxe Ultra", "bitaxe
          "heatbit-maxi": "Heatbit Maxi", "heatbit-canvas": "Heatbit Canvas", "braiins-bmm-101": "Braiins Mini Miner", "hammer-bc04": "Hammer BC04",
          "bitaxe-gamma-hex": "Bitaxe Gamma Hex", "bitaxe-naja-duo": "Bitaxe Naja Duo", "nerdoctaxe": "NerdOCTaxe Gamma", "bitforge-nano": "BitForge Nano",
          "heatbit-bitair": "Heatbit Bitair", "futurebit-apollo-iii": "FutureBit Apollo III", "hammer-thor-p2": "Hammer Thor P2", "hammer-bc08": "Hammer BC08",
-         "gekko-kbox-22": "GekkoScience KBox 22", "dcentral-stealthminer": "D-Central StealthMiner", "bitcube": "Bitcube", "heatbit-bitwater": "Heatbit Bitwater", "nmqaxe-nexus": "NMQAxe++ Nexus", "nerdqx": "NerdQX", "bitaxe-702": "Bitaxe 702", "nerdaxe-gaia-copper-pro": "Gaia Copper Pro", "gekko-kbeast-50": "GekkoScience KBeast 50", "bitaxe-touch": "Bitaxe Touch", "hammer-thor-x1": "Hammer Thor X1", "hammer-bc01": "Hammer BC01", "gekko-terminus-a2x": "GekkoScience Terminus A2X"}
+         "gekko-kbox-22": "GekkoScience KBox 22", "dcentral-stealthminer": "D-Central StealthMiner", "bitcube": "Bitcube", "heatbit-bitwater": "Heatbit Bitwater", "nmqaxe-nexus": "NMQAxe++ Nexus", "nerdqx": "NerdQX", "bitaxe-702": "Bitaxe 702", "supra-hex-701": "Supra Hex 701", "nerdaxe-gaia-copper-pro": "Gaia Copper Pro", "gekko-kbeast-50": "GekkoScience KBeast 50", "bitaxe-touch": "Bitaxe Touch", "hammer-thor-x1": "Hammer Thor X1", "hammer-bc01": "Hammer BC01", "gekko-terminus-a2x": "GekkoScience Terminus A2X"}
 NOINDEX_MODELS = {"bitaxe-supra", "bitaxe-ultra"}   # older generations: pages exist for completeness but stay out of the index/sitemap
 
 MODEL_COPY = {
@@ -535,7 +540,15 @@ NEW_COPY = {   # added 2026-10-21 (docs/MINER_CATALOG.md). Stock settings only; 
         check=["It uses about 90 W around the clock, roughly 65 kWh a month, so check the yearly power cost on this page at your own rate.",
                "It needs a 12 V / 10 A power supply. Check whether the listing includes one.",
                "Compare it with the NerdQaxe++ (newer chips, about 4.8 TH/s at about 80 W) before you buy.",
+               "The Supra Hex 701 is a different board (same 4.2 TH/s, about 75 W) and has its own page.",
                "Stock comes and goes, so check the stock badge first."]),
+    "supra-hex-701": dict(
+        intro="The Supra Hex 701 is a six-chip BM1368 board sold by Project Hash. The shop states about 4.2 TH/s at about 75 W, around 17.9 J/TH. It is revision 701 of the Supra Hex design, not the Bitaxe 702 (which sellers state at about 90 W). It runs on 12 V through screw terminals and uses 80 mm fans.",
+        who="Someone who wants about 4.2 TH/s from a six-chip BM1368 board and is comparing the 701 against the Bitaxe 702 and the NerdQaxe++.",
+        check=["This is the Supra Hex 701, not the Bitaxe 702. The 702 is a different board with a higher stated wattage.",
+               "It needs a 12 V supply of 100 W or more, wired to screw terminals. Check whether a supply is included.",
+               "Compare the price per TH/s with the Bitaxe 702 and the NerdQaxe++ before you buy.",
+               "The hashrate and power figures are the seller's, not our measurements."]),
     "nerdaxe-gaia-copper-pro": dict(
         intro="The Nerdaxe Gaia Copper Pro is the Nerdaxe Gaia board (one Bitmain BM1373 chip) with a big Thermalright AXP60 copper cooler fitted at the factory. Bitaxe.de states about 3 TH/s at about 33 W, around 11 J/TH, up from about 2.6 TH/s on the regular Gaia. It has the same 1.9-inch color screen and runs NerdOS, the Nerdaxe version of the open AxeOS firmware.",
         who="Someone who wants the most hashrate from a single-chip desk miner without overclocking it themselves.",
@@ -840,7 +853,7 @@ NAV_SECTIONS = {"/miners/": ("/miners/", "/solo-miners/", "/pool-miners/", "/hea
 # Browse-by-type categories. Any miner can solo or pool mine; these say what each is best suited to. A miner can be in several.
 SOLO_SET = ["bitaxe-gamma", "bitaxe-gamma-duo", "bitaxe-gt-801", "nerdaxe-gamma", "nerdaxe-gaia", "nerdqaxe-pp",
             "braiins-bmm-101", "avalon-nano-3s", "hammer-bc04", "bitaxe-supra", "bitaxe-ultra",
-            "bitaxe-naja-duo", "bitforge-nano", "heatbit-bitair", "bitaxe-gamma-hex", "nerdoctaxe", "hammer-thor-p2", "hammer-bc08", "futurebit-apollo-iii", "bitcube", "nmqaxe-nexus", "nerdqx", "bitaxe-702", "nerdaxe-gaia-copper-pro", "bitaxe-touch", "hammer-thor-x1", "hammer-bc01", "gekko-terminus-a2x"]
+            "bitaxe-naja-duo", "bitforge-nano", "heatbit-bitair", "bitaxe-gamma-hex", "nerdoctaxe", "hammer-thor-p2", "hammer-bc08", "futurebit-apollo-iii", "bitcube", "nmqaxe-nexus", "nerdqx", "bitaxe-702", "supra-hex-701", "nerdaxe-gaia-copper-pro", "bitaxe-touch", "hammer-thor-x1", "hammer-bc01", "gekko-terminus-a2x"]
 POOL_SET = ["avalon-nano-3s", "hammer-bc04", "heatbit-canvas", "heatbit-trio", "avalon-mini-3", "heatbit-maxi", "avalon-q",
             "bitaxe-gamma-hex", "nerdoctaxe", "hammer-thor-p2", "hammer-bc08", "futurebit-apollo-iii", "gekko-kbox-22", "gekko-kbeast-50", "dcentral-stealthminer", "heatbit-bitwater", "nmqaxe-nexus"]
 HEAT_SET = ["avalon-nano-3s", "heatbit-canvas", "heatbit-trio", "avalon-mini-3", "heatbit-maxi", "avalon-q", "gekko-kbox-22", "gekko-kbeast-50", "dcentral-stealthminer"]
@@ -861,7 +874,7 @@ RADAR_BG = ('<svg class="radar-bg" viewBox="0 0 200 200" aria-hidden="true" focu
             '<circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="24"/>'
             '<path d="M100 0v200M0 100h200" stroke-opacity=".5"/></g><path class="radar-sweep" d="M100 100 L132.8 9.8 A96 96 0 0 1 178.6 45 Z" fill="#f7931a" fill-opacity=".8"/></svg>')
 CHIPS = {"bitaxe-supra": 1, "bitaxe-ultra": 1, "bitaxe-gamma": 1, "bitaxe-gamma-duo": 2, "bitaxe-gt-801": 2,
-         "nerdaxe-gamma": 1, "nerdaxe-gaia": 1, "nerdqaxe-pp": 4, "nerdoctaxe": 4, "nerdqx": 4, "dcentral-stealthminer": 4, "bitaxe-702": 6, "nerdaxe-gaia-copper-pro": 1}
+         "nerdaxe-gamma": 1, "nerdaxe-gaia": 1, "nerdqaxe-pp": 4, "nerdoctaxe": 4, "nerdqx": 4, "dcentral-stealthminer": 4, "bitaxe-702": 6, "supra-hex-701": 6, "nerdaxe-gaia-copper-pro": 1}
 SCREEN = {"nerdaxe-gamma", "nerdaxe-gaia", "nerdaxe-gaia-copper-pro", "bitaxe-touch", "hammer-thor-x1", "hammer-bc01", "gekko-terminus-a2x"}
 
 
@@ -904,6 +917,7 @@ MODEL_IMG = {
     "gekko-kbeast-50": (800, 480, "GekkoScience KBeast 50 TH/s Bitcoin miner and heater in a black mesh case"),
     "bitaxe-ultra": (481, 800, "Bitaxe Ultra 204 open-source Bitcoin miner board with fan and OLED screen"),
     "bitaxe-702": (657, 800, "Bitaxe Supra Hex 702 six-chip Bitcoin miner on its black stand"),
+    "supra-hex-701": (500, 500, "Bitaxe Supra Hex 701 six-chip Bitcoin miner on its black stand"),
     "nerdaxe-gaia-copper-pro": (733, 749, "Nerdaxe Gaia Copper Pro Bitcoin miner with copper heat pipes and a color screen"),
 }
 MODEL_IMG = {k: v for k, v in MODEL_IMG.items() if (SITE / "img" / "models" / f"{k}.webp").exists()}
@@ -958,9 +972,43 @@ def cheapest(offers):
     return min(offers, key=usd) if offers else None
 
 
+def model_hashrate_ths(mid_or_model):
+    """Catalog hashrate in TH/s. Accepts TH/s, GH/s, or a '650 GH/s' string. None if missing or not positive."""
+    m = MODELS.get(mid_or_model) if isinstance(mid_or_model, str) else (mid_or_model or {})
+    if not m:
+        return None
+
+    def _num(v):
+        try:
+            x = float(v)
+        except (TypeError, ValueError):
+            return None
+        return x if x > 0 else None
+
+    th = _num(m.get("hashrate_ths"))
+    if th:
+        return th
+    for key in ("hashrate_ghs", "ghs"):
+        gh = _num(m.get(key))
+        if gh:
+            return gh / 1000.0
+    raw = str(m.get("hashrate") or "").strip().lower().replace(",", "")
+    hit = re.match(r"([0-9]*\.?[0-9]+)\s*(gh/s|ghs|th/s|ths)\b", raw)
+    if hit:
+        n = _num(hit.group(1))
+        if n:
+            return n / 1000.0 if hit.group(2).startswith("gh") else n
+    return None
+
+
+def fmt_pth(v):
+    return f"{money(v)}/TH" if v is not None else "–"
+
+
 def jth(mid):
     m = MODELS[mid]
-    return m["watts"] / m["hashrate_ths"]
+    hr = model_hashrate_ths(m)
+    return m["watts"] / hr if hr else None
 
 
 def kwh_year(mid):
@@ -981,7 +1029,7 @@ def stats(mid):
         offers=offs, in_stock=ins, best=best, best_usd=cheapest(ins_usd),
         low_any=cheapest(offs), high_any=max([o for o in offs if usd(o) is not None], key=usd, default=None),
         sellers=len({o["seller"] for o in offs}), checked=max((o["checked_at"] for o in offs), default=latest["generated_at"]),
-        per_th=(usd(best) / MODELS[mid]["hashrate_ths"]) if best else None)
+        per_th=((usd(best) / model_hashrate_ths(mid)) if best and usd(best) is not None and model_hashrate_ths(mid) else None))
 
 
 def cat(mid):
@@ -1614,7 +1662,7 @@ def build_model_page(mid):
 <div class="model-head-copy">
 <h1>{esc(short)}</h1>
 {variant_switcher(mid)}
-<p class="meta">≈{m['hashrate_ths']:g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])} · checked {tag_time(st['checked'])}</p>
+<p class="meta">≈{(model_hashrate_ths(m) or m['hashrate_ths']):g} TH/s · ≈{m['watts']:,g} W{f" mining ({m['heat_watts']:,g} W total heat)" if m.get('heat_watts') else ""} · {esc(m['kind'] if home else m['chip'])}{f" · {fmt_pth(per_th)}" if per_th else " · –/TH"} · checked {tag_time(st['checked'])}</p>
 <p class="chips">{outlet_chip(mid)}{noise_chip(mid)}</p>{cat_tags(mid)}
 </div>
 <figure class="model-photo compact{"" if mid in MODEL_IMG else " placeholder"}">{model_img(mid, lazy=False)}</figure>
@@ -2762,7 +2810,10 @@ def miner_line(m):
     else:
         p = "no listings"
     mm = MODELS[m]
-    return f"- [{SHORT[m]}]({BASE}/models/{m}/): ≈{mm['hashrate_ths']:g} TH/s, ≈{mm['watts']:,g} W; {p}"
+    hr = model_hashrate_ths(mm)
+    hr_txt = f"≈{hr:g} TH/s" if hr else "hashrate n/a"
+    pth = f"{money(st['per_th'])} per TH/s" if st["per_th"] else "– per TH/s"
+    return f"- [{SHORT[m]}]({BASE}/models/{m}/): {hr_txt}, ≈{mm['watts']:,g} W; {p}; {pth}"
 
 
 def solo_llms():
@@ -3597,6 +3648,7 @@ PSU_SPECS = {
     "bitaxe-naja-duo": ("12V DC", "XT30", "Optional 12.4V 10A (124 W) supply", ""),
     "nerdqaxe-pp": ("12V DC", "XT30 (rated to 15 A)", "Optional 124 W supply", "Seller rates the 124 W supply for about 99 W continuous, fine at stock (about 70 W) but not for heavy overclocking."),
     "bitaxe-gamma-hex": ("12V DC", "6-pin (Molex 39-01-2060)", "Optional Mean Well 12V 21A (252 W) supply", ""),
+    "supra-hex-701": ("12V DC", "Screw terminals", "12 V supply of 100 W or more", "Project Hash states the miner draws about 75 W and uses screw terminals, not a barrel jack."),
     "avalon-nano-3s": ("USB-C PD (28V)", "USB-C", "28V 5A (140 W) adapter in the box", ""),
 }
 # Listings where the seller's own page says the supply is in the box, beyond what the config note shows (checked PSU_CHECKED).
@@ -5412,16 +5464,77 @@ run();
 </script>"""
 
 
+def models_az_rows(style):
+    """A-to-Z model cards with $/TH. style A/B/C only change how the figure is shown."""
+    live = sorted(LIVE_TRACKED, key=lambda m: SHORT[m].lower())
+    pths = [STATS[m]["per_th"] for m in live if STATS[m]["per_th"] is not None]
+    best_pth = min(pths) if pths else None
+    worst_pth = max(pths) if pths else None
+    rows = []
+    for m in live:
+        hr = model_hashrate_ths(m)
+        hr_txt = f"≈{hr:g} TH/s" if hr else "hashrate n/a"
+        price = f"from {money(show_price(m))}" if show_price(m) is not None else "sold out"
+        pth = STATS[m]["per_th"]
+        pth_txt = fmt_pth(pth)
+        price_n = show_price(m)
+        data = (f' data-name="{esc(SHORT[m].lower())}" data-price="{price_n if price_n is not None else ""}"'
+                f' data-pth="{pth if pth is not None else ""}"')
+        name = f'<a href="/models/{m}/">{esc(SHORT[m])}</a>'
+        meta = f'<span class="az-meta">{hr_txt} · {price}</span>'
+        if style == "B":
+            best = pth is not None and best_pth is not None and abs(pth - best_pth) < 0.005
+            chip = (f'<span class="pth-chip{" best" if best else ""}">{esc(pth_txt)}</span>'
+                    + ('<span class="pth-best">Best value</span>' if best else ""))
+            rows.append(f"<li{data}>{name}{meta}{chip}</li>")
+        elif style == "C":
+            if pth is not None and worst_pth:
+                width = max(8, round(100 * pth / worst_pth))
+                meter = (f'<span class="pth-meter" title="{esc(pth_txt)}, lower is better">'
+                         f'<span class="pth-meter-fill" style="width:{width}%"></span></span>'
+                         f'<b class="pth-meter-val">{esc(pth_txt)}</b>')
+            else:
+                meter = '<span class="pth-meter empty"></span><b class="pth-meter-val">–</b>'
+            rows.append(f'<li class="az-meter-row"{data}>{name}{meta}<span class="pth-meter-wrap">{meter}</span></li>')
+        else:
+            rows.append(f'<li{data}>{name}{meta}<span class="az-pth"><b>{esc(pth_txt)}</b></span></li>')
+    return "".join(rows)
+
+
+def models_az_toolbar(style):
+    note = "Price per TH/s is today's cheapest in-stock price divided by stated hashrate. Euro and CAD prices use the same USD conversion as the rest of the site. A dash means no in-stock price or no hashrate."
+    if style == "A":
+        return (f'<div class="az-toolbar"><p class="hint">{note} Lower is better.</p>'
+                '<div class="az-sort" role="group" aria-label="Sort models">'
+                '<button type="button" data-az-sort="az" aria-pressed="true">A to Z</button>'
+                '<button type="button" data-az-sort="price" aria-pressed="false">Price</button>'
+                '<button type="button" data-az-sort="pth" aria-pressed="false">$/TH</button>'
+                "</div></div>"
+                "<script>(function(){var list=document.getElementById('az-list');if(!list)return;"
+                "var btns=[].slice.call(document.querySelectorAll('[data-az-sort]'));"
+                "function num(el,k){var v=el.getAttribute(k);return v===''||v==null?Infinity:parseFloat(v);}"
+                "function sort(key){var items=[].slice.call(list.children);items.sort(function(a,b){"
+                "if(key==='az')return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));"
+                "var d=num(a,'data-'+key)-num(b,'data-'+key);return d||a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));});"
+                "items.forEach(function(li){list.appendChild(li);});"
+                "btns.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-az-sort')===key?'true':'false');});}"
+                "btns.forEach(function(b){b.addEventListener('click',function(){sort(b.getAttribute('data-az-sort'));});});"
+                "})();</script>")
+    if style == "B":
+        return f'<p class="hint">{note} The best-value chip marks the lowest in-stock $/TH.</p>'
+    return f'<p class="hint">{note} Longer bars cost more per TH/s.</p>'
+
+
 def build_indexes():
-    # /models/: A to Z
-    rows = "".join(f'<li><a href="/models/{m}/">{esc(SHORT[m])}</a> <span>≈{MODELS[m]["hashrate_ths"]:g} TH/s · '
-                   + (f'from {money(show_price(m))}' if show_price(m) is not None else "sold out") + "</span></li>"
-                   for m in sorted(LIVE_TRACKED, key=lambda m: SHORT[m].lower()))
+    # /models/: A to Z, with $/TH in one of three owner-review styles (PRICE_TH_STYLE, default A)
+    style = PRICE_TH_STYLE
     older = " · ".join(f'<a href="/models/{m}/">{esc(SHORT[m])}</a>' for m in TRACKED if m in NOINDEX_MODELS)
-    body = f"""<article><header class="hero"><h1>Every model, A to Z</h1>
-<p class="lede">Want filters and photos? Use <a href="/miners/">All miners</a>.</p></header>
-<ul class="az">{rows}</ul>{f'<p class="older">Older models: {older}</p>' if older else ""}</article>"""
-    layout("/models/", "All home Bitcoin miner models A to Z | Bitaxe Radar", f"An A to Z list of the {N_MODELS} home Bitcoin miners Bitaxe Radar tracks, with today's lowest price.",
+    list_cls = {"A": "az az-style-a", "B": "az az-style-b", "C": "az az-style-c"}[style]
+    body = f"""<article class="models-az" data-pth-style="{style}"><header class="hero"><h1>Every model, A to Z</h1>
+<p class="lede">Want filters and photos? Use <a href="/miners/">All miners</a>. Each model shows today's price per TH/s.</p></header>
+{models_az_toolbar(style)}
+<ul class="{list_cls}" id="az-list">{models_az_rows(style)}</ul>{f'<p class="older">Older models: {older}</p>' if older else ""}</article>"""
+    layout("/models/", "All home Bitcoin miner models A to Z | Bitaxe Radar", f"An A to Z list of the {N_MODELS} home Bitcoin miners Bitaxe Radar tracks, with today's lowest price and price per TH/s.",
            body, crumbs=[("Home", "/"), ("All miners", "/miners/"), ("Models A to Z", "/models/")])
     # /sellers/
     shops, shop_ids = [], []

@@ -165,6 +165,29 @@
       <g:custom_label_0>miner</g:custom_label_0>
     </item>
     <item>
+      <g:id>bitaxe-supra-hex-701-4-2th</g:id>
+      <g:title>Bitaxe Supra Hex 701 4.2 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-supra-hex-701-4-2th/</g:link>
+      <g:image_link>https://projecthash.net/images/merchant/bitaxe-supra-hex-701/1.jpg</g:image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>203.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+      <g:shipping>
+        <g:country>US</g:country>
+        <g:price>59.00 USD</g:price>
+      </g:shipping>
+    </item>
+    <item>
+      <g:id>bitaxe-ultra-hex-3th</g:id>
+      <g:title>Bitaxe Ultra Hex 3 TH/s</g:title>
+      <g:link>https://projecthash.net/miners/bitaxe-ultra-hex-3th/</g:link>
+      <g:availability>in_stock</g:availability>
+      <g:price>281.00 USD</g:price>
+      <g:product_type>ASIC miners</g:product_type>
+      <g:custom_label_0>miner</g:custom_label_0>
+    </item>
+    <item>
       <g:id>hammer-miner-hammer-pocket-p1-1-2th</g:id>
       <g:title>Hammer Pocket P1 1.2 TH/s</g:title>
       <g:link>https://projecthash.net/miners/hammer-miner-hammer-pocket-p1-1-2th/</g:link>
