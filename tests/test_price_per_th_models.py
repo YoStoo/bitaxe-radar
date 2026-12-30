@@ -36,6 +36,23 @@ class PricePerThModels(unittest.TestCase):
         self.assertIn('data-az-sort="pth"', html)
         self.assertIn("/TH", html)
 
+    def test_sort_script_binds_after_the_list_exists(self):
+        """The live bug: the sort IIFE ran while parsing, before #az-list existed, and returned without binding clicks."""
+        html = read("/models/")
+        m = re.search(r"<script>(\(function\(\)\{.*?data-az-sort.*?)</script>", html, re.S)
+        self.assertIsNotNone(m, "models page is missing the sort script")
+        script = m.group(1)
+        self.assertIn("addEventListener('click'", script)
+        waits_for_dom = "DOMContentLoaded" in script or "document.readyState" in script
+        list_at = html.find('id="az-list"')
+        self.assertGreater(list_at, 0)
+        self.assertTrue(
+            waits_for_dom or m.start() > list_at,
+            "sort script looks up #az-list before that element is parsed, so clicks never bind",
+        )
+        # Empty price / $/TH values must sort last (Infinity), matching the dash rows.
+        self.assertIn("Infinity", script)
+
     def test_each_live_model_shows_in_stock_usd_over_hashrate(self):
         html = read("/models/")
         llms = (SITE / "llms.txt").read_text()
