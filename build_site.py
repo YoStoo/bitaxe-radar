@@ -98,6 +98,11 @@ FEEDBACK_SCRIPT = '<script src="/feedback.js" defer></script>\n'
 PRICE_TH_STYLE = (os.environ.get("PRICE_TH_STYLE") or "A").strip().upper()
 if PRICE_TH_STYLE not in ("A", "B", "C"):
     PRICE_TH_STYLE = "A"
+# Shop-page sortable headers. A is the default. Rebuild with SHOP_SORT_STYLE=B or C to preview the other two.
+SHOP_SORT_STYLE = (os.environ.get("SHOP_SORT_STYLE") or "A").strip().upper()
+if SHOP_SORT_STYLE not in ("A", "B", "C"):
+    SHOP_SORT_STYLE = "A"
+STOCK_SORT_RANK = {"in_stock": 0, "preorder": 1, "backorder": 2, "out_of_stock": 3, "unknown": 4}
 # Apply a saved light theme before first paint so returning visitors never flash dark.
 THEME_BOOT = ('<script>(function(){try{var t=localStorage.getItem("radar-theme");'
               'document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");}'
@@ -5732,6 +5737,66 @@ def shop_fact_rows(sid):
     return rows
 
 
+def shop_sort_header(key, label, style, numeric=False):
+    """One sortable column header: a real button, aria-sort, and a style-specific indicator."""
+    cls = ' class="num"' if numeric else ""
+    if style == "C":
+        ind = '<span class="shop-sort-ind" aria-hidden="true"></span>'
+    else:
+        ind = '<span class="shop-sort-ind" aria-hidden="true">↕</span>'
+    return (f'<th{cls} aria-sort="none">'
+            f'<button type="button" class="shop-sort" data-shop-sort="{esc(key)}">{esc(label)}{ind}</button></th>')
+
+
+def shop_offers_table(rows):
+    style = SHOP_SORT_STYLE
+    head = (shop_sort_header("miner", "Miner", style)
+            + shop_sort_header("price", "Price", style, numeric=True)
+            + shop_sort_header("stock", "Stock", style)
+            + '<th><span class="sr">Buy</span></th>')
+    script = (
+        "<script>(function(){function bind(){"
+        "var table=document.getElementById('shop-offers');if(!table)return;"
+        "var body=table.tBodies[0];if(!body)return;"
+        "var state={key:null,dir:1};"
+        "function val(row,key){"
+        "if(key==='miner')return row.getAttribute('data-miner')||'';"
+        "if(key==='stock'){var s=parseFloat(row.getAttribute('data-stock'));return isNaN(s)?9:s;}"
+        "var p=row.getAttribute('data-price');return p===''||p==null?null:parseFloat(p);}"
+        "function cmp(a,b){"
+        "var av=val(a,state.key),bv=val(b,state.key);"
+        "if(state.key==='price'){"
+        "if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return -1;"
+        "return (av-bv)*state.dir;}"
+        "if(state.key==='miner'){var d=String(av).localeCompare(String(bv));return d*state.dir;}"
+        "var ds=(av-bv)*state.dir;if(ds)return ds;"
+        "var ap=val(a,'price'),bp=val(b,'price');"
+        "if(ap==null&&bp==null)return 0;if(ap==null)return 1;if(bp==null)return -1;return ap-bp;}"
+        "function paint(){"
+        "[].forEach.call(table.tHead.rows[0].cells,function(th){"
+        "var btn=th.querySelector('[data-shop-sort]');if(!btn)return;"
+        "var key=btn.getAttribute('data-shop-sort');"
+        "var on=state.key===key;"
+        "th.setAttribute('aria-sort',!on?'none':(state.dir>0?'ascending':'descending'));"
+        "btn.classList.toggle('is-active',on);"
+        "var ind=btn.querySelector('.shop-sort-ind');if(!ind)return;"
+        "if(!on){ind.textContent=table.getAttribute('data-sort-style')==='C'?'':'↕';return;}"
+        "if(table.getAttribute('data-sort-style')==='C'){"
+        "ind.textContent=key==='miner'?(state.dir>0?'A to Z':'Z to A'):key==='price'?(state.dir>0?'Low to high':'High to low'):(state.dir>0?'In stock first':'Out of stock first');"
+        "}else{ind.textContent=state.dir>0?'▲':'▼';}});}"
+        "function sortBy(key){"
+        "if(state.key===key)state.dir=-state.dir;else{state.key=key;state.dir=1;}"
+        "var rows=[].slice.call(body.rows);rows.sort(cmp);rows.forEach(function(r){body.appendChild(r);});paint();}"
+        "[].forEach.call(table.querySelectorAll('[data-shop-sort]'),function(btn){"
+        "btn.addEventListener('click',function(){sortBy(btn.getAttribute('data-shop-sort'));});});"
+        "paint();}"
+        "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();"
+        "})();</script>"
+    )
+    return (f'<div class="tablewrap"><table class="offers shop-offers" id="shop-offers" data-sort-style="{style}">'
+            f'<thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>{script}')
+
+
 def build_shop_pages():
     """ /shops/ directory and one /shops/<slug>/ page per tracked shop. """
     cards = []
@@ -5762,15 +5827,17 @@ def build_shop_pages():
         for o in offs:
             cur = money(o["price"], o["currency"])
             approx = f'<div class="cfg">≈ {money(usd(o))}</div>' if o["currency"] != "USD" and usd(o) is not None else ""
+            price_key = "" if usd(o) is None else f"{usd(o):.4f}"
             rows.append(
-                f'<tr><td><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>'
+                f'<tr data-miner="{esc(SHORT[o["model"]].lower())}" data-price="{esc(price_key)}" '
+                f'data-stock="{STOCK_SORT_RANK.get(o["stock_status"], 9)}">'
+                f'<td><a href="/models/{o["model"]}/">{esc(SHORT[o["model"]])}</a></td>'
                 f'<td class="num">{cur}{approx}<div class="ship-note">{esc(o.get("shipping_fee") or UX.shipping_note(sid))}</div></td>'
                 f'<td>{badge(o["stock_status"])}</td>'
                 f'<td class="buy-cell">{offer_link(o, "Buy")}</td></tr>'
             )
         if rows:
-            tbl = ('<div class="tablewrap"><table class="offers"><thead><tr><th>Miner</th><th class="num">Price</th><th>Stock</th>'
-                   f'<th><span class="sr">Buy</span></th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+            tbl = shop_offers_table(rows)
         else:
             tbl = "<p>No tracked miners are listed at this shop right now.</p>"
         seller_more = (f'<p><a href="/sellers/{sid}/">Price log and rank versus other shops →</a></p>'

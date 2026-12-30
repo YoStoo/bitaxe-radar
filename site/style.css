@@ -195,9 +195,33 @@ tr.best{background:rgba(52,211,153,.06)}
 tr.best td:first-child{box-shadow:inset 3px 0 0 var(--good)}
 .tag-best{display:inline-block;background:var(--good);color:#04150d;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;margin-left:8px;text-transform:uppercase;letter-spacing:.04em;vertical-align:1px}
 table.cmp th[scope=row],article table th[scope=row]{color:var(--muted);font-weight:600;font-size:13.5px;text-transform:none;letter-spacing:0;white-space:normal;background:transparent}
+/* Shop miner tables: sortable headers. Style A is the default; B and C are owner-review variants. */
+table.shop-offers th .shop-sort{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;box-shadow:none}
+table.shop-offers th .shop-sort:hover,table.shop-offers th .shop-sort:active{background:transparent;transform:none;color:var(--text)}
+table.shop-offers th .shop-sort:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+table.shop-offers .shop-sort-ind{font-size:11px;color:var(--faint);font-weight:800}
+table.shop-offers[data-sort-style="A"] th[aria-sort="ascending"] .shop-sort,
+table.shop-offers[data-sort-style="A"] th[aria-sort="descending"] .shop-sort{color:var(--text)}
+table.shop-offers[data-sort-style="A"] th[aria-sort="ascending"] .shop-sort-ind,
+table.shop-offers[data-sort-style="A"] th[aria-sort="descending"] .shop-sort-ind{color:var(--accent-text)}
+table.shop-offers[data-sort-style="B"] th .shop-sort{min-height:30px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--muted)}
+table.shop-offers[data-sort-style="B"] th .shop-sort:hover{background:var(--panel2);color:var(--text)}
+table.shop-offers[data-sort-style="B"] th[aria-sort="ascending"] .shop-sort,
+table.shop-offers[data-sort-style="B"] th[aria-sort="descending"] .shop-sort{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+table.shop-offers[data-sort-style="B"] th[aria-sort="ascending"] .shop-sort-ind,
+table.shop-offers[data-sort-style="B"] th[aria-sort="descending"] .shop-sort-ind{color:var(--accent-ink)}
+table.shop-offers[data-sort-style="C"] th .shop-sort{flex-direction:column;align-items:flex-start;gap:2px;white-space:normal}
+table.shop-offers[data-sort-style="C"] th.num .shop-sort{align-items:flex-end}
+table.shop-offers[data-sort-style="C"] .shop-sort-ind{min-height:14px;font-size:10px;letter-spacing:.02em;text-transform:none;color:var(--accent-text);font-weight:700}
+table.shop-offers[data-sort-style="C"] th[aria-sort="ascending"] .shop-sort,
+table.shop-offers[data-sort-style="C"] th[aria-sort="descending"] .shop-sort{box-shadow:inset 0 -2px 0 var(--accent)}
 /* price tables become stacked rows on phones */
 @media (max-width:700px){
   table.offers thead{display:none}
+  table.shop-offers thead{display:block}
+  table.shop-offers thead tr{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  table.shop-offers thead th{display:block;padding:0;border:0;background:transparent}
+  table.shop-offers thead th:last-child{display:none}
   table.offers,table.offers tbody,table.offers tr,table.offers td{display:block;width:100%}
   table.offers tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 14px;border-bottom:1px solid var(--line)}
   table.offers tr:last-child{border-bottom:0}
