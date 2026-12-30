@@ -18,7 +18,7 @@ NOISE_QUIET_MAX = 45
 # are live on the site. Single-model pages get a hashrate badge, not a switcher.
 VARIANT_FAMILIES = [
     ("Bitaxe Gamma", ["bitaxe-gamma", "bitaxe-gamma-duo", "bitaxe-gt-801", "bitaxe-gamma-hex"]),
-    ("Bitaxe Supra", ["bitaxe-supra", "bitaxe-702"]),
+    ("Bitaxe Supra", ["bitaxe-supra", "supra-hex-701", "bitaxe-702"]),
     ("Nerdaxe", ["nerdaxe-gamma", "nerdaxe-gaia", "nerdaxe-gaia-copper-pro"]),
     ("NerdQaxe", ["nerdqaxe-pp", "nerdqx", "nerdoctaxe"]),
     ("Avalon", ["avalon-nano-3s", "avalon-mini-3", "avalon-q"]),
@@ -113,7 +113,7 @@ def psu_note(mid, psu_specs, model=None, short=False):
 def setup_note(mid, axeos_ids=()):
     if mid == "heatbit-bitwater":
         return "Follow the maker's water-heater install steps"
-    if mid in axeos_ids or mid.startswith(("bitaxe-", "nerdaxe-", "nerdq", "nerdoctaxe", "nmqaxe")):
+    if mid in axeos_ids or mid.startswith(("bitaxe-", "nerdaxe-", "nerdq", "nerdoctaxe", "nmqaxe", "supra-hex")):
         return "Wi-Fi web UI setup"
     return "Wi-Fi setup, then paste your Bitcoin address"
 

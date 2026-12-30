@@ -1,4 +1,4 @@
-var AFFILIATE = { powermining: "ref=bitaxeradar", bitaxede: "ref=bitaxeradar", solosatoshi: "aff/8840/", altair: "aff/226/" };
+var AFFILIATE = { powermining: "ref=bitaxeradar", bitaxede: "ref=bitaxeradar", solosatoshi: "aff/8840/", altair: "aff/226/", projecthash: "ref=bitaxe-radar-b6c" };
 // Altair /aff/226/ returns HTTP 520 on these URLs (checked Dec 27, 2026). Keep the clean shop URL
 // and do not mark the link as affiliate. Match with or without a trailing slash.
 // build_site.py, newsletter.py, send_alerts.py and ask-api.js all read this list.

@@ -55,6 +55,7 @@ class Matching(unittest.TestCase):
         self.assertIn(sa.POSTAL, h); self.assertIn("Unsubscribe", h); self.assertIn("VAT", t)
     def test_affiliate_map_parsed_from_app_js(self):
         self.assertEqual(sa.load_affiliates(ROOT / "site/app.js").get("powermining"), "ref=bitaxeradar")
+        self.assertEqual(sa.load_affiliates(ROOT / "site/app.js").get("projecthash"), "ref=bitaxe-radar-b6c")
 
 class Mock(BaseHTTPRequestHandler):
     log = []

@@ -42,7 +42,7 @@ class ShopPages(unittest.TestCase):
         self.assertNotIn("lifetime warranty", page.lower())
         self.assertIn("Solo Satoshi — Shipping, Returns &amp; Live Miner Prices | Bitaxe Radar", page)
 
-    def test_project_hash_page_uses_verified_facts_and_plain_links(self):
+    def test_project_hash_page_uses_verified_facts_and_affiliate_links(self):
         page = read("/shops/project-hash/")
         self.assertIn("<h1>Project Hash</h1>", page)
         self.assertIn("Not stated", page)  # ships-from was not published
@@ -50,14 +50,14 @@ class ShopPages(unittest.TestCase):
         self.assertIn("Final once the order is processed", page)
         self.assertIn("card, bank transfer, or crypto", page)
         article = page.split("<article>", 1)[1].split("</article>", 1)[0]
-        self.assertNotIn("affiliate", article.lower())
-        self.assertNotIn('class="aff"', article)
+        self.assertIn("affiliate", article.lower())
+        self.assertIn('class="aff"', article)
         self.assertIn('data-shop="projecthash"', page)
-        self.assertIn('data-aff="0"', page)
+        self.assertIn('data-aff="1"', page)
         offers = [o for o in LATEST["offers"] if o["seller"] == "projecthash"]
         self.assertTrue(offers)
         gamma = next(o for o in offers if o["model"] == "bitaxe-gamma")
-        self.assertIn(gamma["url"], page)
+        self.assertIn(gamma["url"] + "?ref=bitaxe-radar-b6c", page)
         if gamma.get("shipping_fee"):
             self.assertIn(gamma["shipping_fee"], page)
 

@@ -46,6 +46,7 @@ class AskData(unittest.TestCase):
         cfg, _ = json.JSONDecoder().raw_decode(html[i:])
         self.assertIn("affiliate", cfg)
         self.assertEqual(cfg["affiliate"].get("solosatoshi"), "aff/8840/")
+        self.assertEqual(cfg["affiliate"].get("projecthash"), "ref=bitaxe-radar-b6c")
 
 
 class AskWorkerConfig(unittest.TestCase):

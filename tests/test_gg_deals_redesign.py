@@ -110,7 +110,11 @@ class ModelPageRedesign(unittest.TestCase):
             self.assertIn("Shop info", row)
             self.assertRegex(row, r'href="/shops/[a-z0-9-]+/"')
         sold = [r for r in rows if "Sold out" in r or "Backorder" in r or "Pre-order" in r]
-        self.assertTrue(sold, "sold-out or delayed rows should be labelled, not look buyable")
+        delayed = [o for o in offers if o["stock_status"] != "in_stock"]
+        if delayed:
+            self.assertTrue(sold, "sold-out or delayed rows should be labelled, not look buyable")
+        else:
+            self.assertFalse(sold)
 
     def test_historical_lows_use_logged_prices_only(self):
         h = read("/models/bitaxe-gamma/")

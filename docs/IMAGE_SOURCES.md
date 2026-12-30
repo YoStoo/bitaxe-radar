@@ -88,6 +88,7 @@ Same rules. Backgrounds removed with an open-source cut-out model (rembg, isnet-
 | nerdqx.webp | NerdQX 8 TH/s | Bitcoin Merch (Shopify `.js`, **second** image) | Bitcoin Merch® - NerdQX 8TH/s Home Miner w/ Power Supply | https://cdn.shopify.com/s/files/1/2609/9556/files/WhatsAppImage2026-07-27at21.08.42.jpg?v=1785953244 |
 | gekko-kbeast-50.webp | GekkoScience KBeast 50 | Bitcoin Merch (Shopify `.js`, second image, black background) | Bitcoin Merch® - GekkoScience KBeast 50+TH/s Bitcoin Miner & Heater | https://cdn.shopify.com/s/files/1/2609/9556/files/kbeast.jpg?v=1790372727 |
 | bitaxe-702.webp | Bitaxe 702 (Supra Hex) | Bitaxe.de (product page `og:image`) | Bitaxe Supra Hex 702 kaufen, 4.2 TH/s | https://bitaxe.de/images/products/bitaxe-702-2.webp?v=1789635220 |
+| supra-hex-701.webp | Supra Hex 701 | Project Hash (Google Merchant `g:image_link`) | Bitaxe Supra Hex 701 4.2 TH/s | https://projecthash.net/images/merchant/bitaxe-supra-hex-701/1.jpg |
 | nerdaxe-gaia-copper-pro.webp | Nerdaxe Gaia Copper Pro | Bitaxe.de (product page `og:image`) | Nerdaxe Gaia Copper Pro kaufen, 3 TH/s | https://bitaxe.de/images/products/nerdaxe-gaia-pro-bitcoin-miner.webp?v=1790596864 |
 | bitaxe-ultra.webp | Bitaxe Ultra 204 (BM1366) | The maker's open-source repo, bitaxeorg/bitaxeUltra (CERN-OHL-S-2.0), README photo | "bitaxeUltra assembled" | https://raw.githubusercontent.com/bitaxeorg/bitaxeUltra/HEAD/doc/bitaxe_204.jpg |
 

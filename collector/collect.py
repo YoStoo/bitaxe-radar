@@ -97,6 +97,9 @@ MODELS = {
     # added 2026-10-29: six-chip BM1368 Bitaxe (Supra Hex 702) and the new Gaia Copper Pro (pre-order, ships from Nov 7, 2026), both at Bitaxe.de
     "bitaxe-702":       {"name": "Bitaxe 702 (Supra Hex)", "category": "board", "chip": "6x BM1368", "hashrate_ths": 4.2, "watts": 90,
                          "note": "Seller-stated ~4.2 TH/s at ~90 W (about 21.4 J/TH), older BM1368 chip generation"},
+    # added 2026-12-30: Project Hash sells the Supra Hex 701, a different board from the Bitaxe 702 (same 4.2 TH/s, 75 W vs 90 W)
+    "supra-hex-701":    {"name": "Supra Hex 701", "category": "board", "chip": "6x BM1368", "hashrate_ths": 4.2, "watts": 75,
+                         "note": "Seller-stated ~4.2 TH/s at ~75 W (about 17.9 J/TH); Supra Hex revision 701, not the Bitaxe 702"},
     "nerdaxe-gaia-copper-pro": {"name": "Nerdaxe Gaia Copper Pro", "category": "board", "chip": "BM1373", "hashrate_ths": 3.0, "watts": 33,
                          "note": "Seller-stated ~3 TH/s at ~33 W (about 11 J/TH) from the factory, Gaia board with an AXP60 copper cooler"},
     # added 2026-11-04: GekkoScience room heater miner (same maker as KBox 22), tracked at Bitcoin Merch
@@ -147,7 +150,7 @@ SELLERS = {
                      "affiliate": "Applied Oct 21; not yet approved - plain links only"},
     "projecthash":  {"name": "Project Hash", "url": "https://projecthash.net", "currency": "USD",
                      "method": "Google Merchant XML feed (price, stock, per-country shipping)",
-                     "affiliate": "Applying for 3% affiliate program; plain links only until approved"},
+                     "affiliate": "Affiliate program approved; links use ?ref=bitaxe-radar-b6c (3% commission, 60-day window)"},
 }
 
 # Explicit product mapping (seller -> model -> identifier). No fuzzy matching, so no mis-matches.
@@ -257,7 +260,7 @@ PROJECTHASH = {
     "hammer-bc01":          "hammer-miner-hammer-bc01-1-5th",
     "hammer-bc04":          "hammer-miner-hammer-bc04-6th",
     "nerdqx":               "nerdminer-nerdqx-8th",
-    "bitaxe-702":           "bitaxe-supra-hex-701-4-2th",    # Supra Hex 701/702 are board revisions of the same six-chip BM1368 design
+    "supra-hex-701":        "bitaxe-supra-hex-701-4-2th",    # Supra Hex 701 is a different board from the Bitaxe 702
 }
 # Title words that must appear for a Project Hash listing to attach. Accessories, parts, hydro boards,
 # Full Node bundles, Turbo Touch, and neighbouring models never match these.
@@ -284,7 +287,7 @@ PROJECTHASH_TITLE_MUST = {
     "hammer-bc01": ["bc01"],
     "hammer-bc04": ["bc04"],
     "nerdqx": ["nerdqx"],
-    "bitaxe-702": ["supra hex"],
+    "supra-hex-701": ["supra hex", "701"],
 }
 PROJECTHASH_TITLE_NOT = {
     "bitaxe-supra": ["hex"],
@@ -297,7 +300,7 @@ PROJECTHASH_TITLE_NOT = {
     "nerdoctaxe": ["hydro", "12 th"],
     "futurebit-apollo-iii": ["full node", "apollo ii "],
     "hammer-bc08": ["hydro"],
-    "bitaxe-702": ["ultra hex", "gamma hex"],
+    "supra-hex-701": ["702", "ultra hex", "gamma hex"],
 }
 PROJECTHASH_SKIP_TYPES = ("mining parts", "mining infrastructure")
 G_NS = {"g": "http://base.google.com/ns/1.0"}
@@ -1027,8 +1030,6 @@ def collect_projecthash(ts, xml_text=None):
             continue
         ship = merchant_shipping_note(item.get("shipping"))
         cfg = "Price from the shop's Google Merchant feed; shipping extra"
-        if model == "bitaxe-702":
-            cfg += "; listing is the Supra Hex 701 revision of the same six-chip BM1368 board"
         if model == "futurebit-apollo-iii":
             cfg += "; miner-only Standard version at the 12 TH/s Eco rating"
         if model == "bitaxe-gamma":

@@ -268,6 +268,14 @@
       "watts": 90,
       "note": "Seller-stated ~4.2 TH/s at ~90 W (about 21.4 J/TH), older BM1368 chip generation"
     },
+    "supra-hex-701": {
+      "name": "Supra Hex 701",
+      "category": "board",
+      "chip": "6x BM1368",
+      "hashrate_ths": 4.2,
+      "watts": 75,
+      "note": "Seller-stated ~4.2 TH/s at ~75 W (about 17.9 J/TH); Supra Hex revision 701, not the Bitaxe 702"
+    },
     "nerdaxe-gaia-copper-pro": {
       "name": "Nerdaxe Gaia Copper Pro",
       "category": "board",
@@ -405,7 +413,7 @@
       "url": "https://projecthash.net",
       "currency": "USD",
       "method": "Google Merchant XML feed (price, stock, per-country shipping)",
-      "affiliate": "Applying for 3% affiliate program; plain links only until approved"
+      "affiliate": "Affiliate program approved; links use ?ref=bitaxe-radar-b6c (3% commission, 60-day window)"
     }
   },
   "offers": [
@@ -2025,16 +2033,16 @@
       "price_usd_approx": 289.0
     },
     {
-      "id": "projecthash:bitaxe-702",
+      "id": "projecthash:supra-hex-701",
       "seller": "projecthash",
-      "model": "bitaxe-702",
+      "model": "supra-hex-701",
       "title": "Bitaxe Supra Hex 701 4.2 TH/s",
       "url": "https://projecthash.net/miners/bitaxe-supra-hex-701-4-2th/",
       "price": 203.0,
       "currency": "USD",
       "stock_status": "in_stock",
       "in_stock": true,
-      "config": "Price from the shop's Google Merchant feed; shipping extra; listing is the Supra Hex 701 revision of the same six-chip BM1368 board",
+      "config": "Price from the shop's Google Merchant feed; shipping extra",
       "checked_at": "2026-12-30T06:26:54Z",
       "source_url": "https://projecthash.net/feeds/google-merchant.xml",
       "stale": false,
