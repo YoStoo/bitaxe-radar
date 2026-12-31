@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T06:28:49Z",
-  "date_et": "2026-12-30",
+  "updated_at": "2026-12-31T06:23:37Z",
+  "date_et": "2026-12-31",
   "formula": {
     "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
     "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
@@ -32,8 +32,8 @@
     "altair": {
       "ok": true,
       "method": "woo-store-api-popularity",
-      "products": 147,
-      "matched": 10,
+      "products": 148,
+      "matched": 11,
       "error": null
     },
     "dtv": {
@@ -97,9 +97,9 @@
     "ok": true,
     "reason": null,
     "days": 30,
-    "total": 17,
-    "from": "2026-12-01",
-    "to": "2026-12-30"
+    "total": 26,
+    "from": "2026-12-02",
+    "to": "2026-12-31"
   },
   "ranked": [
     "avalon-nano-3s",
@@ -109,30 +109,31 @@
     "heatbit-bitair",
     "bitaxe-gt-801",
     "avalon-q",
+    "hammer-bc01",
     "nerdoctaxe",
     "bitaxe-supra",
     "bitforge-nano",
-    "hammer-bc01",
-    "bitaxe-naja-duo",
     "bitaxe-gamma-duo",
+    "bitaxe-naja-duo",
     "hammer-thor-p2",
-    "futurebit-apollo-iii",
-    "hammer-bc08",
     "bitaxe-gamma-hex",
     "bitaxe-ultra",
+    "hammer-bc08",
     "hammer-thor-x1",
+    "hammer-bc04",
     "gekko-kbox-22",
+    "futurebit-apollo-iii",
     "nmqaxe-nexus",
     "dcentral-stealthminer",
     "gekko-terminus-a2x",
-    "bitaxe-702",
     "braiins-bmm-101",
     "nerdqx",
-    "hammer-bc04",
     "nerdaxe-gaia",
     "bitaxe-touch",
     "nerdaxe-gamma",
+    "bitaxe-702",
     "gekko-kbeast-50",
+    "supra-hex-701",
     "bitcube",
     "heatbit-bitwater",
     "heatbit-canvas",
@@ -179,10 +180,10 @@
       }
     },
     "bitaxe-gamma": {
-      "score": 101,
+      "score": 105,
       "best_selling": 40,
-      "clicks": 6,
-      "click_count": 3,
+      "clicks": 10,
+      "click_count": 5,
       "stocking": 55,
       "shops_in_stock": 4,
       "sellers": 5,
@@ -200,10 +201,10 @@
       }
     },
     "bitaxe-gamma-duo": {
-      "score": 51,
+      "score": 53,
       "best_selling": 22,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 2,
+      "click_count": 1,
       "stocking": 29,
       "shops_in_stock": 2,
       "sellers": 3,
@@ -315,8 +316,8 @@
       }
     },
     "avalon-mini-3": {
-      "score": 89,
-      "best_selling": 47,
+      "score": 88,
+      "best_selling": 46,
       "clicks": 0,
       "click_count": 0,
       "stocking": 42,
@@ -329,9 +330,9 @@
           "points": 10
         },
         "altair": {
-          "catalog_rank": 43,
-          "mapped_rank": 3,
-          "points": 18
+          "catalog_rank": 44,
+          "mapped_rank": 4,
+          "points": 17
         },
         "dcentral": {
           "catalog_rank": 495,
@@ -341,10 +342,10 @@
       }
     },
     "avalon-q": {
-      "score": 71,
+      "score": 73,
       "best_selling": 32,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 2,
+      "click_count": 1,
       "stocking": 39,
       "shops_in_stock": 3,
       "sellers": 3,
@@ -402,14 +403,20 @@
       "ranks": {}
     },
     "hammer-bc04": {
-      "score": 22,
-      "best_selling": 0,
+      "score": 40,
+      "best_selling": 18,
       "clicks": 6,
       "click_count": 3,
       "stocking": 16,
       "shops_in_stock": 1,
       "sellers": 2,
-      "ranks": {}
+      "ranks": {
+        "altair": {
+          "catalog_rank": 40,
+          "mapped_rank": 3,
+          "points": 18
+        }
+      }
     },
     "bitaxe-gamma-hex": {
       "score": 43,
@@ -421,7 +428,7 @@
       "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 114,
+          "catalog_rank": 112,
           "mapped_rank": 9,
           "points": 12
         },
@@ -496,8 +503,8 @@
       }
     },
     "heatbit-bitair": {
-      "score": 86,
-      "best_selling": 34,
+      "score": 85,
+      "best_selling": 33,
       "clicks": 0,
       "click_count": 0,
       "stocking": 52,
@@ -515,19 +522,19 @@
           "points": 11
         },
         "altair": {
-          "catalog_rank": 87,
-          "mapped_rank": 9,
-          "points": 12
+          "catalog_rank": 88,
+          "mapped_rank": 10,
+          "points": 11
         }
       }
     },
     "futurebit-apollo-iii": {
-      "score": 46,
+      "score": 36,
       "best_selling": 20,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 26,
-      "shops_in_stock": 2,
+      "stocking": 16,
+      "shops_in_stock": 1,
       "sellers": 2,
       "ranks": {
         "futurebit": {
@@ -538,8 +545,8 @@
       }
     },
     "hammer-thor-p2": {
-      "score": 49,
-      "best_selling": 20,
+      "score": 48,
+      "best_selling": 19,
       "clicks": 0,
       "click_count": 0,
       "stocking": 29,
@@ -552,15 +559,15 @@
           "points": 3
         },
         "altair": {
-          "catalog_rank": 47,
-          "mapped_rank": 4,
-          "points": 17
+          "catalog_rank": 48,
+          "mapped_rank": 5,
+          "points": 16
         }
       }
     },
     "hammer-bc08": {
-      "score": 44,
-      "best_selling": 16,
+      "score": 43,
+      "best_selling": 15,
       "clicks": 2,
       "click_count": 1,
       "stocking": 26,
@@ -568,15 +575,15 @@
       "sellers": 2,
       "ranks": {
         "altair": {
-          "catalog_rank": 67,
-          "mapped_rank": 5,
-          "points": 16
+          "catalog_rank": 68,
+          "mapped_rank": 6,
+          "points": 15
         }
       }
     },
     "gekko-kbox-22": {
-      "score": 40,
-      "best_selling": 24,
+      "score": 39,
+      "best_selling": 23,
       "clicks": 0,
       "click_count": 0,
       "stocking": 16,
@@ -584,14 +591,14 @@
       "sellers": 2,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 150,
+          "catalog_rank": 151,
           "mapped_rank": 12,
           "points": 9
         },
         "altair": {
-          "catalog_rank": 79,
-          "mapped_rank": 6,
-          "points": 15
+          "catalog_rank": 80,
+          "mapped_rank": 7,
+          "points": 14
         }
       }
     },
@@ -612,10 +619,10 @@
       }
     },
     "bitcube": {
-      "score": 3,
+      "score": 5,
       "best_selling": 0,
-      "clicks": 0,
-      "click_count": 0,
+      "clicks": 2,
+      "click_count": 1,
       "stocking": 3,
       "shops_in_stock": 0,
       "sellers": 1,
@@ -664,13 +671,23 @@
       }
     },
     "bitaxe-702": {
-      "score": 26,
+      "score": 13,
       "best_selling": 0,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 26,
-      "shops_in_stock": 2,
-      "sellers": 2,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
+      "ranks": {}
+    },
+    "supra-hex-701": {
+      "score": 13,
+      "best_selling": 0,
+      "clicks": 0,
+      "click_count": 0,
+      "stocking": 13,
+      "shops_in_stock": 1,
+      "sellers": 1,
       "ranks": {}
     },
     "nerdaxe-gaia-copper-pro": {
@@ -716,8 +733,8 @@
       }
     },
     "hammer-thor-x1": {
-      "score": 43,
-      "best_selling": 14,
+      "score": 42,
+      "best_selling": 13,
       "clicks": 0,
       "click_count": 0,
       "stocking": 29,
@@ -726,16 +743,16 @@
       "ranks": {
         "altair": {
           "catalog_rank": 81,
-          "mapped_rank": 7,
-          "points": 14
+          "mapped_rank": 8,
+          "points": 13
         }
       }
     },
     "hammer-bc01": {
-      "score": 58,
-      "best_selling": 19,
-      "clicks": 0,
-      "click_count": 0,
+      "score": 65,
+      "best_selling": 18,
+      "clicks": 8,
+      "click_count": 4,
       "stocking": 39,
       "shops_in_stock": 3,
       "sellers": 3,
@@ -746,15 +763,15 @@
           "points": 6
         },
         "altair": {
-          "catalog_rank": 84,
-          "mapped_rank": 8,
-          "points": 13
+          "catalog_rank": 85,
+          "mapped_rank": 9,
+          "points": 12
         }
       }
     },
     "gekko-terminus-a2x": {
-      "score": 31,
-      "best_selling": 15,
+      "score": 30,
+      "best_selling": 14,
       "clicks": 0,
       "click_count": 0,
       "stocking": 16,
@@ -767,9 +784,9 @@
           "points": 4
         },
         "altair": {
-          "catalog_rank": 107,
-          "mapped_rank": 10,
-          "points": 11
+          "catalog_rank": 108,
+          "mapped_rank": 11,
+          "points": 10
         }
       }
     }
