@@ -1,12 +1,12 @@
 {
- "date": "2026-12-31",
- "data_checked_at": "2026-12-31T06:21:35Z",
- "written_at": "2026-12-31T06:22:49Z",
+ "date": "2027-01-01",
+ "data_checked_at": "2027-01-01T06:54:54Z",
+ "written_at": "2027-01-01T06:56:20Z",
  "source": "ai",
  "model": "claude-haiku-5-5",
  "no_standout": false,
  "headline": "Bitaxe Gamma Duo (650) down 35% at Project Hash",
- "summary": "The Bitaxe Gamma Duo (650) is $155 at Project Hash, versus a typical $239.99. It was cheaper on 2026-10-16 at $111.69, so this is not the lowest we've logged. Prices can change quickly.",
+ "summary": "The Bitaxe Gamma Duo (650) is $155 at Project Hash today, against a typical price of $239.99. It was cheaper on 2026-10-16, at $111.69. Prices change quickly.",
  "miner_id": "bitaxe-gamma-duo",
  "miner_name": "Bitaxe Gamma Duo (650)",
  "offer_id": "projecthash:bitaxe-gamma-duo",
@@ -35,7 +35,7 @@
    "get_price_history"
   ],
   "input_tokens": 10159,
-  "output_tokens": 532,
+  "output_tokens": 520,
   "cost_usd": 0.00128
  }
 }

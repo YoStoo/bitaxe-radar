@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-31T06:23:37Z",
-  "date_et": "2026-12-31",
+  "updated_at": "2027-01-01T06:57:04Z",
+  "date_et": "2027-01-01",
   "formula": {
     "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
     "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
@@ -98,8 +98,8 @@
     "reason": null,
     "days": 30,
     "total": 26,
-    "from": "2026-12-02",
-    "to": "2026-12-31"
+    "from": "2026-12-03",
+    "to": "2027-01-01"
   },
   "ranked": [
     "avalon-nano-3s",
@@ -116,13 +116,13 @@
     "bitaxe-gamma-duo",
     "bitaxe-naja-duo",
     "hammer-thor-p2",
+    "futurebit-apollo-iii",
     "bitaxe-gamma-hex",
     "bitaxe-ultra",
     "hammer-bc08",
     "hammer-thor-x1",
     "hammer-bc04",
     "gekko-kbox-22",
-    "futurebit-apollo-iii",
     "nmqaxe-nexus",
     "dcentral-stealthminer",
     "gekko-terminus-a2x",
@@ -428,7 +428,7 @@
       "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 112,
+          "catalog_rank": 110,
           "mapped_rank": 9,
           "points": 12
         },
@@ -529,12 +529,12 @@
       }
     },
     "futurebit-apollo-iii": {
-      "score": 36,
+      "score": 46,
       "best_selling": 20,
       "clicks": 0,
       "click_count": 0,
-      "stocking": 16,
-      "shops_in_stock": 1,
+      "stocking": 26,
+      "shops_in_stock": 2,
       "sellers": 2,
       "ranks": {
         "futurebit": {
@@ -742,7 +742,7 @@
       "sellers": 3,
       "ranks": {
         "altair": {
-          "catalog_rank": 81,
+          "catalog_rank": 82,
           "mapped_rank": 8,
           "points": 13
         }
