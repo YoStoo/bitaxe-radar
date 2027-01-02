@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "27c7ac976363491222194da23f5aa55d4113c188c2e2a34899ee1ecbae33e0e8",
-    "lastmod": "2027-01-01"
+    "hash": "35053b8954ceefd3efb6d384f9939508850d683741267cd72676074d699a6432",
+    "lastmod": "2027-01-02"
   },
   "/advertise/": {
     "hash": "dabca8ed73a772ae757edd347a2c4b5a259626189bd58ea0aaec56b922523bd7",
@@ -16,92 +16,92 @@
     "lastmod": "2026-12-30"
   },
   "/best/beginners/": {
-    "hash": "50edc6b3639ca7622a283f5e3fd7ed27b1634650db03790049a87fb9d50fbfc1",
-    "lastmod": "2027-01-01"
+    "hash": "8862926e0aeef422d67ea089bcdb679695b668d30c1ab26f6ad5ca6f36f14078",
+    "lastmod": "2027-01-02"
   },
   "/best/gifts/": {
-    "hash": "60a6fa81bfc8c58c8fc13b9721455c52c3643befe748b9be084e74f06fb0fccf",
-    "lastmod": "2027-01-01"
+    "hash": "cfc551cadca8a6bc9ea00bac392272fd8ea3f075f954e392ebadffaf45794cdb",
+    "lastmod": "2027-01-02"
   },
   "/best/heating-a-room/": {
-    "hash": "1a0b10d17a5d94b663850f0e62a75f93b118df7cb520196838c68675e54d90ef",
-    "lastmod": "2027-01-01"
+    "hash": "f1203cec6d35a0917ec85ee88e9e56500fa3eef6f1eca3ea07281b55f9719805",
+    "lastmod": "2027-01-02"
   },
   "/best/quiet/": {
-    "hash": "b93a337bac106be9d43114eb9374f21d4f3d7de4852828ff02c29d31a72d3d4c",
-    "lastmod": "2027-01-01"
+    "hash": "19a5bb38fb84e46a912570c94645b14fe9c1463c4068beae4aae777889705673",
+    "lastmod": "2027-01-02"
   },
   "/best/under-100/": {
-    "hash": "126aa1bb7e38f56fd0c333a52a2ed289a1c86d3e0175180fc3450744efd125cc",
-    "lastmod": "2027-01-01"
+    "hash": "a484bf5bf3bea9f7109717d3b439f124ba2bc6c6b2fb705e5b4ae0e5de239f76",
+    "lastmod": "2027-01-02"
   },
   "/calculator/": {
-    "hash": "52e999a0f2a11b0f253a1c18819378a8f839cace8dde269f850ae4209e09dbd7",
-    "lastmod": "2027-01-01"
+    "hash": "feddbc60b470083be2676bfbe8d308b8d66521a601b81a76f3636a7c5938ef1a",
+    "lastmod": "2027-01-02"
   },
   "/compare/": {
-    "hash": "0b576481d0152708113a701b553ae7c01ffa6e83581a07e636b81240c089452f",
-    "lastmod": "2027-01-01"
+    "hash": "2a5628f38890ff9cd040b388c3c2882264ff04a1cdce3397254c3cf0a1ccdd62",
+    "lastmod": "2027-01-02"
   },
   "/compare/avalon-nano-3s-vs-hammer-bc04/": {
-    "hash": "6b7c597735285024e6d2f4db3f085071a9993d753eba16e3aaab3dc123c3fec7",
-    "lastmod": "2027-01-01"
+    "hash": "07288aaf88b82c945a4dad9719795fb5109894d78f301bd737a1627a0663335c",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-hex-vs-nerdoctaxe/": {
-    "hash": "3f40d40e7bbeaa51cb828cbd2b547ef446b16ed419b6a1d0210937cd4ce2fb6e",
-    "lastmod": "2027-01-01"
+    "hash": "3875871e4f6fd0da7ab53ae2456dcecfcf0421d61b355aa8ab44a4a5e2722fe0",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-vs-bitaxe-gt-801/": {
-    "hash": "2dada8390f3ebc7cac7834b30bad8b5578699d6f2ec9b158bdc20bd324334703",
-    "lastmod": "2027-01-01"
+    "hash": "da31b09a3f81e543af08dca169e79e921ff9c579b568d001457e8570f0da43d3",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-vs-bitaxe-supra/": {
-    "hash": "77897c162a14e079905883697d00dd9a4ee0fcf5ba95120b3b7309dd871392f7",
-    "lastmod": "2027-01-01"
+    "hash": "6c05f4e68f72c931145017f3e8ae396250ccf455e66659fdf025b615c148dad0",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-vs-nerdaxe-gaia/": {
-    "hash": "a49190b605dcfb2b1d32111254c80ecdc208036dde81be7d1dbb7c132d9be77f",
-    "lastmod": "2027-01-01"
+    "hash": "b762ea3bd0fd5cb964e78378f947e24b99ba4f3d1eb38c10b22de73e7c1adeab",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-vs-nerdaxe-gamma/": {
-    "hash": "84e7586cff39076672f04a9960050ad8599bb38b716b38bb8110c3b49191a360",
-    "lastmod": "2027-01-01"
+    "hash": "092f47b33a2d7765a79c882ad20e0ec5ed873139029adc212c8988e3d9b1f293",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitaxe-gamma-vs-nerdqaxe-pp/": {
-    "hash": "203f88dc9bfeb3a09b52e650b6d4e566a95674956f7995088b404c9bdb12f8d5",
-    "lastmod": "2027-01-01"
+    "hash": "37737039e06b321d18775f56d63f3aed97a60b5c0f4820f45e53c0d14a218075",
+    "lastmod": "2027-01-02"
   },
   "/compare/bitforge-nano-vs-bitaxe-gt-801/": {
-    "hash": "4e44c766e5c7dc30bfac3efa42a017c970c7bcead1709065a4d9e04b5ea552ef",
-    "lastmod": "2027-01-01"
+    "hash": "4c97a785a9c21e46f62a7869f564d5e9c3d14b451f87a681870316989dfb7ab2",
+    "lastmod": "2027-01-02"
   },
   "/compare/nerdqaxe-pp-vs-avalon-nano-3s/": {
-    "hash": "e747c8f2047c727b5320a464a791eeaf4911e518cdae21a2f7668686383b5426",
-    "lastmod": "2027-01-01"
+    "hash": "98a75340c0c46cf461ee3fac0994b2a7ab6b87daef15e2ab10308fb34cccdc0d",
+    "lastmod": "2027-01-02"
   },
   "/compare/nerdqaxe-pp-vs-nerdaxe-gaia/": {
-    "hash": "8059ec03a1be2779cdf54e5cdd1dd8248335adb885f64c8b06bdf97a1c9fff9e",
-    "lastmod": "2027-01-01"
+    "hash": "d02002cada5ca2bb9d014ac703eaaeb3a6a0be0af0ad5139e5d30e26af9fa8d5",
+    "lastmod": "2027-01-02"
   },
   "/deals/": {
-    "hash": "27479764609f8a417981c7026ffe892d218f229deee22003147ec1a9a8b11e2d",
-    "lastmod": "2027-01-01"
+    "hash": "fe75052e25d6e4f0b65fed0a59a92082f197270215dced33351045ca049b0bc4",
+    "lastmod": "2027-01-02"
   },
   "/deals/daily/": {
-    "hash": "257b10177c73d427d6d33d934e2015026c5a5c8b84ed7f261832120b02b74f9a",
-    "lastmod": "2027-01-01"
+    "hash": "6bd1f887215618f613266a2589de7982f4992ec748f21de37d0e5460c4f6c6ac",
+    "lastmod": "2027-01-02"
   },
   "/evals/": {
     "hash": "99f4a6fe206e7900233bb163ba869ab447c70f842ea68c8cdb8d7191ee414ba4",
     "lastmod": "2026-12-30"
   },
   "/faq/": {
-    "hash": "cfcd6969e1ed4cd69a56bbf38f8f5a8bbcb019f254b42c1121cb66426ad686fd",
-    "lastmod": "2027-01-01"
+    "hash": "9161f24129e01cfb799ac5ebbb2f66e56994bb4836faf727155d39568912fa45",
+    "lastmod": "2027-01-02"
   },
   "/find-my-miner/": {
-    "hash": "826a1df7f5cdc0876962e77d11599975509467f7bb24f82082f7ffcd2c507a9c",
-    "lastmod": "2027-01-01"
+    "hash": "fee7616f5075a3043cadbec60060c62caa28485feac43359e404538f75365eba",
+    "lastmod": "2027-01-02"
   },
   "/glossary/": {
     "hash": "bfe182e1d16c2d560244c504f0a20467ab6e19bb7580b17abc59d414d5b19a7e",
@@ -136,20 +136,20 @@
     "lastmod": "2026-12-30"
   },
   "/guides/bitcoin-mining-heat-your-home/": {
-    "hash": "1a0b301951286b37f94f2aa2f65f03d335dec76f78fab32623268b4fce599cef",
-    "lastmod": "2027-01-01"
+    "hash": "1c58b08e0f2c70c0778f488b34ad961beaf0bd25860cd788f09f1b3f4874daaa",
+    "lastmod": "2027-01-02"
   },
   "/guides/bitcoin-mining-pools/": {
-    "hash": "c833958cc4620487b03967208b4425217d87aa31805d64429c5c3dc1d9647063",
-    "lastmod": "2027-01-01"
+    "hash": "dfa52addc9092e1c3989f857670d57ec2792cdef16de519130dd8061aea4f5f3",
+    "lastmod": "2027-01-02"
   },
   "/guides/how-heater-miners-work/": {
     "hash": "6cfc6b9397641c7a276d67351c7b712ee0b20a5d5b4f285e5316c4cbbc5b0342",
     "lastmod": "2026-12-30"
   },
   "/guides/is-home-mining-worth-it/": {
-    "hash": "f70d6e41bb70c44a58a356148046d7425b9cfc4192c3d305dc5187f6c587c540",
-    "lastmod": "2027-01-01"
+    "hash": "da4a2624187e6e2b34abd05792977ea4b295c9e7cedf01366559bb7cd61086da",
+    "lastmod": "2027-01-02"
   },
   "/guides/is-my-bitaxe-normal/": {
     "hash": "8cf75bec8001a7738523629bccfd2b0b62e9562f0b77e7ed58e3f0ba36e31f57",
@@ -164,12 +164,12 @@
     "lastmod": "2026-12-30"
   },
   "/heat-calculator/": {
-    "hash": "de0894e4bc4ecfaf8f4a6428d0811982ccb19f165d7a47bccbfcfee865d976f7",
-    "lastmod": "2027-01-01"
+    "hash": "6c766ab5f0247b57850c8e286b1dfbed97a179b77eb1ecc95f5b90246125cc94",
+    "lastmod": "2027-01-02"
   },
   "/heater-miners/": {
-    "hash": "fb64c3bbf61c915e0eb4dec3b30e0a2a677d16b86c70fafb37dab76e2699fc95",
-    "lastmod": "2027-01-01"
+    "hash": "e75475100709127afa50693107c2d2e3fecfb06951b4a8e926fbad5a47dfb26f",
+    "lastmod": "2027-01-02"
   },
   "/how-we-track/": {
     "hash": "43491c7d3b06d72fd1ea06c94d15b1e48bc3a5fd45c9c4ed841ec7dd7818b762",
@@ -180,156 +180,156 @@
     "lastmod": "2027-01-01"
   },
   "/miners/": {
-    "hash": "66bca5cbe0a2712a7f1bb54728c8bd9dd24ec4745ea4c408f264b9733baeb341",
-    "lastmod": "2027-01-01"
+    "hash": "03ce4ab4f949ce6c66a72f78127d276e382637bf157cc0ca23291b11ac043746",
+    "lastmod": "2027-01-02"
   },
   "/models/": {
     "hash": "a11a91f1a240fc0b80fbb3004f6ed2fd961e4d5ae1e92ed3a0b1dc147be12605",
     "lastmod": "2026-12-31"
   },
   "/models/avalon-mini-3/": {
-    "hash": "84d0703523caaa8b5717c850755e51572ecea4f21397a38dee809241ef3e07e3",
-    "lastmod": "2027-01-01"
+    "hash": "444d69f144626cd2d8f7369bd738abf4f99ebdecfb71beb4cbdbde3c05965313",
+    "lastmod": "2027-01-02"
   },
   "/models/avalon-nano-3s/": {
-    "hash": "4dec7c871bc5f23e0ab3b704dbbf4c9fd6f93aafa5ab7bd43b1ece3c3290adec",
-    "lastmod": "2027-01-01"
+    "hash": "4c336241259655bb5af72c305e042758f368ec5e1c8aef767c76dd4bdfaab754",
+    "lastmod": "2027-01-02"
   },
   "/models/avalon-q/": {
-    "hash": "10bba99331463bc4e49744e440bcd81aeac708435b6c2bee1a22065788cd35c9",
-    "lastmod": "2027-01-01"
+    "hash": "b04c699e0b034ac3f7d751e23e33eb623107390ca983ed8a0fc89481a98d9b30",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-702/": {
-    "hash": "9d6a665af77489793c4e048ec18b450ef025d60ecf6d0e77265be65560afbe82",
-    "lastmod": "2027-01-01"
+    "hash": "5adfa989b40b26e0025d239aadff3093cdf09e25f6a96b4e82b97abaa2e0678a",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-gamma-duo/": {
-    "hash": "e0eff735b0e7c9436ebbd02971bc0863022ce67db04ef690e2446f257436bbe2",
-    "lastmod": "2027-01-01"
+    "hash": "582bbb20c9b25f36455de1be5cb6ff080d0cda96c58cbffe54f2da2ac7c93b45",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-gamma-hex/": {
-    "hash": "9010b5cf389d39b93dd8fd963193abbf1763f06f76f7940c5ec5a41225bfc97c",
-    "lastmod": "2027-01-01"
+    "hash": "47fada9cef84d31529ee267286d4f61d963538df39bf4d635751a74ad5930bf8",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-gamma/": {
-    "hash": "aaa060af7d85143752cdea4e690115c1d0f0b5d211d281d30aa33d000966767d",
-    "lastmod": "2027-01-01"
+    "hash": "e4085507d183325b43330406c2593e64759c41a5dd1101fbfe7a4463be223de8",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-gt-801/": {
-    "hash": "bb161199e8981d3688c99146cb9efdcb07f0a87b7d375eb8d656341f20a215a1",
-    "lastmod": "2027-01-01"
+    "hash": "6d177b9265ef3573c70cd916a630ab22ab20463b23670af9fdfcd256dbbdb39e",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-naja-duo/": {
-    "hash": "66c2db13034ecb36a7eb742270049eb80afd3352abaf96beecfac39049a18623",
-    "lastmod": "2027-01-01"
+    "hash": "ba8d651e9b2228ce91c342ed39a745ddfb1dddb7db5a604cc60634d1a98323c8",
+    "lastmod": "2027-01-02"
   },
   "/models/bitaxe-touch/": {
-    "hash": "9852346773fb0a7847b79da15b5cdf895789b493b304a6dd8777a4f69d1c1e74",
-    "lastmod": "2027-01-01"
+    "hash": "3c3592f22e66231fd48a92369f0672d350d030bb789f5a77fc2c2362552fc96d",
+    "lastmod": "2027-01-02"
   },
   "/models/bitcube/": {
-    "hash": "fff60bb029a4839ac6ae6e9b908aea9348bcd927bc1af9eb7d09459ba51aaad7",
-    "lastmod": "2027-01-01"
+    "hash": "d4fdebee53a6f8ccd5cfa59033d86f751ca876bbe14fb0252518d0d30af47be1",
+    "lastmod": "2027-01-02"
   },
   "/models/bitforge-nano/": {
-    "hash": "236317848cfa1580e386fff08a2c94bcd8ff6590ad875e1b0eb2b968595f10a3",
-    "lastmod": "2027-01-01"
+    "hash": "098dd563b390ff7a0ae0f9583e6b29fff08f892e29b5f791d273c8082dfdd3b1",
+    "lastmod": "2027-01-02"
   },
   "/models/braiins-bmm-101/": {
-    "hash": "e480a0d176dd6c9dc6f722960a50673ef53825fd563ae376d7becb33ee4a618e",
-    "lastmod": "2027-01-01"
+    "hash": "06915275e131e9ad609b6f55d3e0e035ee49a787ec57805744ac1de59d7902f0",
+    "lastmod": "2027-01-02"
   },
   "/models/dcentral-stealthminer/": {
-    "hash": "f229991a0b4639d95128e7e0f386325a145e663661a31b75b5b2b56ac2233507",
-    "lastmod": "2027-01-01"
+    "hash": "26f6c58729723944035ad64709ff0c37aadd4d44a1588638a2c536d96dac0a20",
+    "lastmod": "2027-01-02"
   },
   "/models/futurebit-apollo-iii/": {
-    "hash": "9775c90941daabfd5841dc49b96969b93fd6f813b62fe12c2b5e4322728ae3b5",
-    "lastmod": "2027-01-01"
+    "hash": "0f9859e58fc3eaacc3f918a44163ccb56829bacb67b7c17a7648401bddafce8c",
+    "lastmod": "2027-01-02"
   },
   "/models/gekko-kbeast-50/": {
-    "hash": "c00032f986f31839ed0c8c318c7216c1b759dff65853c961b5d1dded50f1f2cb",
-    "lastmod": "2027-01-01"
+    "hash": "23713cc2117eb4117186289b8a03446752b210f985b8b6654a05f7c6da73f652",
+    "lastmod": "2027-01-02"
   },
   "/models/gekko-kbox-22/": {
-    "hash": "f99f94c413c22d4b9a91ac55dc462b54edefe5a333e2b466cfd38dd30492fb40",
-    "lastmod": "2027-01-01"
+    "hash": "f499e25e631515a78e04e17ffda1b62c8d98be4bbb0b282e6951f37d080d3d8c",
+    "lastmod": "2027-01-02"
   },
   "/models/gekko-terminus-a2x/": {
-    "hash": "d88a7069c28fb8a95671715cc535285c8cf1326944a1d9c89a9be21511066059",
-    "lastmod": "2027-01-01"
+    "hash": "f86e6a77d5aefcd03e7df94194f670abf8e701bb03528583095d72acc89252a1",
+    "lastmod": "2027-01-02"
   },
   "/models/hammer-bc01/": {
-    "hash": "e9808a54e7ab8b1d6e85c187a24059e67be8d9ddb93a46c1f8cc1f862c342ab8",
-    "lastmod": "2027-01-01"
+    "hash": "acfc95e8dbf7699183a1d22f73f1866e0939d8a58c896a4da0254756ead5c9fb",
+    "lastmod": "2027-01-02"
   },
   "/models/hammer-bc04/": {
-    "hash": "2a123e00771fe85d1db9c9124d92a1f07359afae5e9c5ea64cf01294bdd37a70",
-    "lastmod": "2027-01-01"
+    "hash": "5747ea78935049f7ee2f26d8b29009737428ab0db208cdadddfc3160bb8ce6d9",
+    "lastmod": "2027-01-02"
   },
   "/models/hammer-bc08/": {
-    "hash": "cb16707747af39c6f06ea6fea0d3a4c754ad61aecb5e9aac77d85345ab74868c",
-    "lastmod": "2027-01-01"
+    "hash": "d182c60eec759a1b2604d4a7089643210e74c031f2688976531f676575210d76",
+    "lastmod": "2027-01-02"
   },
   "/models/hammer-thor-p2/": {
-    "hash": "5b35e8b301491aa091a08af17eb702282c743bbde4bcfccd840249dccea063bd",
-    "lastmod": "2027-01-01"
+    "hash": "a13c1729fe3d5ec13e4937cd207e24a79845441bd73cd7920e2bc29619c15407",
+    "lastmod": "2027-01-02"
   },
   "/models/hammer-thor-x1/": {
-    "hash": "5f9d81aaa0a46fe7fb31aa2c498324403423400685be6d1db736f592f72e6bd9",
-    "lastmod": "2027-01-01"
+    "hash": "83a092a8387fa96bc8e80ab3aa0cfed8e572ba27acf0bd1152edd31bd4f0721b",
+    "lastmod": "2027-01-02"
   },
   "/models/heatbit-bitair/": {
-    "hash": "c86116a87add22dca7b9576011a8566bba7a5c541f463ac118fce5b9d8bd86d7",
-    "lastmod": "2027-01-01"
+    "hash": "23e27d11e521fa3ba1a39d031ae4db90033fb5f509eeb8a20aaf0f3d9bc8a15a",
+    "lastmod": "2027-01-02"
   },
   "/models/heatbit-bitwater/": {
-    "hash": "511b7d2ae2d91b1c29811a1dccc89815c1d9107596c5273106ab02f09a596247",
-    "lastmod": "2027-01-01"
+    "hash": "21ba8bd68792a9cde56b7038282aa8020b2806118e80cb9fb1b6b93cf3b4db76",
+    "lastmod": "2027-01-02"
   },
   "/models/heatbit-canvas/": {
-    "hash": "6ec32b859c575061de7fb4b0d86cc012ec54fd49ec6ae6cc824014f780c67629",
-    "lastmod": "2027-01-01"
+    "hash": "7dbbc3780abfd50217be4f0abc4feddf8ffa2fb89381db19197f27bbab0ed59a",
+    "lastmod": "2027-01-02"
   },
   "/models/heatbit-maxi/": {
-    "hash": "b5e91fdc4442684c72bcdba611b553dd81d4d1daa23eac67e9e53e2f63f528ac",
-    "lastmod": "2027-01-01"
+    "hash": "329eda521f035763eba36e7a8be735d570bb0835cf4ab5d4de5322ac14edbb91",
+    "lastmod": "2027-01-02"
   },
   "/models/heatbit-trio/": {
-    "hash": "a4ee99384cfd51731bb5a2e6c8eca1aa54cdc1a70788294e085800d0c488633e",
-    "lastmod": "2027-01-01"
+    "hash": "66bd55752906c3f6e13d6b9f3a4ecea6c9ffb6210a226c8d899866efad86f141",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdaxe-gaia-copper-pro/": {
-    "hash": "eb1a01382b2a34a31a0b14fa19a2ae36dbe807f238fe9333425abe3148918407",
-    "lastmod": "2027-01-01"
+    "hash": "767977bde53cbebcc5a2d5ab5e49dac5ce983b52b85f131cac3ae05785d7a9f9",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdaxe-gaia/": {
-    "hash": "9b5a4c0eef438f3f8a1f8d4423afde25daa0ae54a85c28d685a0a2d02cb7d555",
-    "lastmod": "2027-01-01"
+    "hash": "d8f99f9402c92766eb1008774d39a28973d02b8496f60430abb71686a2d94c2b",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdaxe-gamma/": {
-    "hash": "e4b98667b39df26af8ced44f410b4a19f599778bda913703cc80dbc982320102",
-    "lastmod": "2027-01-01"
+    "hash": "1091e103736b7e026b637460b66c9c91a404a56e87559a48e7224b430ad54aa4",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdoctaxe/": {
-    "hash": "4e86c9b187f53cbab48efb2b5dbf1f3e59a16be01767c6acb32cce0f4df73768",
-    "lastmod": "2027-01-01"
+    "hash": "aa6fdce99fb24e353e27663d8500985a94949de3aff5ac47e3ed38c86ba1c6ea",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdqaxe-pp/": {
-    "hash": "c12b0c6160f786fdff8adc1c2fe105eca72ab0f6c8d200e3409fe385c4cd75ee",
-    "lastmod": "2027-01-01"
+    "hash": "1667128bafc17d8fd4bace65eea6f5032181617537e7eedafc9c1e6f431791e7",
+    "lastmod": "2027-01-02"
   },
   "/models/nerdqx/": {
-    "hash": "eec2b20b13b6ae334ee3076c86054276f45dd8a257e4606b708082369ace4d51",
-    "lastmod": "2027-01-01"
+    "hash": "a5ea965186707112630fde0b409d004d77b795ea7921d84704a85d118f1a9685",
+    "lastmod": "2027-01-02"
   },
   "/models/nmqaxe-nexus/": {
-    "hash": "8870ef2a3dd2bcb972d588162c4cc7bb2ca4bee85ad5ba29592cfb2c23fb4db6",
-    "lastmod": "2027-01-01"
+    "hash": "47a48ee5daef6cb52b4d97eba4a2a0daa0d2c56c6ec8341a06ca14e88c7ff515",
+    "lastmod": "2027-01-02"
   },
   "/models/supra-hex-701/": {
-    "hash": "ed3a58cfdf9619eaf60309ab3ff8c969fe62438208c8cb3a14adefe6e2ecc3e4",
-    "lastmod": "2027-01-01"
+    "hash": "50349bf902fbe0be2860264536d0fe368fd77208946fbbcc2821570782ab6964",
+    "lastmod": "2027-01-02"
   },
   "/news/": {
     "hash": "088a603dcd559f78cdece07106e1ccd9a43c48ddf717528290f6d441f7f8dd8e",
@@ -360,24 +360,24 @@
     "lastmod": "2026-12-30"
   },
   "/pool-miners/": {
-    "hash": "10880b13fc0b9a867bdb38fde9bbfe86adffa7c143ed848387e9be50919b3e80",
-    "lastmod": "2027-01-01"
+    "hash": "602151cb6c1bde541716b5641d9ad4d1a3bbb7b992e2a1748344629dca0e4a00",
+    "lastmod": "2027-01-02"
   },
   "/price-per-th/": {
     "hash": "8f93a592e120fa65169d5e116706ebe80f5cc44b040aa46b63298b1159bb23d3",
     "lastmod": "2027-01-01"
   },
   "/sellers/": {
-    "hash": "ff72a183ed4a8a9c5a24d376fb63ce5fddd4125d7eab61c7c1bf03ba9843e9de",
-    "lastmod": "2027-01-01"
+    "hash": "91694d776e1fc4262d3c0807a58a73621c6bb7f1f936278e17a354b45509ff3b",
+    "lastmod": "2027-01-02"
   },
   "/sellers/altair/": {
-    "hash": "f8416a96c1911131e8cf6d4ba5f65afe1e089e1f3032e0ce52a4023041bc5a5a",
-    "lastmod": "2027-01-01"
+    "hash": "ffec9dfc38200efe2b1bbf7e1493ffe28ef7d644a5b63a43f4d1831e59e44011",
+    "lastmod": "2027-01-02"
   },
   "/sellers/bitaxede/": {
-    "hash": "26e7b01290d726f90c4b907aa5d12291724bdd10016c785c2495764044c0998b",
-    "lastmod": "2027-01-01"
+    "hash": "d3f2fe933659a150dd441b4af2d62dd76786df6b97267fdcfd087f3f599e9919",
+    "lastmod": "2027-01-02"
   },
   "/sellers/bitcoinmerch/": {
     "hash": "08ccd6c44bdd17fa6f08a1bf47353d307b10f38b713c458532d20d79c64e4449",
@@ -416,8 +416,8 @@
     "lastmod": "2027-01-01"
   },
   "/sellers/solosatoshi/": {
-    "hash": "1ee9f0e96429f64aec7f0142ef4fbee220f62dbb2ad33b8e187bc2b2041495b8",
-    "lastmod": "2027-01-01"
+    "hash": "6f7f1cc988f82305e031714e1ad0ab37eb32147fde81bbffbab8c085cc87e0d4",
+    "lastmod": "2027-01-02"
   },
   "/shops/": {
     "hash": "b06091a47d987a0575e65d1ec1454c82666516615bcacd5daced2e813639d03c",
@@ -472,12 +472,12 @@
     "lastmod": "2026-12-30"
   },
   "/solo-miners/": {
-    "hash": "fda58a57fdccf81c479d5b053a0e87fde12daab54376542f3458726041b3c2da",
-    "lastmod": "2027-01-01"
+    "hash": "d148594f4e6cc46baef3815f0bd075dad4dd214b0d3cdbae673fc039a9a087f0",
+    "lastmod": "2027-01-02"
   },
   "/solo-odds/": {
-    "hash": "ce8b9c8be0d0e7b4e2ed01614037f765d21024d6257f0d79470f0fe375f42564",
-    "lastmod": "2027-01-01"
+    "hash": "dc2b3d81f12c5c6b09d688288fb48bc23fa04a9c72d5279efdf2cc77e62bd068",
+    "lastmod": "2027-01-02"
   },
   "/solo-wins/": {
     "hash": "af03f91133425e1e50e37219b11c72504988afba1b0daca5eb1aa55a9eea92ec",

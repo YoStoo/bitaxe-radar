@@ -4234,6 +4234,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 69.69,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "solosatoshi:bitaxe-gamma": [
@@ -4743,6 +4750,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 67.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 67.0,
    "currency": "USD",
    "in_stock": true,
@@ -5267,6 +5281,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 111.69,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "solosatoshi:bitaxe-gt-801": [
@@ -5762,6 +5783,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 167.95,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 167.95,
    "currency": "USD",
    "in_stock": true,
@@ -6300,6 +6328,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 184.42,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitaxede:bitaxe-gamma": [
@@ -6834,6 +6869,13 @@
    "currency": "EUR",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 139.0,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitaxede:bitaxe-gt-801": [
@@ -7340,6 +7382,13 @@
    "currency": "EUR",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 229.0,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitaxede:nerdaxe-gamma": [
@@ -7835,6 +7884,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 159.0,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "out_of_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 159.0,
    "currency": "EUR",
    "in_stock": false,
@@ -8359,6 +8415,13 @@
    "currency": "EUR",
    "in_stock": false,
    "status": "backorder"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 249.0,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "backorder"
   }
  ],
  "bitaxede:nerdqaxe-pp": [
@@ -8854,6 +8917,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 349.0,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 349.0,
    "currency": "EUR",
    "in_stock": true,
@@ -10553,6 +10623,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 293.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "solosatoshi:avalon-mini-3": [
@@ -11013,6 +11090,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 749.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 749.99,
    "currency": "USD",
    "in_stock": false,
@@ -11498,6 +11582,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 1499.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 1499.0,
    "currency": "USD",
    "in_stock": true,
@@ -13473,6 +13564,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 189.0,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 189.0,
    "currency": "USD",
    "in_stock": false,
@@ -19908,6 +20006,13 @@
    "currency": "USD",
    "in_stock": false,
    "status": "out_of_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 449.99,
+   "currency": "USD",
+   "in_stock": false,
+   "status": "out_of_stock"
   }
  ],
  "solosatoshi:bitaxe-naja-duo": [
@@ -20379,6 +20484,13 @@
    "currency": "USD",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 350.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "solosatoshi:heatbit-bitair": [
@@ -20790,6 +20902,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 150.0,
+   "currency": "USD",
+   "in_stock": true,
+   "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 150.0,
    "currency": "USD",
    "in_stock": true,
@@ -28554,6 +28673,13 @@
    "currency": "EUR",
    "in_stock": true,
    "status": "in_stock"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
+   "price": 249.0,
+   "currency": "EUR",
+   "in_stock": true,
+   "status": "in_stock"
   }
  ],
  "bitaxede:nerdaxe-gaia-copper-pro": [
@@ -28965,6 +29091,13 @@
   },
   {
    "t": "2027-01-01T06:54:54Z",
+   "price": 299.0,
+   "currency": "EUR",
+   "in_stock": false,
+   "status": "backorder"
+  },
+  {
+   "t": "2027-01-02T06:15:11Z",
    "price": 299.0,
    "currency": "EUR",
    "in_stock": false,

@@ -1,6 +1,6 @@
 {
-  "updated_at": "2027-01-01T06:57:04Z",
-  "date_et": "2027-01-01",
+  "updated_at": "2027-01-02T06:17:23Z",
+  "date_et": "2027-01-02",
   "formula": {
     "best_selling": "For each shop, tracked models keep their order in the best-selling/popularity list. Mapped rank r awards max(0, 21-r) points. Points sum across shops.",
     "clicks": "2 points per outbound Buy-button click in the last 30 days (0 when CLICKS_TOKEN is missing or the Worker is unreachable).",
@@ -98,8 +98,8 @@
     "reason": null,
     "days": 30,
     "total": 26,
-    "from": "2026-12-03",
-    "to": "2027-01-01"
+    "from": "2026-12-04",
+    "to": "2027-01-02"
   },
   "ranked": [
     "avalon-nano-3s",
@@ -428,7 +428,7 @@
       "sellers": 3,
       "ranks": {
         "bitcoinmerch": {
-          "catalog_rank": 110,
+          "catalog_rank": 108,
           "mapped_rank": 9,
           "points": 12
         },
@@ -648,7 +648,7 @@
       "sellers": 1,
       "ranks": {
         "nmminer": {
-          "catalog_rank": 14,
+          "catalog_rank": 13,
           "mapped_rank": 1,
           "points": 20
         }
